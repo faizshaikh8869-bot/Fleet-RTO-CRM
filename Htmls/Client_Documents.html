@@ -1,0 +1,614 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Details &amp; Renewal — Truck Document Tracker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'pending': '#334E68',
+        'on-pending': '#FFFFFF',
+        'pending-container': '#E2E8F0',
+        'on-pending-container': '#1E293B',
+        'light-primary': '#00152A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#102A43',
+        'light-on-primary-container': '#D1E4FF',
+        'light-secondary': '#565F6B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D8E0EF',
+        'light-on-secondary-container': '#141C26',
+        'light-tertiary': '#201100',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#3B2400',
+        'light-on-tertiary-container': '#FFDDB4',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9FB',
+        'light-on-background': '#1B1C1E',
+        'light-surface': '#FAF9FB',
+        'light-surface-dim': '#DBD9DC',
+        'light-surface-bright': '#FAF9FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F5',
+        'light-surface-container': '#EFEDF0',
+        'light-surface-container-high': '#E9E8EA',
+        'light-surface-container-highest': '#E3E2E4',
+        'light-on-surface': '#1B1C1E',
+        'light-surface-variant': '#E0E2EA',
+        'light-on-surface-variant': '#43474D',
+        'light-outline': '#74777E',
+        'light-outline-variant': '#C3C6CE',
+        'light-inverse-surface': '#2F3032',
+        'light-inverse-on-surface': '#F2F0F3',
+        'light-inverse-primary': '#B0C9E8',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B0C9E8',
+        'dark-on-primary': '#19324B',
+        'dark-primary-container': '#102A43',
+        'dark-on-primary-container': '#D1E4FF',
+        'dark-secondary': '#BEC7D5',
+        'dark-on-secondary': '#29313C',
+        'dark-secondary-container': '#3F4753',
+        'dark-on-secondary-container': '#DAE3F1',
+        'dark-tertiary': '#E8C08C',
+        'dark-on-tertiary': '#442B04',
+        'dark-tertiary-container': '#3B2400',
+        'dark-on-tertiary-container': '#FFDDB4',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121315',
+        'dark-on-background': '#E3E2E4',
+        'dark-surface': '#121315',
+        'dark-surface-dim': '#121315',
+        'dark-surface-bright': '#38393B',
+        'dark-surface-container-lowest': '#0D0E10',
+        'dark-surface-container-low': '#1B1C1E',
+        'dark-surface-container': '#1F2022',
+        'dark-surface-container-high': '#292A2C',
+        'dark-surface-container-highest': '#343537',
+        'dark-on-surface': '#E3E2E4',
+        'dark-surface-variant': '#43474D',
+        'dark-on-surface-variant': '#C3C6CE',
+        'dark-outline': '#8D9198',
+        'dark-outline-variant': '#43474D',
+        'dark-inverse-surface': '#E3E2E4',
+        'dark-inverse-on-surface': '#2F3032',
+        'dark-inverse-primary': '#49607C',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-scrim/40 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Persistent Left Sidebar -->
+    <aside id="app-sidebar" aria-label="Primary Navigation" class="fixed inset-y-0 left-0 z-40 w-[260px] shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant/70 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-16 px-5 flex items-center justify-between border-b border-light-outline-variant/60">
+          <a href="../overview/Overview.html" class="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+            <span class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-headline text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">TruckTracker</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">RTO &amp; Fleet CRM</span>
+            </div>
+          </a>
+          <button type="button" class="lg:hidden p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low" aria-label="Close navigation" onclick="toggleSidebar(false)">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <nav class="p-3 flex flex-col gap-1" aria-label="Main Menu">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Dashboard</span>
+          </a>
+
+          <a href="../overview/Overview.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_upcoming</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Upcoming Renewal</span>
+          </a>
+
+          <a href="../clients/Clients.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Clients</span>
+          </a>
+
+          <a href="../vehicles/Vehicles.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_bus</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Vehicles</span>
+          </a>
+
+          <a href="../renewal-reminder/RenewalReminder.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">notification_important</span>
+              <span class="font-label text-label-lg whitespace-nowrap" data-design-text-token="label-lg">Renewal Reminder</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-6 h-5 px-1.5 rounded-full bg-light-error-container text-light-on-error-container tabular-nums">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">18</span>
+            </span>
+          </a>
+
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-light-outline-variant/60 flex flex-col gap-2 bg-light-surface-container-low/50">
+        <div class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant/60">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-sm bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">domain</span>
+            </span>
+            <div class="min-w-0">
+              <p class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Shree Ganesh RTO</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Pune Zone • MH-12</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-3 py-1.5 flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0 font-label text-label-md" data-design-text-token="label-md">VD</span>
+          <div class="min-w-0 flex-1">
+            <p class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Vikram Deshmukh</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Senior RTO Agent</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 pt-1">
+          <a href="#settings" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-lowest hover:text-light-on-surface border border-transparent hover:border-light-outline-variant/60 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">settings</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Settings</span>
+          </a>
+          <button type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-error-container/60 hover:text-light-on-error-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">logout</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Logout</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Contextual Top Header -->
+      <header class="sticky top-0 z-20 h-16 bg-light-surface-container-lowest border-b border-light-outline-variant/70 px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" class="lg:hidden p-2 -ml-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low" aria-label="Open navigation" onclick="toggleSidebar(true)">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+          <a href="../client-detail/ClientDetail.html" aria-label="Back to Client Details" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant/70 bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          </a>
+          <div class="flex flex-col min-w-0">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-light-on-surface-variant">
+              <a href="../clients/Clients.html" class="hidden sm:inline font-label text-label-sm hover:text-light-on-surface whitespace-nowrap" data-design-text-token="label-sm">Clients</a>
+              <span class="hidden sm:inline material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span>
+              <a href="../client-detail/ClientDetail.html" class="font-label text-label-sm hover:text-light-on-surface whitespace-nowrap" data-design-text-token="label-sm">Amit More</a>
+              <span class="material-symbols-outlined text-[14px] shrink-0" aria-hidden="true">chevron_right</span>
+              <span id="hdr-doc-crumb" class="font-label text-label-sm text-light-on-surface whitespace-nowrap" data-design-text-token="label-sm">PUC Certificate</span>
+            </nav>
+            <h1 class="font-headline text-headline-md text-light-on-surface leading-tight truncate" data-design-text-token="headline-md">Document Details &amp; Renewal</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="hidden md:flex items-center relative w-72">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search client, MH-12-AB-1234, doc..." aria-label="Global search" class="w-full pl-9 pr-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant/70 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </div>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications (3 urgent renewals)" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread notifications" class="absolute top-2 right-2 inline-block w-2 h-2 rounded-full bg-light-error"></span>
+          </button>
+
+          <button type="button" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded border border-light-outline-variant/70 bg-light-surface-container-lowest hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">VD</span>
+            <span class="hidden sm:inline font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Vikram D.</span>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+
+        <!-- Document Title & Switcher Bar -->
+        <section aria-label="Document Summary Header" class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <span id="doc-no-badge" class="font-mono text-mono-md text-light-on-surface-variant bg-light-surface-container-lowest px-2.5 py-1 rounded border border-light-outline-variant/70" data-design-text-token="mono-md">PUC-MH12-99210</span>
+            <h2 id="doc-title" class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">PUC Certificate</h2>
+            <span id="doc-status-badge" class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Expires Tomorrow</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <label for="doc-switcher" class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-md">Switch Document:</label>
+              <select id="doc-switcher" onchange="selectDocument(this.value)" class="min-w-0 rounded border-light-outline-variant/70 bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface py-1.5 pl-3 pr-8 focus:border-light-primary focus:ring-light-primary">
+                <option value="PUC-MH12-99210">PUC Certificate (Expires Tomorrow)</option>
+                <option value="ICICI-CV-448120">Insurance (4 Days Left)</option>
+                <option value="FC-MH14-10982">Fitness Certificate (Expired 3d ago)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Confirmation Banner (hidden until renewal submitted) -->
+        <div id="renewal-confirmation" class="hidden p-4 rounded-lg bg-success-container text-on-success-container border border-success/30 flex items-center justify-between gap-3" role="status">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">check_circle</span>
+            <p id="renewal-confirmation-text" class="font-label text-label-md" data-design-text-token="label-md">Renewal completed! Document expiry updated.</p>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;renewal-confirmation&#39;).classList.add(&#39;hidden&#39;)" class="p-1 rounded hover:bg-light-surface-container-lowest/40" aria-label="Dismiss notification">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Two-Column Workspace: Left = Document Details & Preview, Right = Renewal System & Client Reminder -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+          <!-- Left Column (7 cols): Document Metadata + Certificate Preview -->
+          <div class="xl:col-span-7 flex flex-col gap-6">
+
+            <!-- Vehicle & Client Ownership Strip -->
+            <section aria-label="Linked Vehicle and Client" class="bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="flex items-start gap-3">
+                <span class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
+                </span>
+                <div class="min-w-0">
+                  <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Assigned Vehicle</p>
+                  <p id="doc-vehicle-reg" class="font-mono text-mono-md text-light-primary mt-0.5" data-design-text-token="mono-md">MH-12-AB-1234</p>
+                  <p id="doc-vehicle-model" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Tata Prima 5530.S • 2021</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <span class="w-9 h-9 rounded bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+                </span>
+                <div class="min-w-0">
+                  <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Vehicle Owner / Client</p>
+                  <a id="doc-client-link" href="../client-detail/ClientDetail.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary hover:underline block mt-0.5" data-design-text-token="label-lg">Amit More</a>
+                  <p id="doc-client-phone" class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">CL-1001 • +91 98230 11452</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Document Metadata Details -->
+            <section aria-label="Document Metadata" class="bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg p-5 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Document Details</h3>
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Isolated Vehicle Record</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="p-3.5 rounded bg-light-surface-container-low/60 border border-light-outline-variant/50">
+                  <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Document Number</p>
+                  <p id="meta-doc-no" class="font-mono text-mono-md text-light-on-surface mt-1" data-design-text-token="mono-md">PUC-MH12-99210</p>
+                </div>
+                <div class="p-3.5 rounded bg-light-surface-container-low/60 border border-light-outline-variant/50">
+                  <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Issuing Authority</p>
+                  <p id="meta-authority" class="font-body text-body-md text-light-on-surface mt-1" data-design-text-token="body-md">Pune RTO Authorized PUC Center</p>
+                </div>
+                <div class="p-3.5 rounded bg-light-surface-container-low/60 border border-light-outline-variant/50">
+                  <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Issue Date</p>
+                  <p id="meta-issue-date" class="font-body text-body-md text-light-on-surface tabular-nums mt-1" data-design-text-token="body-md">08 Jun 2026</p>
+                </div>
+                <div class="p-3.5 rounded bg-light-error-container/30 border border-light-error/30">
+                  <p class="font-label text-label-sm text-light-on-error-container" data-design-text-token="label-sm">Expiry Date</p>
+                  <p id="meta-expiry-date" class="font-headline text-title-md text-light-error tabular-nums mt-1" data-design-text-token="title-md">08 Dec 2026 (Tomorrow)</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Scanned Certificate Preview -->
+            <section aria-label="Document Preview" class="bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg p-5 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Uploaded Certificate Copy</h3>
+                <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low font-label text-label-md text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
+                  <span>Replace File</span>
+                </button>
+              </div>
+
+              <div class="rounded-lg border border-dashed border-light-outline-variant bg-light-surface-container-low/60 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                  <span class="w-12 h-12 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 text-light-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">description</span>
+                  </span>
+                  <div>
+                    <p id="preview-filename" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">MH12AB1234_PUC_2026.pdf</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">PDF Document • 428 KB • Verified by Vikram D.</p>
+                  </div>
+                </div>
+                <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:bg-light-surface-container-low font-label text-label-md text-light-on-surface shrink-0" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility</span>
+                  <span>Preview PDF</span>
+                </button>
+              </div>
+            </section>
+
+          </div>
+
+          <!-- Right Column (5 cols): Renewal System & Reminder Log -->
+          <div class="xl:col-span-5 flex flex-col gap-6">
+
+            <!-- Renewal Workflow Form -->
+            <section aria-label="Document Renewal System" class="bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg p-5 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Renewal System</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Process renewal and update the vehicle&#39;s expiry date</p>
+                </div>
+                <span class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">autorenew</span>
+                </span>
+              </div>
+
+              <form onsubmit="submitRenewal(event)" class="flex flex-col gap-4">
+                <div class="flex flex-col gap-1.5">
+                  <label for="ren-status" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Renewal Workflow Stage</label>
+                  <select id="ren-status" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+                    <option value="pending">Pending Client Confirmation</option>
+                    <option value="submitted">Submitted at RTO / Portal</option>
+                    <option value="renewed" selected>Renewed — Issue New Certificate</option>
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="flex flex-col gap-1.5">
+                    <label for="ren-new-issue" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">New Issue Date</label>
+                    <input id="ren-new-issue" type="date" value="2026-12-08" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary" required>
+                  </div>
+                  <div class="flex flex-col gap-1.5">
+                    <label for="ren-new-expiry" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">New Expiry Date</label>
+                    <input id="ren-new-expiry" type="date" value="2027-06-07" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary" required>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="flex flex-col gap-1.5">
+                    <label for="ren-new-no" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">New Certificate No.</label>
+                    <input id="ren-new-no" type="text" value="PUC-MH12-10482" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-light-primary" required>
+                  </div>
+                  <div class="flex flex-col gap-1.5">
+                    <label for="ren-fee" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">RTO / Renewal Fee (₹)</label>
+                    <input id="ren-fee" type="text" value="₹ 450" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-light-primary">
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <label for="ren-payment" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Payment Status</label>
+                  <select id="ren-payment" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+                    <option>Paid by Client (UPI)</option>
+                    <option>Paid by Agency (To Bill)</option>
+                    <option>Pending Payment</option>
+                  </select>
+                </div>
+
+                <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Complete Renewal &amp; Update Expiry</span>
+                </button>
+              </form>
+            </section>
+
+            <!-- Client Reminder & Activity Log -->
+            <section aria-label="Client Reminder System" class="bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg p-5 flex flex-col gap-4">
+              <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Client Reminder</h3>
+              <p id="reminder-preview" class="p-3 rounded bg-light-surface-container-low/70 border border-light-outline-variant/60 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">
+                &#34;Namaste Amit More ji, PUC Certificate for truck MH-12-AB-1234 expires tomorrow (08 Dec 2026). Please confirm renewal with Shree Ganesh RTO.&#34;
+              </p>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="sendReminder(&#39;WhatsApp&#39;)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low font-label text-label-md text-light-on-surface" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">chat</span>
+                  <span>Send WhatsApp</span>
+                </button>
+                <button type="button" onclick="sendReminder(&#39;SMS&#39;)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low font-label text-label-md text-light-on-surface" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">sms</span>
+                  <span>Send SMS</span>
+                </button>
+              </div>
+              <div class="pt-3 border-t border-light-outline-variant/50 flex flex-col gap-2">
+                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Recent Activity</p>
+                <p id="reminder-log" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">07 Dec 2026 • 1-day expiry alert generated by system.</p>
+              </div>
+            </section>
+
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    var docsDirectory = {
+      'PUC-MH12-99210': {
+        type: 'PUC Certificate',
+        status: 'Expires Tomorrow',
+        statusCls: 'bg-light-error-container text-light-on-error-container',
+        vehicleReg: 'MH-12-AB-1234',
+        vehicleModel: 'Tata Prima 5530.S • 2021',
+        clientName: 'Amit More',
+        clientMeta: 'CL-1001 • +91 98230 11452',
+        authority: 'Pune RTO Authorized PUC Center',
+        issueDate: '08 Jun 2026',
+        expiryDate: '08 Dec 2026 (Tomorrow)',
+        filename: 'MH12AB1234_PUC_2026.pdf',
+        fee: '₹ 450',
+        reminder: '"Namaste Amit More ji, PUC Certificate for truck MH-12-AB-1234 expires tomorrow (08 Dec 2026). Please confirm renewal with Shree Ganesh RTO."'
+      },
+      'ICICI-CV-448120': {
+        type: 'Insurance',
+        status: '4 Days Left',
+        statusCls: 'bg-warning-container text-on-warning-container',
+        vehicleReg: 'MH-12-AB-1234',
+        vehicleModel: 'Tata Prima 5530.S • 2021',
+        clientName: 'Amit More',
+        clientMeta: 'CL-1001 • +91 98230 11452',
+        authority: 'ICICI Lombard Commercial Vehicle',
+        issueDate: '12 Dec 2025',
+        expiryDate: '11 Dec 2026 (4 Days Left)',
+        filename: 'MH12AB1234_Insurance_2025.pdf',
+        fee: '₹ 42,800',
+        reminder: '"Namaste Amit More ji, Commercial Insurance for truck MH-12-AB-1234 expires on 11 Dec 2026. Please share payment confirmation for renewal."'
+      },
+      'FC-MH14-10982': {
+        type: 'Fitness Certificate',
+        status: 'Expired (3d ago)',
+        statusCls: 'bg-light-error-container text-light-on-error-container',
+        vehicleReg: 'MH-14-GH-9012',
+        vehicleModel: 'BharatBenz 3528C • 2020',
+        clientName: 'Rajeshwar Transport',
+        clientMeta: 'CL-1002 • +91 98500 77412',
+        authority: 'Pimpri-Chinchwad RTO (MH-14)',
+        issueDate: '05 Dec 2024',
+        expiryDate: '04 Dec 2026 (Expired)',
+        filename: 'MH14GH9012_Fitness_2024.pdf',
+        fee: '₹ 2,600',
+        reminder: '"Namaste Rajeshwar Transport, Fitness Certificate for MH-14-GH-9012 expired on 04 Dec 2026. Book RTO inspection slot immediately."'
+      }
+    };
+
+    function toggleSidebar(open) {
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function selectDocument(docNo) {
+      var d = docsDirectory[docNo];
+      if (!d) return;
+      document.getElementById('hdr-doc-crumb').textContent = d.type;
+      document.getElementById('doc-no-badge').textContent = docNo;
+      document.getElementById('doc-title').textContent = d.type;
+      var st = document.getElementById('doc-status-badge');
+      st.textContent = d.status;
+      st.className = 'px-2.5 py-0.5 rounded-full font-label text-label-sm whitespace-nowrap ' + d.statusCls;
+      document.getElementById('doc-vehicle-reg').textContent = d.vehicleReg;
+      document.getElementById('doc-vehicle-model').textContent = d.vehicleModel;
+      document.getElementById('doc-client-link').textContent = d.clientName;
+      document.getElementById('doc-client-phone').textContent = d.clientMeta;
+      document.getElementById('meta-doc-no').textContent = docNo;
+      document.getElementById('meta-authority').textContent = d.authority;
+      document.getElementById('meta-issue-date').textContent = d.issueDate;
+      document.getElementById('meta-expiry-date').textContent = d.expiryDate;
+      document.getElementById('preview-filename').textContent = d.filename;
+      document.getElementById('ren-fee').value = d.fee;
+      document.getElementById('reminder-preview').textContent = d.reminder;
+    }
+
+    function submitRenewal(e) {
+      e.preventDefault();
+      var newExp = document.getElementById('ren-new-expiry').value;
+      var newNo = document.getElementById('ren-new-no').value;
+      var st = document.getElementById('doc-status-badge');
+      st.textContent = 'Renewed & Valid';
+      st.className = 'px-2.5 py-0.5 rounded-full font-label text-label-sm whitespace-nowrap bg-success-container text-on-success-container';
+      document.getElementById('meta-expiry-date').textContent = newExp;
+      document.getElementById('meta-doc-no').textContent = newNo;
+      document.getElementById('doc-no-badge').textContent = newNo;
+      document.getElementById('renewal-confirmation-text').textContent = 'Renewal completed! Certificate ' + newNo + ' is now valid until ' + newExp + '.';
+      document.getElementById('renewal-confirmation').classList.remove('hidden');
+      document.getElementById('reminder-log').textContent = '07 Dec 2026 • Renewed by Vikram Deshmukh (New expiry: ' + newExp + ').';
+    }
+
+    function sendReminder(channel) {
+      document.getElementById('reminder-log').textContent = '07 Dec 2026 • ' + channel + ' renewal reminder sent to client.';
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,673 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Truck Document Tracker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'pending': '#334E68',
+        'on-pending': '#FFFFFF',
+        'pending-container': '#E2E8F0',
+        'on-pending-container': '#1E293B',
+        'light-primary': '#00152A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#102A43',
+        'light-on-primary-container': '#D1E4FF',
+        'light-secondary': '#565F6B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D8E0EF',
+        'light-on-secondary-container': '#141C26',
+        'light-tertiary': '#201100',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#3B2400',
+        'light-on-tertiary-container': '#FFDDB4',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9FB',
+        'light-on-background': '#1B1C1E',
+        'light-surface': '#FAF9FB',
+        'light-surface-dim': '#DBD9DC',
+        'light-surface-bright': '#FAF9FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F5',
+        'light-surface-container': '#EFEDF0',
+        'light-surface-container-high': '#E9E8EA',
+        'light-surface-container-highest': '#E3E2E4',
+        'light-on-surface': '#1B1C1E',
+        'light-surface-variant': '#E0E2EA',
+        'light-on-surface-variant': '#43474D',
+        'light-outline': '#74777E',
+        'light-outline-variant': '#C3C6CE',
+        'light-inverse-surface': '#2F3032',
+        'light-inverse-on-surface': '#F2F0F3',
+        'light-inverse-primary': '#B0C9E8',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B0C9E8',
+        'dark-on-primary': '#19324B',
+        'dark-primary-container': '#102A43',
+        'dark-on-primary-container': '#D1E4FF',
+        'dark-secondary': '#BEC7D5',
+        'dark-on-secondary': '#29313C',
+        'dark-secondary-container': '#3F4753',
+        'dark-on-secondary-container': '#DAE3F1',
+        'dark-tertiary': '#E8C08C',
+        'dark-on-tertiary': '#442B04',
+        'dark-tertiary-container': '#3B2400',
+        'dark-on-tertiary-container': '#FFDDB4',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121315',
+        'dark-on-background': '#E3E2E4',
+        'dark-surface': '#121315',
+        'dark-surface-dim': '#121315',
+        'dark-surface-bright': '#38393B',
+        'dark-surface-container-lowest': '#0D0E10',
+        'dark-surface-container-low': '#1B1C1E',
+        'dark-surface-container': '#1F2022',
+        'dark-surface-container-high': '#292A2C',
+        'dark-surface-container-highest': '#343537',
+        'dark-on-surface': '#E3E2E4',
+        'dark-surface-variant': '#43474D',
+        'dark-on-surface-variant': '#C3C6CE',
+        'dark-outline': '#8D9198',
+        'dark-outline-variant': '#43474D',
+        'dark-inverse-surface': '#E3E2E4',
+        'dark-inverse-on-surface': '#2F3032',
+        'dark-inverse-primary': '#49607C',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-scrim/40 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Persistent Left Sidebar (Aligned across all pages) -->
+    <aside id="app-sidebar" aria-label="Primary Navigation" class="fixed inset-y-0 left-0 z-40 w-[260px] shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant/70 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- App Logo & Name -->
+        <div class="h-16 px-5 flex items-center justify-between border-b border-light-outline-variant/60">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+            <span class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-headline text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">TruckTracker</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">RTO &amp; Fleet CRM</span>
+            </div>
+          </a>
+          <button type="button" class="lg:hidden p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low" aria-label="Close navigation" onclick="toggleSidebar(false)">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Primary Navigation (Dashboard on top of Upcoming Renewal) -->
+        <nav class="p-3 flex flex-col gap-1" aria-label="Main Menu">
+          <a href="../dashboard/Dashboard.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-light-primary text-light-on-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Dashboard</span>
+          </a>
+
+          <a href="../overview/Overview.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_upcoming</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Upcoming Renewal</span>
+          </a>
+
+          <a href="../clients/Clients.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Clients</span>
+          </a>
+
+          <a href="../vehicles/Vehicles.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_bus</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Vehicles</span>
+          </a>
+
+          <a href="../renewal-reminder/RenewalReminder.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">notification_important</span>
+              <span class="font-label text-label-lg whitespace-nowrap" data-design-text-token="label-lg">Renewal Reminder</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-6 h-5 px-1.5 rounded-full bg-light-error-container text-light-on-error-container tabular-nums">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">18</span>
+            </span>
+          </a>
+
+        </nav>
+      </div>
+
+      <!-- Bottom Agency Profile, Logged-in User, Settings & Logout -->
+      <div class="p-3 border-t border-light-outline-variant/60 flex flex-col gap-2 bg-light-surface-container-low/50">
+        <div class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant/60">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-sm bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">domain</span>
+            </span>
+            <div class="min-w-0">
+              <p class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Shree Ganesh RTO</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Pune Zone • MH-12</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-3 py-1.5 flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0 font-label text-label-md" data-design-text-token="label-md">VD</span>
+          <div class="min-w-0 flex-1">
+            <p class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Vikram Deshmukh</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Senior RTO Agent</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 pt-1">
+          <a href="#settings" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-lowest hover:text-light-on-surface border border-transparent hover:border-light-outline-variant/60 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">settings</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Settings</span>
+          </a>
+          <a href="../auth/Auth.html" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-error-container/60 hover:text-light-on-error-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">logout</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Logout</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Consistent Top Header -->
+      <header class="sticky top-0 z-20 h-16 bg-light-surface-container-lowest border-b border-light-outline-variant/70 px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" class="lg:hidden p-2 -ml-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low" aria-label="Open navigation" onclick="toggleSidebar(true)">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex flex-col">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-light-on-surface-variant">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Shree Ganesh RTO</span>
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span>
+              <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Dashboard</span>
+            </nav>
+            <h1 class="font-headline text-headline-md text-light-on-surface leading-tight" data-design-text-token="headline-md">Dashboard</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="hidden md:flex items-center relative w-72">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search client, MH-12-AB-1234, doc..." aria-label="Global search" class="w-full pl-9 pr-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant/70 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </div>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications (3 urgent renewals)" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread notifications" class="absolute top-2 right-2 inline-block w-2 h-2 rounded-full bg-light-error"></span>
+          </button>
+
+          <button type="button" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded border border-light-outline-variant/70 bg-light-surface-container-lowest hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">VD</span>
+            <span class="hidden sm:inline font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Vikram D.</span>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+
+        <!-- Page Intro & Quick Actions -->
+        <section aria-label="Dashboard Header" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="flex flex-col gap-0.5">
+            <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">RTO Business &amp; Monthly Operations</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-balance" data-design-text-token="body-md">Track net agent profit, monthly work done, pending client payments, and RTO working days for December 2026.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a href="../overview/Overview.html" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_upcoming</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Upcoming Renewals</span>
+            </a>
+            <a href="../renewal-reminder/RenewalReminder.html" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Send Reminders</span>
+            </a>
+            <a href="../add-client/AddClient.html" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Add Client</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Top KPI Summary Cards (4 Cards) -->
+        <section aria-label="Key Performance Metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+          <!-- KPI 1: Net Agent Profit (This Month) -->
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Net Profit (Dec)</span>
+              <span class="w-8 h-8 rounded bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span>
+              </span>
+            </header>
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums whitespace-nowrap" data-design-text-token="headline-lg">₹1,48,500</p>
+              <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums whitespace-nowrap shrink-0" data-design-text-token="label-sm">+22% vs Nov</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">After ₹3,84,000 RTO govt. fees &amp; challans</p>
+          </article>
+
+          <!-- KPI 2: Monthly Revenue & Collections -->
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Client Billing (Dec)</span>
+              <span class="w-8 h-8 rounded bg-light-surface-container-low text-light-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_balance_wallet</span>
+              </span>
+            </header>
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums whitespace-nowrap" data-design-text-token="headline-lg">₹5,32,500</p>
+              <span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums whitespace-nowrap shrink-0" data-design-text-token="label-sm">₹64.5k due</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">₹4,68,000 collected across 142 filings</p>
+          </article>
+
+          <!-- KPI 3: Work Done This Month -->
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Work Done (Dec)</span>
+              <span class="w-8 h-8 rounded bg-light-surface-container-low text-light-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">task_alt</span>
+              </span>
+            </header>
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums whitespace-nowrap" data-design-text-token="headline-lg">142</p>
+              <span class="font-label text-label-sm text-success tabular-nums whitespace-nowrap shrink-0" data-design-text-token="label-sm">88.8% of 160</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">18 renewals &amp; passing tasks in queue</p>
+          </article>
+
+          <!-- KPI 4: RTO Working Days & Client Visits -->
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">RTO Working Days</span>
+              <span class="w-8 h-8 rounded bg-pending-container text-on-pending-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_month</span>
+              </span>
+            </header>
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums whitespace-nowrap" data-design-text-token="headline-lg">18 / 22</p>
+              <span class="px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm tabular-nums whitespace-nowrap shrink-0" data-design-text-token="label-sm">6 visits today</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Mon–Sat open (2nd &amp; 4th Sat closed)</p>
+          </article>
+        </section>
+
+        <!-- Middle Grid: Monthly Profit & Work Done Breakdown + RTO Working Days & Client Renewal Visits -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Left: Monthly Profit & Work Done by RTO Service -->
+          <section aria-label="Monthly Profit and Work Done by RTO Service" class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg p-5 flex flex-col gap-5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Monthly Profit &amp; Work Done by Service</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Net agent commission after RTO government fees (01–08 Dec 2026)</p>
+              </div>
+              <a href="../overview/Overview.html" class="font-label text-label-md text-light-primary hover:underline whitespace-nowrap shrink-0" data-design-text-token="label-md">View Queue →</a>
+            </div>
+
+            <div class="flex flex-col gap-4">
+              <!-- Service 1 -->
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Fitness Certificate &amp; Passing (22 / 26 done)</span>
+                  <span class="font-label text-label-sm text-success tabular-nums whitespace-nowrap shrink-0" data-design-text-token="label-sm">+₹44,000 profit</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-light-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-success" style="width: 85%;"></div>
+                </div>
+              </div>
+
+              <!-- Service 2 -->
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Commercial Insurance Commission (38 / 42 done)</span>
+                  <span class="font-label text-label-sm text-success tabular-nums whitespace-nowrap shrink-0" data-design-text-token="label-sm">+₹38,500 profit</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-light-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary" style="width: 90%;"></div>
+                </div>
+              </div>
+
+              <!-- Service 3 -->
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Goods &amp; National Permits (19 / 22 done)</span>
+                  <span class="font-label text-label-sm text-success tabular-nums whitespace-nowrap shrink-0" data-design-text-token="label-sm">+₹28,500 profit</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-light-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary" style="width: 86%;"></div>
+                </div>
+              </div>
+
+              <!-- Service 4 -->
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Road Tax &amp; RC Transfer (17 / 20 done)</span>
+                  <span class="font-label text-label-sm text-success tabular-nums whitespace-nowrap shrink-0" data-design-text-token="label-sm">+₹23,700 profit</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-light-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-pending" style="width: 85%;"></div>
+                </div>
+              </div>
+
+              <!-- Service 5 -->
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">PUC &amp; NOC Filings (46 / 50 done)</span>
+                  <span class="font-label text-label-sm text-success tabular-nums whitespace-nowrap shrink-0" data-design-text-token="label-sm">+₹13,800 profit</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-light-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-warning" style="width: 92%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Profit Margin Summary Strip -->
+            <div class="pt-3 border-t border-light-outline-variant/60 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Total Monthly Net Margin:</span>
+                <span class="font-headline text-title-md text-success tabular-nums" data-design-text-token="title-md">₹1,48,500</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Avg. Profit / Filing:</span>
+                <span class="font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">₹1,046</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right: RTO Working Days & Client Renewal Visit Schedule -->
+          <section aria-label="RTO Working Days and Client Renewal Visits" class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">RTO Working Days &amp; Client Visits</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Dec 2026 • Pune RTO (MH-12) &amp; PCMC (MH-14)</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap shrink-0" data-design-text-token="label-sm">Open Today</span>
+            </div>
+
+            <!-- Mini Working Days Grid (Dec 07 – Dec 13 Week + Key Days) -->
+            <div class="p-3 rounded-lg bg-light-surface-container-low/70 border border-light-outline-variant/60 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between text-light-on-surface-variant">
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">This Week (07–13 Dec)</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">2nd Sat (12 Dec) Closed</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1.5 text-center">
+                <!-- Mon 07 -->
+                <div class="py-2 px-1 rounded bg-light-surface-container-lowest border border-light-outline-variant/50 flex flex-col items-center gap-0.5">
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Mon</span>
+                  <span class="font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">07</span>
+                  <span class="font-label text-label-sm text-success tabular-nums" data-design-text-token="label-sm">5</span>
+                </div>
+                <!-- Tue 08 (Today) -->
+                <div class="py-2 px-1 rounded bg-light-primary text-light-on-primary flex flex-col items-center gap-0.5">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Tue</span>
+                  <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">08</span>
+                  <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">6</span>
+                </div>
+                <!-- Wed 09 -->
+                <div class="py-2 px-1 rounded bg-light-surface-container-lowest border border-light-outline-variant/50 flex flex-col items-center gap-0.5">
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Wed</span>
+                  <span class="font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">09</span>
+                  <span class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">5</span>
+                </div>
+                <!-- Thu 10 -->
+                <div class="py-2 px-1 rounded bg-light-surface-container-lowest border border-light-outline-variant/50 flex flex-col items-center gap-0.5">
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Thu</span>
+                  <span class="font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">10</span>
+                  <span class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">7</span>
+                </div>
+                <!-- Fri 11 -->
+                <div class="py-2 px-1 rounded bg-light-surface-container-lowest border border-light-outline-variant/50 flex flex-col items-center gap-0.5">
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Fri</span>
+                  <span class="font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">11</span>
+                  <span class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">4</span>
+                </div>
+                <!-- Sat 12 (2nd Sat Closed) -->
+                <div class="py-2 px-1 rounded bg-light-error-container/50 border border-light-outline-variant/40 flex flex-col items-center gap-0.5">
+                  <span class="font-label text-label-sm text-light-on-error-container" data-design-text-token="label-sm">Sat</span>
+                  <span class="font-label text-label-md text-light-on-error-container tabular-nums" data-design-text-token="label-md">12</span>
+                  <span class="font-label text-label-sm text-light-on-error-container" data-design-text-token="label-sm">Off</span>
+                </div>
+                <!-- Sun 13 (Closed) -->
+                <div class="py-2 px-1 rounded bg-light-error-container/50 border border-light-outline-variant/40 flex flex-col items-center gap-0.5">
+                  <span class="font-label text-label-sm text-light-on-error-container" data-design-text-token="label-sm">Sun</span>
+                  <span class="font-label text-label-md text-light-on-error-container tabular-nums" data-design-text-token="label-md">13</span>
+                  <span class="font-label text-label-sm text-light-on-error-container" data-design-text-token="label-sm">Off</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scheduled Client Renewal Visits -->
+            <div class="flex flex-col gap-2.5">
+              <p class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Upcoming Client Renewal Visits (Today &amp; Tomorrow)</p>
+
+              <div class="p-3 rounded-lg bg-light-surface-container-low/70 border border-light-outline-variant/50 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Amit More • <span class="font-mono text-mono-md">MH-12-AB-1234</span></p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">PUC &amp; Insurance Renewal • +₹1,800 est. profit</p>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-sm whitespace-nowrap shrink-0" data-design-text-token="label-sm">Today 10:30 AM</span>
+              </div>
+
+              <div class="p-3 rounded-lg bg-light-surface-container-low/70 border border-light-outline-variant/50 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Rajeshwar Transport • <span class="font-mono text-mono-md">MH-14-GH-9012</span></p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Fitness Passing &amp; Inspection • +₹2,500 est. profit</p>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-sm whitespace-nowrap shrink-0" data-design-text-token="label-sm">Today 02:15 PM</span>
+              </div>
+
+              <div class="p-3 rounded-lg bg-light-surface-container-low/70 border border-light-outline-variant/50 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Patil Logistics • <span class="font-mono text-mono-md">GJ-05-BT-7789</span></p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Road Tax &amp; Permit Renewal • +₹3,200 est. profit</p>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap shrink-0" data-design-text-token="label-sm">09 Dec 11:00 AM</span>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Monthly Completed Work & Profit Ledger Table -->
+        <section aria-label="Monthly Completed Work and Profit Ledger" class="bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg flex flex-col">
+          <div class="px-5 py-4 border-b border-light-outline-variant/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Monthly Work &amp; Profit Ledger</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Recent RTO filings showing government fee, client billing, and net agent profit</p>
+            </div>
+            <a href="../clients/Clients.html" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">View All Clients →</a>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant/60 bg-light-surface-container-low/50">
+                  <th class="px-4 py-3 font-label text-label-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-md">Work Done</th>
+                  <th class="px-4 py-3 font-label text-label-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-md">Vehicle &amp; Client</th>
+                  <th class="px-4 py-3 font-label text-label-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-md">Filing Date</th>
+                  <th class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap" data-design-text-token="label-md">Govt. Fee</th>
+                  <th class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap" data-design-text-token="label-md">Billed</th>
+                  <th class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap" data-design-text-token="label-md">Profit</th>
+                  <th class="px-4 py-3 font-label text-label-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-md">Payment</th>
+                  <th class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap" data-design-text-token="label-md">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant/50">
+                <tr class="hover:bg-light-surface-container-low/40 transition-colors">
+                  <td class="px-4 py-3.5 font-label text-label-md text-light-on-surface whitespace-nowrap" data-design-text-token="label-md">Insurance Renewed</td>
+                  <td class="px-4 py-3.5">
+                    <div class="font-mono text-mono-md text-light-on-surface whitespace-nowrap" data-design-text-token="mono-md">MH-12-WZ-8831</div>
+                    <div class="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="body-sm">Sanjay Kadam</div>
+                  </td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface-variant tabular-nums whitespace-nowrap" data-design-text-token="body-md">08 Dec 2026</td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface-variant text-right tabular-nums whitespace-nowrap" data-design-text-token="body-md">₹28,400</td>
+                  <td class="px-4 py-3.5 font-label text-label-md text-light-on-surface text-right tabular-nums whitespace-nowrap" data-design-text-token="label-md">₹31,200</td>
+                  <td class="px-4 py-3.5 font-label text-label-md text-success text-right tabular-nums whitespace-nowrap" data-design-text-token="label-md">+₹2,800</td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Paid</span>
+                  </td>
+                  <td class="px-4 py-3.5 text-right whitespace-nowrap">
+                    <a href="../document-detail/DocumentDetail.html" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">View</a>
+                  </td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/40 transition-colors">
+                  <td class="px-4 py-3.5 font-label text-label-md text-light-on-surface whitespace-nowrap" data-design-text-token="label-md">Fitness &amp; Passing</td>
+                  <td class="px-4 py-3.5">
+                    <div class="font-mono text-mono-md text-light-on-surface whitespace-nowrap" data-design-text-token="mono-md">MH-14-EF-2201</div>
+                    <div class="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="body-sm">Nitin Jadhav</div>
+                  </td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface-variant tabular-nums whitespace-nowrap" data-design-text-token="body-md">07 Dec 2026</td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface-variant text-right tabular-nums whitespace-nowrap" data-design-text-token="body-md">₹4,200</td>
+                  <td class="px-4 py-3.5 font-label text-label-md text-light-on-surface text-right tabular-nums whitespace-nowrap" data-design-text-token="label-md">₹6,500</td>
+                  <td class="px-4 py-3.5 font-label text-label-md text-success text-right tabular-nums whitespace-nowrap" data-design-text-token="label-md">+₹2,300</td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">₹1,500 Due</span>
+                  </td>
+                  <td class="px-4 py-3.5 text-right whitespace-nowrap">
+                    <a href="../document-detail/DocumentDetail.html" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">View</a>
+                  </td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/40 transition-colors">
+                  <td class="px-4 py-3.5 font-label text-label-md text-light-on-surface whitespace-nowrap" data-design-text-token="label-md">National Permit</td>
+                  <td class="px-4 py-3.5">
+                    <div class="font-mono text-mono-md text-light-on-surface whitespace-nowrap" data-design-text-token="mono-md">MH-12-CD-5678</div>
+                    <div class="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="body-sm">Amit More</div>
+                  </td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface-variant tabular-nums whitespace-nowrap" data-design-text-token="body-md">06 Dec 2026</td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface-variant text-right tabular-nums whitespace-nowrap" data-design-text-token="body-md">₹16,500</td>
+                  <td class="px-4 py-3.5 font-label text-label-md text-light-on-surface text-right tabular-nums whitespace-nowrap" data-design-text-token="label-md">₹18,500</td>
+                  <td class="px-4 py-3.5 font-label text-label-md text-success text-right tabular-nums whitespace-nowrap" data-design-text-token="label-md">+₹2,000</td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Paid</span>
+                  </td>
+                  <td class="px-4 py-3.5 text-right whitespace-nowrap">
+                    <a href="../document-detail/DocumentDetail.html" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">View</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar(open) {
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+  </script>
+
+
+
+</body></html>

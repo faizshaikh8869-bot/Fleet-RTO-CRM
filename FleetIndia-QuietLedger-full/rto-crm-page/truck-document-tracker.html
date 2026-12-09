@@ -1,0 +1,4352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FleetIndia · Truck Document Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+  />
+  <style>
+    /* ==========================================================================
+       1. TOKENS (Copied verbatim from reference-design.html — Quiet Ledger)
+       ========================================================================== */
+    :root {
+      --background: #ffffff;
+      --surface: #ffffff;
+      --foreground: #171717;
+      --muted: #fafafa;
+      --muted-2: #f4f4f5;
+      --muted-foreground: #737373;
+      --border: #e5e5e5;
+      --border-soft: #efefef;
+      --border-strong: #d4d4d4;
+      --input: #e5e5e5;
+
+      /* Primary Accent — Develop Blue (one filled primary action in view) */
+      --accent: #0a72ef;
+      --accent-hover: #0857c2;
+      --accent-foreground: #ffffff;
+      --accent-subtle: #e6f0fe;
+
+      /* Status Palette */
+      --danger: #ff5b4f;
+      --danger-text: #c62f24;
+      --danger-subtle: #fff1f0;
+      --danger-border: #ffd6d2;
+      --warning: #b45309;
+      --warning-dot: #f59e0b;
+      --warning-subtle: #fffbeb;
+      --warning-border: #fde68a;
+      --success: #15803d;
+      --success-subtle: #f0fdf4;
+      --success-border: #bbf7d0;
+      --sky: #0369a1;
+      --sky-subtle: #f0f9ff;
+      --highlight: #de1d8d;
+      --highlight-subtle: #fdf0f8;
+
+      --ring: hsla(212, 100%, 48%, 1);
+      --scrim: rgba(10, 10, 10, 0.3);
+      --shadow-elevated: 0px 8px 24px rgba(0, 0, 0, 0.08);
+
+      --radius-sm: 5px;
+      --radius-md: 8px;
+      --radius-xl: 14px;
+      --radius-pill: 9999px;
+      --control-height: 36px;
+      --control-height-dense: 28px;
+
+      --motion-fast: 120ms;
+      --motion-med: 180ms;
+      --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+      --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        --motion-fast: 0ms;
+        --motion-med: 0ms;
+      }
+      * {
+        transition-duration: 0ms !important;
+        animation-duration: 0ms !important;
+      }
+    }
+
+    /* ==========================================================================
+       2. BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, p {
+      margin: 0;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    tr[tabindex]:focus-visible,
+    [role="button"]:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .muted {
+      color: var(--muted-foreground);
+    }
+
+    /* ==========================================================================
+       3. LAYOUT & SIDEBAR
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      width: 244px;
+      flex-shrink: 0;
+      background: var(--background);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 35;
+    }
+
+    .sidebar-top {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--muted);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      display: block;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--muted-foreground);
+      display: block;
+    }
+
+    .sidebar-nav {
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      height: var(--control-height);
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      color: var(--muted-foreground);
+      font-size: 13px;
+      font-weight: 500;
+      position: relative;
+      transition: background var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
+    }
+
+    .nav-item:hover {
+      background: var(--muted);
+      color: var(--foreground);
+    }
+
+    .nav-item.active {
+      background: var(--muted-2);
+      color: var(--foreground);
+      font-weight: 600;
+      box-shadow: inset 2px 0 0 var(--accent);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .nav-count {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted-foreground);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sidebar-foot {
+      padding: 12px 10px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .agency-card-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--background);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      transition: background var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease);
+    }
+
+    .agency-card-btn:hover {
+      background: var(--muted);
+      border-color: var(--border-strong);
+    }
+
+    .avatar-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-subtle);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .agency-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .agency-name {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .agency-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .main-column {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--background);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--background);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .hamburger-btn {
+      display: none;
+    }
+
+    .topbar-context {
+      font-size: 12.5px;
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .live-clock {
+      text-align: right;
+      font-size: 11.5px;
+      color: var(--muted-foreground);
+      line-height: 1.3;
+    }
+
+    .live-clock strong {
+      display: block;
+      color: var(--foreground);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .user-pill-btn {
+      height: var(--control-height);
+      padding: 0 12px 0 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--background);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease);
+    }
+
+    .user-pill-btn:hover {
+      background: var(--muted);
+      border-color: var(--border-strong);
+    }
+
+    .user-pill-meta {
+      text-align: left;
+      line-height: 1.2;
+    }
+
+    .user-pill-name {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .user-pill-role {
+      display: block;
+      font-size: 11px;
+      color: var(--muted-foreground);
+    }
+
+    #view {
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sidebar-scrim {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: var(--scrim);
+    }
+
+    .sidebar-scrim.open {
+      display: block;
+    }
+
+    /* ==========================================================================
+       4. COMPONENTS
+       ========================================================================== */
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .page-subtitle {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--muted-foreground);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--muted-foreground);
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .breadcrumb button,
+    .breadcrumb a {
+      color: var(--accent);
+      background: none;
+      border: none;
+      padding: 0;
+      font-weight: 500;
+    }
+
+    .breadcrumb button:hover,
+    .breadcrumb a:hover {
+      text-decoration: underline;
+    }
+
+    /* Buttons */
+    .btn {
+      height: var(--control-height);
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background var(--motion-fast) var(--motion-ease),
+                  border-color var(--motion-fast) var(--motion-ease),
+                  transform var(--motion-fast) var(--motion-ease);
+    }
+
+    .btn:hover {
+      background: var(--muted);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-foreground);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-text);
+      border-color: var(--danger-text);
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted-foreground);
+    }
+
+    .btn-ghost:hover {
+      background: var(--muted-2);
+      color: var(--foreground);
+      border-color: transparent;
+    }
+
+    .btn-dense {
+      height: var(--control-height-dense);
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    .icon-btn {
+      width: var(--control-height);
+      height: var(--control-height);
+      padding: 0;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--background);
+      display: inline-grid;
+      place-items: center;
+      color: var(--muted-foreground);
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--muted);
+      color: var(--foreground);
+    }
+
+    .link-inline {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent);
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .link-inline:hover {
+      text-decoration: underline;
+    }
+
+    /* Cards & Grids */
+    .stats-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stats-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .card-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-figure {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    /* StatusDot & Tag */
+    .status-dot {
+      font-family: var(--sans);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .status-dot::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-valid,
+    .status-active {
+      background: var(--success-subtle);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+    .status-valid::before,
+    .status-active::before { background: var(--success); }
+
+    .status-expiring_soon,
+    .status-pending {
+      background: var(--warning-subtle);
+      color: var(--warning);
+      border-color: var(--warning-border);
+    }
+    .status-expiring_soon::before,
+    .status-pending::before { background: var(--warning-dot); }
+
+    .status-expired {
+      background: var(--danger-subtle);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+    .status-expired::before { background: var(--danger); }
+
+    .status-neutral,
+    .status-inactive,
+    .status-completed,
+    .status-renewed {
+      background: var(--muted-2);
+      color: var(--muted-foreground);
+      border-color: var(--border);
+    }
+    .status-neutral::before,
+    .status-inactive::before,
+    .status-completed::before,
+    .status-renewed::before { background: var(--muted-foreground); }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--muted-2);
+      color: var(--foreground);
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .tag-accent {
+      background: var(--accent-subtle);
+      color: var(--accent);
+    }
+
+    .tag-sky {
+      background: var(--sky-subtle);
+      color: var(--sky);
+    }
+
+    .tag-highlight {
+      background: var(--highlight-subtle);
+      color: var(--highlight);
+    }
+
+    /* Panel, FilterBar & DataTable */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--muted-2);
+      padding: 3px;
+      border-radius: var(--radius-md);
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
+    }
+
+    .seg-btn:hover {
+      color: var(--foreground);
+    }
+
+    .seg-btn[aria-selected="true"] {
+      background: var(--background);
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+
+    .seg-count {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted-foreground);
+    }
+
+    .filter-bar {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--muted);
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 150px;
+    }
+
+    .field-grow {
+      flex: 1 1 220px;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted-foreground);
+    }
+
+    .control {
+      height: var(--control-height);
+      padding: 0 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 13px;
+      width: 100%;
+    }
+
+    .control:hover {
+      border-color: var(--border-strong);
+    }
+
+    textarea.control {
+      height: auto;
+      padding: 8px 10px;
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .control-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: var(--control-height);
+      padding: 0 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--background);
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .count-strip {
+      padding: 8px 18px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 12px;
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 720px;
+    }
+
+    thead th {
+      padding: 10px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted-foreground);
+      border-bottom: 1px solid var(--border);
+      background: var(--background);
+      white-space: nowrap;
+    }
+
+    .sort-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted-foreground);
+    }
+
+    .sort-btn:hover,
+    .sort-btn[data-active="true"] {
+      color: var(--foreground);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border-soft);
+      transition: background var(--motion-fast) var(--motion-ease);
+    }
+
+    tbody tr[data-clickable="true"] {
+      cursor: pointer;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--muted);
+    }
+
+    tbody td {
+      padding: 11px 16px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .cell-main {
+      font-weight: 500;
+      color: var(--foreground);
+    }
+
+    .cell-sub {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .empty-state {
+      padding: 44px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-state h3 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      color: var(--muted-foreground);
+      max-width: 380px;
+    }
+
+    /* ==========================================================================
+       5. PAGES (Overview, Detail Layouts, Vehicle Cards)
+       ========================================================================== */
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .detail-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .detail-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+
+    .kv-full {
+      grid-column: 1 / -1;
+    }
+
+    .kv-label {
+      font-size: 11.5px;
+      color: var(--muted-foreground);
+      margin-bottom: 2px;
+    }
+
+    .kv-value {
+      font-size: 13px;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .stacked-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stacked-bar {
+      height: 12px;
+      border-radius: var(--radius-pill);
+      background: var(--muted-2);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+
+    .bar-seg {
+      height: 100%;
+      transition: width var(--motion-med) var(--motion-ease);
+    }
+
+    .bar-valid { background: var(--success); }
+    .bar-expiring { background: var(--warning-dot); }
+    .bar-expired { background: var(--danger); }
+
+    .bar-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .activity-item {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-title {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .activity-meta {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 2px;
+    }
+
+    .activity-time {
+      font-size: 11.5px;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .vehicle-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .vehicle-card {
+      width: 100%;
+      text-align: left;
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: background var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease);
+    }
+
+    .vehicle-card:hover {
+      background: var(--muted);
+      border-color: var(--border-strong);
+    }
+
+    .vehicle-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .vehicle-card-reg {
+      font-family: var(--mono);
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    .vehicle-card-meta {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .vehicle-card-foot {
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    /* ==========================================================================
+       6. MODALS, DRAWER & TOASTS (Floating UI -> --shadow-elevated)
+       ========================================================================== */
+    .modal-scrim,
+    .drawer-scrim {
+      position: fixed;
+      inset: 0;
+      background: var(--scrim);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: min(560px, 100%);
+      max-height: 90vh;
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-elevated);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--muted);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-full {
+      grid-column: 1 / -1;
+    }
+
+    .field-error {
+      font-size: 11.5px;
+      color: var(--danger-text);
+      min-height: 15px;
+    }
+
+    .control[aria-invalid="true"] {
+      border-color: var(--danger);
+    }
+
+    .notice-box {
+      background: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--foreground);
+    }
+
+    .notice-danger {
+      background: var(--danger-subtle);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    /* Drawer */
+    .drawer-scrim {
+      justify-content: flex-end;
+      padding: 0;
+    }
+
+    .drawer {
+      width: min(500px, 100vw);
+      height: 100%;
+      background: var(--background);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-elevated);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Toasts */
+    #toast-root {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      min-width: 240px;
+      max-width: 360px;
+      background: var(--foreground);
+      color: var(--background);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-elevated);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toast-error {
+      background: var(--danger-text);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       7. RESPONSIVE
+       ========================================================================== */
+    @media (max-width: 1100px) {
+      .stats-grid-5 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .two-col,
+      .detail-grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .vehicle-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        transition: transform var(--motion-med) var(--motion-ease);
+        box-shadow: var(--shadow-elevated);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .hamburger-btn {
+        display: inline-grid;
+      }
+      .stats-grid-4,
+      .stats-grid-5 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .detail-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      #view {
+        padding: 16px;
+      }
+      .topbar {
+        padding: 10px 16px;
+      }
+      .live-clock {
+        display: none;
+      }
+      .stats-grid-5,
+      .stats-grid-4,
+      .stats-grid-3,
+      .vehicle-cards-grid,
+      .form-grid-2,
+      .kv-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+  <div id="modal-root"></div>
+  <div id="drawer-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         ICONS (Inline Lucide-style SVGs, 1.75 stroke, zero external icon CDNs)
+         ======================================================================== */
+      const ICONS = {
+        overview: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>`,
+        clients: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+        vehicles: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>`,
+        reminders: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
+        documents: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>`,
+        menu: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
+        close: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+        plus: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+        back: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
+        message: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+        check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`,
+        copy: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+        trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`
+      };
+
+      /* ========================================================================
+         1. DEMO DATA (Clearly labelled mock dataset — no persistence)
+         ======================================================================== */
+      function isoRelative(daysFromToday) {
+        const now = new Date();
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysFromToday);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      const DEMO_AGENT = {
+        agentId: "AGT-MH12-001",
+        agencyName: "Shakti RTO & Fleet Compliance Services",
+        ownerName: "Rajesh Kulkarni",
+        phone: "+91 9822044112",
+        email: "rajesh@shaktirto.in",
+        primaryRTO: "MH-12 (Pune)",
+        serviceArea: "Pune, Pimpri-Chinchwad, Nashik, Satara, Solapur",
+        status: "valid",
+        profileCompleteness: 83
+      };
+
+      const DEMO_CLIENTS = [
+        {
+          clientId: "CLT-001",
+          name: "Amit More",
+          phone: "+91 9823011223",
+          email: "amit.more@moretransport.in",
+          address: "Plot 18, Chakan MIDC Phase II, Pune 410501",
+          city: "Pune",
+          pan: "ABCPM4412K",
+          notes: "2-truck fleet operating Pune–Mumbai industrial corridor.",
+          customerType: "individual",
+          status: "active",
+          addedDate: isoRelative(-180)
+        },
+        {
+          clientId: "CLT-002",
+          name: "Vijay Jadhav",
+          phone: "+91 9765088219",
+          email: "vijay.jadhav@gmail.com",
+          address: "Sector 7, Bhosari Transport Nagar, Pimpri-Chinchwad 411026",
+          city: "Pimpri-Chinchwad",
+          pan: "ADJPJ2290R",
+          notes: "Single owner-driver carrier; prefers call before renewal.",
+          customerType: "individual",
+          status: "active",
+          addedDate: isoRelative(-140)
+        },
+        {
+          clientId: "CLT-003",
+          name: "Rahul Patil",
+          phone: "+91 9850072341",
+          email: "fleet@patilroadlines.in",
+          address: "Gate 402, Ranjangaon Industrial Area, Pune 412220",
+          city: "Pune",
+          pan: "AABCP9918L",
+          notes: "3-truck commercial fleet. Priority client for National Permit renewals.",
+          customerType: "business",
+          status: "active",
+          addedDate: isoRelative(-240)
+        },
+        {
+          clientId: "CLT-004",
+          name: "Suresh Shinde",
+          phone: "+91 9422055301",
+          email: "suresh.shinde@yahoo.in",
+          address: "At Post Wadhe, Taluka Satara 415011",
+          city: "Satara",
+          pan: "AFZPS6612D",
+          notes: "Temporarily paused operations for seasonal maintenance.",
+          customerType: "individual",
+          status: "inactive",
+          addedDate: isoRelative(-320)
+        },
+        {
+          clientId: "CLT-005",
+          name: "Mahesh Pawar",
+          phone: "+91 9890134822",
+          email: "ops@pawarcarriers.com",
+          address: "Ambad Link Road, Transport Nagar, Nashik 422010",
+          city: "Nashik",
+          pan: "AADCP7731M",
+          notes: "2-truck agri & cold chain haulage to JNPT.",
+          customerType: "business",
+          status: "active",
+          addedDate: isoRelative(-95)
+        }
+      ];
+
+      // 9 Trucks total: Amit More (2), Vijay Jadhav (1), Rahul Patil (3), Suresh Shinde (1), Mahesh Pawar (2)
+      const DEMO_VEHICLES = [
+        {
+          vehicleId: "VEH-001",
+          clientId: "CLT-001",
+          registrationNumber: "MH-12-AB-1234",
+          manufacturer: "Tata Motors",
+          model: "Prima 5530.S",
+          category: "Heavy Goods Vehicle",
+          vehicleClass: "Goods Carrier (HGV)",
+          manufacturingYear: 2022,
+          fuelType: "Diesel",
+          registrationDate: "2022-04-14",
+          registrationState: "Maharashtra",
+          rtoCode: "MH-12",
+          registrationStatus: "Active",
+          chassisNumber: "MAT448021N2B10482",
+          engineNumber: "CUMMINS6B59128841",
+          grossVehicleWeight: "55,000 kg",
+          unladenWeight: "9,850 kg",
+          status: "active"
+        },
+        {
+          vehicleId: "VEH-002",
+          clientId: "CLT-001",
+          registrationNumber: "MH-12-KL-7788",
+          manufacturer: "Ashok Leyland",
+          model: "AVTR 4825",
+          category: "Heavy Goods Vehicle",
+          vehicleClass: "Goods Carrier (HGV)",
+          manufacturingYear: 2021,
+          fuelType: "Diesel",
+          registrationDate: "2021-08-22",
+          registrationState: "Maharashtra",
+          rtoCode: "MH-12",
+          registrationStatus: "Active",
+          chassisNumber: "MB1A3DYD1MPB99201",
+          engineNumber: "H6E5D22004912",
+          grossVehicleWeight: "47,500 kg",
+          unladenWeight: "9,200 kg",
+          status: "active"
+        },
+        {
+          vehicleId: "VEH-003",
+          clientId: "CLT-002",
+          registrationNumber: "MH-14-CD-5678",
+          manufacturer: "Tata Motors",
+          model: "Signa 4225.T",
+          category: "Heavy Goods Vehicle",
+          vehicleClass: "Goods Carrier (HGV)",
+          manufacturingYear: 2020,
+          fuelType: "Diesel",
+          registrationDate: "2020-11-05",
+          registrationState: "Maharashtra",
+          rtoCode: "MH-14",
+          registrationStatus: "Active",
+          chassisNumber: "MAT466012L1K88310",
+          engineNumber: "ISBe592504119",
+          grossVehicleWeight: "42,000 kg",
+          unladenWeight: "8,700 kg",
+          status: "active"
+        },
+        {
+          vehicleId: "VEH-004",
+          clientId: "CLT-003",
+          registrationNumber: "MH-20-EF-9012",
+          manufacturer: "BharatBenz",
+          model: "3528C",
+          category: "Heavy Goods Vehicle",
+          vehicleClass: "Tipper (HGV)",
+          manufacturingYear: 2023,
+          fuelType: "Diesel",
+          registrationDate: "2023-02-18",
+          registrationState: "Maharashtra",
+          rtoCode: "MH-20",
+          registrationStatus: "Active",
+          chassisNumber: "MEC2941CDPP044112",
+          engineNumber: "OM926LA900214",
+          grossVehicleWeight: "35,000 kg",
+          unladenWeight: "8,400 kg",
+          status: "active"
+        },
+        {
+          vehicleId: "VEH-005",
+          clientId: "CLT-003",
+          registrationNumber: "MH-20-MN-4455",
+          manufacturer: "Eicher",
+          model: "Pro 6028",
+          category: "Medium Goods Vehicle",
+          vehicleClass: "Goods Carrier (MGV)",
+          manufacturingYear: 2021,
+          fuelType: "Diesel",
+          registrationDate: "2021-06-11",
+          registrationState: "Maharashtra",
+          rtoCode: "MH-20",
+          registrationStatus: "Active",
+          chassisNumber: "MC2F7HRC0MA109244",
+          engineNumber: "VEDX541200881",
+          grossVehicleWeight: "28,000 kg",
+          unladenWeight: "6,950 kg",
+          status: "active"
+        },
+        {
+          vehicleId: "VEH-006",
+          clientId: "CLT-003",
+          registrationNumber: "MH-20-PQ-6677",
+          manufacturer: "BharatBenz",
+          model: "1923R Reefer",
+          category: "Medium Goods Vehicle",
+          vehicleClass: "Refrigerated Van (MGV)",
+          manufacturingYear: 2023,
+          fuelType: "Diesel",
+          registrationDate: "2023-09-09",
+          registrationState: "Maharashtra",
+          rtoCode: "MH-20",
+          registrationStatus: "Active",
+          chassisNumber: "MEC1923RFPP071822",
+          engineNumber: "OM926RE338210",
+          grossVehicleWeight: "19,000 kg",
+          unladenWeight: "5,800 kg",
+          status: "active"
+        },
+        {
+          vehicleId: "VEH-007",
+          clientId: "CLT-004",
+          registrationNumber: "MH-24-GH-3456",
+          manufacturer: "Tata Motors",
+          model: "LPT 1918",
+          category: "Medium Goods Vehicle",
+          vehicleClass: "Goods Carrier (MGV)",
+          manufacturingYear: 2019,
+          fuelType: "Diesel",
+          registrationDate: "2019-03-27",
+          registrationState: "Maharashtra",
+          rtoCode: "MH-24",
+          registrationStatus: "Active",
+          chassisNumber: "MAT412009K1C55290",
+          engineNumber: "CUM4BT3920192",
+          grossVehicleWeight: "18,500 kg",
+          unladenWeight: "5,400 kg",
+          status: "inactive"
+        },
+        {
+          vehicleId: "VEH-008",
+          clientId: "CLT-005",
+          registrationNumber: "MH-11-RS-2299",
+          manufacturer: "Ashok Leyland",
+          model: "Ecomet 1615",
+          category: "Medium Goods Vehicle",
+          vehicleClass: "Goods Carrier (MGV)",
+          manufacturingYear: 2020,
+          fuelType: "CNG",
+          registrationDate: "2020-12-03",
+          registrationState: "Maharashtra",
+          rtoCode: "MH-11",
+          registrationStatus: "Active",
+          chassisNumber: "MB1KACMC4LPN77231",
+          engineNumber: "H4CNG42009123",
+          grossVehicleWeight: "16,100 kg",
+          unladenWeight: "4,900 kg",
+          status: "active"
+        },
+        {
+          vehicleId: "VEH-009",
+          clientId: "CLT-005",
+          registrationNumber: "MH-11-TU-8811",
+          manufacturer: "Mahindra",
+          model: "Blazo X 35",
+          category: "Heavy Goods Vehicle",
+          vehicleClass: "Goods Carrier (HGV)",
+          manufacturingYear: 2022,
+          fuelType: "Diesel",
+          registrationDate: "2022-07-19",
+          registrationState: "Maharashtra",
+          rtoCode: "MH-11",
+          registrationStatus: "Active",
+          chassisNumber: "MA1BLX35N2D66410",
+          engineNumber: "mPOWER72009482",
+          grossVehicleWeight: "35,000 kg",
+          unladenWeight: "8,600 kg",
+          status: "active"
+        }
+      ];
+
+      // Documents: each belongs strictly to ONE vehicleId.
+      // Includes 2 renewal chains (DOC-001 -> DOC-002, DOC-009 -> DOC-010), 5 expiring <=30d (incl. 1 due today), 3 expired.
+      const DEMO_DOCUMENTS = [
+        // Renewal chain 1 (VEH-001 Insurance renewed)
+        {
+          docId: "DOC-001",
+          vehicleId: "VEH-001",
+          documentType: "INSURANCE",
+          documentNumber: "NIC-MH12-2025-8810",
+          issueDate: isoRelative(-380),
+          expiryDate: isoRelative(-15),
+          issuingAuthority: "National Insurance Co.",
+          uploadedDate: isoRelative(-379),
+          fileName: "mh12ab1234_ins_2025.pdf",
+          status: "renewed",
+          renewedFromId: null
+        },
+        {
+          docId: "DOC-002",
+          vehicleId: "VEH-001",
+          documentType: "INSURANCE",
+          documentNumber: "NIC-MH12-2026-9928",
+          issueDate: isoRelative(-14),
+          expiryDate: isoRelative(350),
+          issuingAuthority: "National Insurance Co.",
+          uploadedDate: isoRelative(-14),
+          fileName: "mh12ab1234_ins_2026.pdf",
+          status: "active",
+          renewedFromId: "DOC-001"
+        },
+        {
+          docId: "DOC-003",
+          vehicleId: "VEH-001",
+          documentType: "RC",
+          documentNumber: "MH12AB1234-RC",
+          issueDate: "2022-04-14",
+          expiryDate: isoRelative(680),
+          issuingAuthority: "RTO Pune (MH-12)",
+          uploadedDate: isoRelative(-180),
+          fileName: "mh12ab1234_rc.pdf",
+          status: "active",
+          renewedFromId: null
+        },
+        {
+          docId: "DOC-004",
+          vehicleId: "VEH-001",
+          documentType: "FITNESS_CERTIFICATE",
+          documentNumber: "FC-MH12-2025-441",
+          issueDate: isoRelative(-360),
+          expiryDate: isoRelative(5), // Expiring soon (7-day window)
+          issuingAuthority: "RTO Pune (MH-12)",
+          uploadedDate: isoRelative(-180),
+          fileName: "mh12ab1234_fitness.pdf",
+          status: "active",
+          renewedFromId: null
+        },
+        {
+          docId: "DOC-005",
+          vehicleId: "VEH-002",
+          documentType: "PUC",
+          documentNumber: "PUC-MH12-88412",
+          issueDate: isoRelative(-180),
+          expiryDate: isoRelative(0), // Due TODAY
+          issuingAuthority: "Chakan PUC Centre #14",
+          uploadedDate: isoRelative(-170),
+          fileName: "mh12kl7788_puc.pdf",
+          status: "active",
+          renewedFromId: null
+        },
+        {
+          docId: "DOC-006",
+          vehicleId: "VEH-002",
+          documentType: "PERMIT",
+          documentNumber: "NP-MH-2023-7742",
+          issueDate: isoRelative(-500),
+          expiryDate: isoRelative(195),
+          issuingAuthority: "STA Maharashtra",
+          uploadedDate: isoRelative(-170),
+          fileName: "mh12kl7788_permit.pdf",
+          status: "active",
+          renewedFromId: null
+        },
+        {
+          docId: "DOC-007",
+          vehicleId: "VEH-003",
+          documentType: "INSURANCE",
+          documentNumber: "HDFC-CV-441920",
+          issueDate: isoRelative(-372),
+          expiryDate: isoRelative(-7), // Expired
+          issuingAuthority: "HDFC ERGO General Insurance",
+          uploadedDate: isoRelative(-140),
+          fileName: "mh14cd5678_insurance.pdf",
+          status: "active",
+          renewedFromId: null
+        },
+        {
+          docId: "DOC-008",
+          vehicleId: "VEH-003",
+          documentType: "ROAD_TAX",
+          documentNumber: "TAX-MH14-11294",
+          issueDate: isoRelative(-70),
+          expiryDate: isoRelative(21), // Expiring soon (30-day window)
+          issuingAuthority: "RTO Pimpri-Chinchwad (MH-14)",
+          uploadedDate: isoRelative(-70),
+          fileName: "mh14cd5678_roadtax.pdf",
+          status: "active",
+          renewedFromId: null
+        },
+        // Renewal chain 2 (VEH-004 PUC renewed)
+        {
+          docId: "DOC-009",
+          vehicleId: "VEH-004",
+          documentType: "PUC",
+          documentNumber: "PUC-MH20-33010",
+          issueDate: isoRelative(-220),
+          expiryDate: isoRelative(-40),
+          issuingAuthority: "Aurangabad Highway PUC",
+          uploadedDate: isoRelative(-219),
+          fileName: "mh20ef9012_puc_old.pdf",
+          status: "renewed",
+          renewedFromId: null
+        },
+        {
+          docId: "DOC-010",
+          vehicleId: "VEH-004",
+          documentType: "PUC",
+          documentNumber: "PUC-MH20-55912",
+          issueDate: isoRelative(-40),
+          expiryDate: isoRelative(140),
+          issuingAuthority: "Aurangabad Highway PUC",
+          uploadedDate: isoRelative(-39),
+          fileName: "mh20ef9012_puc_new.pdf",
+          status: "active",
+          renewedFromId: "DOC-009"
+        },
+        {
+          docId: "DOC-011",
+          vehicleId: "VEH-004",
+          documentType: "PERMIT",
+          documentNumber: "NP-MH-2024-8820",
+          issueDate: isoRelative(-336),
+          expiryDate: isoRelative(29), // Expiring soon (30-day window)
+          issuingAuthority: "STA Maharashtra",
+          uploadedDate: isoRelative(-200),
+          fileName: "mh20ef9012_permit.pdf",
+          status: "active",
+          renewedFromId: null
+        },
+        {
+          docId: "DOC-012",
+          vehicleId: "VEH-005",
+          documentType: "FITNESS_CERTIFICATE",
+          documentNumber: "FC-MH20-99012",
+          issueDate: isoRelative(-200),
+          expiryDate: isoRelative(165),
+          issuingAuthority: "RTO Chhatrapati Sambhajinagar (MH-20)",
+          uploadedDate: isoRelative(-195),
+          fileName: "mh20mn4455_fitness.pdf",
+          status: "active",
+          renewedFromId: null
+        },
+        {
+          docId: "DOC-013",
+          vehicleId: "VEH-005",
+          documentType: "ROAD_TAX",
+          documentNumber: "TAX-MH20-44019",
+          issueDate: isoRelative(-102),
+          expiryDate: isoRelative(-12), // Expired
+          issuingAuthority: "RTO Chhatrapati Sambhajinagar (MH-20)",
+          uploadedDate: isoRelative(-100),
+          fileName: "mh20mn4455_tax.pdf",
+          status: "active",
+          renewedFromId: null
+        },
+        {
+          docId: "DOC-014",
+          vehicleId: "VEH-006",
+          documentType: "RC",
+          documentNumber: "MH20PQ6677-RC",
+          issueDate: "2023-09-09",
+          expiryDate: isoRelative(900),
+          issuingAuthority: "RTO Chhatrapati Sambhajinagar (MH-20)",
+          uploadedDate: isoRelative(-150),
+          fileName: "mh20pq6677_rc.pdf",
+          status: "active",
+          renewedFromId: null
+        },
+        {
+          docId: "DOC-015",
+          vehicleId: "VEH-006",
+          documentType: "INSURANCE",
+          documentNumber: "ICICI-CV-77310",
+          issueDate: isoRelative(-351),
+          expiryDate: isoRelative(14), // Expiring soon (30-day window)
+          issuingAuthority: "ICICI Lombard",
+          uploadedDate: isoRelative(-150),
+          fileName: "mh20pq6677_ins.pdf",
+          status: "active",
+          renewedFromId: null
+        },
+        {
+          docId: "DOC-016",
+          vehicleId: "VEH-007",
+          documentType: "PUC",
+          documentNumber: "PUC-MH24-30411",
+          issueDate: isoRelative(-183),
+          expiryDate: isoRelative(-3), // Expired
+          issuingAuthority: "Latur Testing Centre",
+          uploadedDate: isoRelative(-180),
+          fileName: "mh24gh3456_puc.pdf",
+          status: "active",
+          renewedFromId: null
+        },
+        {
+          docId: "DOC-017",
+          vehicleId: "VEH-008",
+          documentType: "INSURANCE",
+          documentNumber: "BAJAJ-CV-55190",
+          issueDate: isoRelative(-250),
+          expiryDate: isoRelative(115),
+          issuingAuthority: "Bajaj Allianz General",
+          uploadedDate: isoRelative(-90),
+          fileName: "mh11rs2299_ins.pdf",
+          status: "active",
+          renewedFromId: null
+        },
+        {
+          docId: "DOC-018",
+          vehicleId: "VEH-008",
+          documentType: "RC",
+          documentNumber: "MH11RS2299-RC",
+          issueDate: "2020-12-03",
+          expiryDate: isoRelative(540),
+          issuingAuthority: "RTO Satara (MH-11)",
+          uploadedDate: isoRelative(-90),
+          fileName: "mh11rs2299_rc.pdf",
+          status: "active",
+          renewedFromId: null
+        },
+        {
+          docId: "DOC-019",
+          vehicleId: "VEH-009",
+          documentType: "FITNESS_CERTIFICATE",
+          documentNumber: "FC-MH11-66402",
+          issueDate: isoRelative(-300),
+          expiryDate: isoRelative(65),
+          issuingAuthority: "RTO Satara (MH-11)",
+          uploadedDate: isoRelative(-90),
+          fileName: "mh11tu8811_fitness.pdf",
+          status: "active",
+          renewedFromId: null
+        },
+        {
+          docId: "DOC-020",
+          vehicleId: "VEH-009",
+          documentType: "ROAD_TAX",
+          documentNumber: "TAX-MH11-88901",
+          issueDate: isoRelative(-60),
+          expiryDate: isoRelative(31), // Valid (>30 days)
+          issuingAuthority: "RTO Satara (MH-11)",
+          uploadedDate: isoRelative(-60),
+          fileName: "mh11tu8811_tax.pdf",
+          status: "active",
+          renewedFromId: null
+        }
+      ];
+
+      // Reminders store only minimal metadata; days remaining & category derive from linked document at render time.
+      const DEMO_REMINDERS = [
+        { reminderId: "REM-001", docId: "DOC-004", rule: "7 days before", status: "pending", completedAt: null },
+        { reminderId: "REM-002", docId: "DOC-005", rule: "on expiry date", status: "pending", completedAt: null },
+        { reminderId: "REM-003", docId: "DOC-007", rule: "after expiry (overdue)", status: "pending", completedAt: null },
+        { reminderId: "REM-004", docId: "DOC-008", rule: "30 days before", status: "pending", completedAt: null },
+        { reminderId: "REM-005", docId: "DOC-011", rule: "30 days before", status: "pending", completedAt: null },
+        { reminderId: "REM-006", docId: "DOC-013", rule: "after expiry (overdue)", status: "pending", completedAt: null },
+        { reminderId: "REM-007", docId: "DOC-015", rule: "30 days before", status: "pending", completedAt: null },
+        { reminderId: "REM-008", docId: "DOC-016", rule: "after expiry (overdue)", status: "completed", completedAt: isoRelative(-1) }
+      ];
+
+      const DEMO_ACTIVITY = [
+        { id: "ACT-001", kind: "renewed", title: "Document renewed", detail: "Insurance NIC-MH12-2026-9928 for MH-12-AB-1234 (Amit More)", time: "2 hours ago" },
+        { id: "ACT-002", kind: "uploaded", title: "Document uploaded", detail: "Road Tax TAX-MH11-88901 for MH-11-TU-8811 (Mahesh Pawar)", time: "Yesterday" },
+        { id: "ACT-003", kind: "renewed", title: "Document renewed", detail: "PUC PUC-MH20-55912 for MH-20-EF-9012 (Rahul Patil)", time: "2 days ago" },
+        { id: "ACT-004", kind: "vehicle", title: "Vehicle registered", detail: "MH-20-PQ-6677 (BharatBenz 1923R Reefer) added under Rahul Patil", time: "5 days ago" },
+        { id: "ACT-005", kind: "uploaded", title: "Document uploaded", detail: "Road Tax TAX-MH14-11294 for MH-14-CD-5678 (Vijay Jadhav)", time: "1 week ago" },
+        { id: "ACT-006", kind: "client", title: "Client added", detail: "Mahesh Pawar (CLT-005, Nashik) onboarded", time: "2 weeks ago" },
+        { id: "ACT-007", kind: "uploaded", title: "Document uploaded", detail: "Insurance BAJAJ-CV-55190 for MH-11-RS-2299 (Mahesh Pawar)", time: "3 weeks ago" },
+        { id: "ACT-008", kind: "vehicle", title: "Vehicle registered", detail: "MH-11-RS-2299 added under Mahesh Pawar", time: "3 weeks ago" }
+      ];
+
+      /* ========================================================================
+         2. SCHEMA NOTES (Mapping to real Prisma schema vs prototype-only fields)
+         ------------------------------------------------------------------------
+         Real Prisma models/fields (lean production target):
+         - Client(name, phone, consentGiven)
+         - Truck(registrationNo, make, model, isActive)
+         - TruckDocument(documentType, documentNo, issueDate, expiryDate,
+                         status: 'active' | 'renewed', renewedFromId, fileUrl, notes)
+         - Reminder(daysBefore, status, channel: 'whatsapp' | 'sms')
+         - ReminderRule(daysBefore)
+
+         Prototype-only fields included in this demo for UI richness (not yet in schema):
+         - Client: email, address, city, pan, notes, customerType, status, addedDate
+         - Vehicle: category, vehicleClass, manufacturingYear, fuelType,
+                    registrationDate, registrationState, rtoCode, registrationStatus,
+                    chassisNumber, engineNumber, grossVehicleWeight, unladenWeight
+         - Document: issuingAuthority, fileName, uploadedDate
+
+         Document renewal history uses `status: 'active' | 'renewed'` + `renewedFromId`
+         so it ports cleanly to the real Prisma model.
+         ======================================================================== */
+
+      /* ========================================================================
+         3. UTILS
+         ======================================================================== */
+      const DOC_TYPE_LABELS = {
+        RC: "RC",
+        INSURANCE: "Insurance",
+        FITNESS_CERTIFICATE: "Fitness",
+        PUC: "PUC",
+        PERMIT: "Permit",
+        ROAD_TAX: "Road Tax"
+      };
+
+      const STATUS_LABELS = {
+        valid: "Valid",
+        expiring_soon: "Expiring soon",
+        expired: "Expired",
+        active: "Active",
+        inactive: "Inactive",
+        pending: "Pending",
+        completed: "Completed",
+        renewed: "Renewed"
+      };
+
+      function startOfDay(d) {
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      }
+
+      function daysUntil(isoDate, refDate = new Date()) {
+        if (!isoDate) return 0;
+        const exp = startOfDay(new Date(isoDate + "T00:00:00"));
+        const base = startOfDay(refDate);
+        return Math.round((exp.getTime() - base.getTime()) / (1000 * 60 * 60 * 24));
+      }
+
+      /** Section 6: Single pure status calculation from expiryDate */
+      function computeDocumentStatus(expiryDate, refDate = new Date()) {
+        const daysLeft = daysUntil(expiryDate, refDate);
+        if (daysLeft < 0) return "expired";
+        if (daysLeft <= 30) return "expiring_soon";
+        return "valid";
+      }
+
+      function formatDaysRemaining(daysLeft) {
+        if (daysLeft < 0) {
+          const abs = Math.abs(daysLeft);
+          return `${abs}d overdue`;
+        }
+        if (daysLeft === 0) return "Due today";
+        if (daysLeft === 1) return "1 day left";
+        return `${daysLeft} days left`;
+      }
+
+      function formatDate(iso) {
+        if (!iso) return "Not provided";
+        const d = new Date(iso + "T00:00:00");
+        if (Number.isNaN(d.getTime())) return "Not provided";
+        return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function normalizeRegNo(raw) {
+        const clean = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const m = clean.match(/^([A-Z]{2})(\d{2})([A-Z]{1,2})(\d{4})$/);
+        if (m) return `${m[1]}-${m[2]}-${m[3]}-${m[4]}`;
+        return String(raw || "").trim().toUpperCase();
+      }
+
+      function nextId(prefix, list, key) {
+        let max = 0;
+        for (const item of list) {
+          const m = String(item[key] || "").match(/(\d+)$/);
+          if (m) max = Math.max(max, Number(m[1]));
+        }
+        return `${prefix}-${String(max + 1).padStart(3, "0")}`;
+      }
+
+      function assertDataIntegrity() {
+        const clientIds = new Set(state.clients.map((c) => c.clientId));
+        const vehicleIds = new Set(state.vehicles.map((v) => v.vehicleId));
+        for (const v of state.vehicles) {
+          if (!clientIds.has(v.clientId)) {
+            console.error(`Integrity error: Vehicle ${v.vehicleId} references unknown client ${v.clientId}`);
+          }
+        }
+        for (const d of state.documents) {
+          if (!vehicleIds.has(d.vehicleId)) {
+            console.error(`Integrity error: Document ${d.docId} references unknown vehicle ${d.vehicleId}`);
+          }
+        }
+      }
+
+      /* ========================================================================
+         4. STORE (Single state object + selectors + mutations + render())
+         ======================================================================== */
+      const state = {
+        agent: DEMO_AGENT,
+        clients: DEMO_CLIENTS.map((c) => ({ ...c })),
+        vehicles: DEMO_VEHICLES.map((v) => ({ ...v })),
+        documents: DEMO_DOCUMENTS.map((d) => ({ ...d })),
+        reminders: DEMO_REMINDERS.map((r) => ({ ...r })),
+        activity: DEMO_ACTIVITY.map((a) => ({ ...a })),
+
+        route: { page: "overview", id: null },
+        lastListRoute: "overview",
+        lastClientId: null,
+        mobileNavOpen: false,
+
+        filters: {
+          clients: { q: "", type: "ALL", vehicleCount: "ALL", sortBy: "name", sortDir: "asc" },
+          vehicles: { q: "", category: "ALL", docStatus: "ALL", sortBy: "registrationNumber", sortDir: "asc" },
+          reminders: { tab: "all", sortBy: "daysRemaining", sortDir: "asc" },
+          documents: { q: "", docType: "ALL", status: "ALL", showHistory: false, sortBy: "expiryDate", sortDir: "asc" }
+        },
+
+        modal: null,
+        drawer: null,
+        toasts: [],
+        lastTriggerEl: null
+      };
+
+      // Selectors (Always join document -> vehicle -> client)
+      function getClientById(clientId) {
+        return state.clients.find((c) => c.clientId === clientId) || null;
+      }
+
+      function getVehicleById(vehicleId) {
+        return state.vehicles.find((v) => v.vehicleId === vehicleId) || null;
+      }
+
+      function getDocumentById(docId) {
+        return state.documents.find((d) => d.docId === docId) || null;
+      }
+
+      function getVehiclesForClient(clientId) {
+        return state.vehicles.filter((v) => v.clientId === clientId);
+      }
+
+      function getDocumentsForVehicle(vehicleId, includeHistory = false) {
+        return state.documents.filter(
+          (d) => d.vehicleId === vehicleId && (includeHistory || d.status === "active")
+        );
+      }
+
+      function getActiveDocuments() {
+        return state.documents.filter((d) => d.status === "active");
+      }
+
+      function getVehicleHealthStatus(vehicleId) {
+        const docs = getDocumentsForVehicle(vehicleId, false);
+        if (docs.length === 0) return "neutral";
+        const statuses = docs.map((d) => computeDocumentStatus(d.expiryDate));
+        if (statuses.includes("expired")) return "expired";
+        if (statuses.includes("expiring_soon")) return "expiring_soon";
+        return "valid";
+      }
+
+      function getReminderCategory(doc) {
+        const daysLeft = daysUntil(doc.expiryDate);
+        if (daysLeft < 0) return "overdue";
+        if (daysLeft === 0) return "due_today";
+        if (daysLeft <= 30) return "upcoming";
+        return "valid";
+      }
+
+      function getEnrichedReminders() {
+        const activeDocs = new Map(getActiveDocuments().map((d) => [d.docId, d]));
+        return state.reminders
+          .map((rem) => {
+            const doc = activeDocs.get(rem.docId);
+            if (!doc) return null;
+            const vehicle = getVehicleById(doc.vehicleId);
+            const client = vehicle ? getClientById(vehicle.clientId) : null;
+            if (!vehicle || !client) return null;
+            const daysRemaining = daysUntil(doc.expiryDate);
+            const computedDocStatus = computeDocumentStatus(doc.expiryDate);
+            const category = rem.status === "completed" ? "completed" : getReminderCategory(doc);
+            return {
+              ...rem,
+              doc,
+              vehicle,
+              client,
+              daysRemaining,
+              computedDocStatus,
+              category
+            };
+          })
+          .filter(Boolean);
+      }
+
+      function syncReminderForDocument(doc) {
+        if (doc.status !== "active") return;
+        const daysLeft = daysUntil(doc.expiryDate);
+        let rule = null;
+        if (daysLeft < 0) rule = "after expiry (overdue)";
+        else if (daysLeft === 0) rule = "on expiry date";
+        else if (daysLeft <= 7) rule = "7 days before";
+        else if (daysLeft <= 30) rule = "30 days before";
+
+        if (!rule) return;
+        const existing = state.reminders.find((r) => r.docId === doc.docId && r.status === "pending");
+        if (existing) {
+          existing.rule = rule;
+        } else {
+          state.reminders.unshift({
+            reminderId: nextId("REM", state.reminders, "reminderId"),
+            docId: doc.docId,
+            rule,
+            status: "pending",
+            completedAt: null
+          });
+        }
+      }
+
+      function addActivity(kind, title, detail) {
+        state.activity.unshift({
+          id: nextId("ACT", state.activity, "id"),
+          kind,
+          title,
+          detail,
+          time: "Just now"
+        });
+      }
+
+      function showToast(message, variant = "default") {
+        const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        state.toasts.push({ id, message, variant });
+        renderToasts();
+        setTimeout(() => {
+          state.toasts = state.toasts.filter((t) => t.id !== id);
+          renderToasts();
+        }, 2500);
+      }
+
+      // Mutations
+      function addClient(payload) {
+        const clientId = nextId("CLT", state.clients, "clientId");
+        const client = {
+          clientId,
+          name: payload.name.trim(),
+          phone: payload.phone.trim(),
+          email: payload.email.trim(),
+          address: payload.address.trim(),
+          city: payload.city.trim(),
+          pan: payload.pan.trim().toUpperCase(),
+          notes: payload.notes.trim(),
+          customerType: payload.customerType,
+          status: payload.status,
+          addedDate: isoRelative(0)
+        };
+        state.clients.unshift(client);
+        addActivity("client", "Client added", `${client.name} (${client.clientId}, ${client.city})`);
+        showToast(`Client ${client.name} added`);
+        return client;
+      }
+
+      function addVehicle(payload) {
+        const vehicleId = nextId("VEH", state.vehicles, "vehicleId");
+        const client = getClientById(payload.clientId);
+        const vehicle = {
+          vehicleId,
+          clientId: payload.clientId,
+          registrationNumber: normalizeRegNo(payload.registrationNumber),
+          manufacturer: payload.manufacturer.trim(),
+          model: payload.model.trim(),
+          category: payload.category,
+          vehicleClass: payload.vehicleClass.trim() || "Goods Carrier",
+          manufacturingYear: Number(payload.manufacturingYear),
+          fuelType: payload.fuelType,
+          registrationDate: payload.registrationDate || isoRelative(0),
+          registrationState: payload.registrationState.trim() || "Maharashtra",
+          rtoCode: payload.rtoCode.trim().toUpperCase() || normalizeRegNo(payload.registrationNumber).slice(0, 5),
+          registrationStatus: "Active",
+          chassisNumber: payload.chassisNumber.trim().toUpperCase() || "Not provided",
+          engineNumber: payload.engineNumber.trim().toUpperCase() || "Not provided",
+          grossVehicleWeight: payload.grossVehicleWeight.trim() || "Not provided",
+          unladenWeight: payload.unladenWeight.trim() || "Not provided",
+          status: "active"
+        };
+        state.vehicles.unshift(vehicle);
+        addActivity(
+          "vehicle",
+          "Vehicle registered",
+          `${vehicle.registrationNumber} (${vehicle.manufacturer} ${vehicle.model}) under ${client ? client.name : vehicle.clientId}`
+        );
+        showToast(`Vehicle ${vehicle.registrationNumber} registered`);
+        return vehicle;
+      }
+
+      function saveDocument(payload) {
+        const docId = nextId("DOC", state.documents, "docId");
+        const vehicle = getVehicleById(payload.vehicleId);
+        const client = vehicle ? getClientById(vehicle.clientId) : null;
+        let renewedFromId = null;
+
+        if (payload.renewFromDocId) {
+          const oldDoc = getDocumentById(payload.renewFromDocId);
+          if (oldDoc) {
+            oldDoc.status = "renewed";
+            renewedFromId = oldDoc.docId;
+            // Mark pending reminders on old doc as completed
+            for (const rem of state.reminders) {
+              if (rem.docId === oldDoc.docId && rem.status === "pending") {
+                rem.status = "completed";
+                rem.completedAt = isoRelative(0);
+              }
+            }
+          }
+        }
+
+        const newDoc = {
+          docId,
+          vehicleId: payload.vehicleId,
+          documentType: payload.documentType,
+          documentNumber: payload.documentNumber.trim().toUpperCase(),
+          issueDate: payload.issueDate,
+          expiryDate: payload.expiryDate,
+          issuingAuthority: payload.issuingAuthority.trim() || "RTO / Authorized Issuer",
+          uploadedDate: isoRelative(0),
+          fileName: payload.fileName.trim() || `${(vehicle ? vehicle.registrationNumber : "vehicle").toLowerCase().replace(/[^a-z0-9]/g, "")}_${payload.documentType.toLowerCase()}.pdf`,
+          status: "active",
+          renewedFromId
+        };
+
+        state.documents.unshift(newDoc);
+        syncReminderForDocument(newDoc);
+
+        const actionLabel = renewedFromId ? "Document renewed" : "Document uploaded";
+        addActivity(
+          renewedFromId ? "renewed" : "uploaded",
+          actionLabel,
+          `${DOC_TYPE_LABELS[newDoc.documentType] || newDoc.documentType} ${newDoc.documentNumber} for ${vehicle ? vehicle.registrationNumber : newDoc.vehicleId}${client ? ` (${client.name})` : ""}`
+        );
+        showToast(renewedFromId ? `${DOC_TYPE_LABELS[newDoc.documentType]} renewed` : `${DOC_TYPE_LABELS[newDoc.documentType]} uploaded`);
+        return newDoc;
+      }
+
+      function deleteClient(clientId) {
+        const client = getClientById(clientId);
+        if (!client) return;
+        const ownedVehicleIds = new Set(getVehiclesForClient(clientId).map((v) => v.vehicleId));
+        const removedDocIds = new Set(
+          state.documents.filter((d) => ownedVehicleIds.has(d.vehicleId)).map((d) => d.docId)
+        );
+        state.reminders = state.reminders.filter((r) => !removedDocIds.has(r.docId));
+        state.documents = state.documents.filter((d) => !ownedVehicleIds.has(d.vehicleId));
+        state.vehicles = state.vehicles.filter((v) => v.clientId !== clientId);
+        state.clients = state.clients.filter((c) => c.clientId !== clientId);
+        addActivity("client", "Client removed", `${client.name} (${ownedVehicleIds.size} trucks removed in demo)`);
+        showToast(`Removed ${client.name}`);
+        if (state.route.page === "client-detail" && state.route.id === clientId) {
+          navigate("#/clients");
+        } else {
+          render();
+        }
+      }
+
+      function deleteVehicle(vehicleId) {
+        const vehicle = getVehicleById(vehicleId);
+        if (!vehicle) return;
+        const removedDocIds = new Set(
+          state.documents.filter((d) => d.vehicleId === vehicleId).map((d) => d.docId)
+        );
+        state.reminders = state.reminders.filter((r) => !removedDocIds.has(r.docId));
+        state.documents = state.documents.filter((d) => d.vehicleId !== vehicleId);
+        state.vehicles = state.vehicles.filter((v) => v.vehicleId !== vehicleId);
+        addActivity("vehicle", "Vehicle removed", `${vehicle.registrationNumber} (${removedDocIds.size} documents removed)`);
+        showToast(`Removed ${vehicle.registrationNumber}`);
+        if (state.route.page === "vehicle-detail" && state.route.id === vehicleId) {
+          navigate("#/vehicles");
+        } else {
+          render();
+        }
+      }
+
+      function deleteDocument(docId) {
+        const doc = getDocumentById(docId);
+        if (!doc) return;
+        const vehicle = getVehicleById(doc.vehicleId);
+        state.reminders = state.reminders.filter((r) => r.docId !== docId);
+        state.documents = state.documents.filter((d) => d.docId !== docId);
+        addActivity(
+          "uploaded",
+          "Document deleted",
+          `${DOC_TYPE_LABELS[doc.documentType] || doc.documentType} ${doc.documentNumber} (${vehicle ? vehicle.registrationNumber : doc.vehicleId})`
+        );
+        showToast(`Deleted ${doc.documentNumber}`);
+        render();
+      }
+
+      function toggleReminderCompleted(reminderId) {
+        const rem = state.reminders.find((r) => r.reminderId === reminderId);
+        if (!rem) return;
+        if (rem.status === "completed") {
+          rem.status = "pending";
+          rem.completedAt = null;
+          showToast("Reminder reopened");
+        } else {
+          rem.status = "completed";
+          rem.completedAt = isoRelative(0);
+          addActivity("reminders", "Reminder completed", `${rem.reminderId} marked as completed`);
+          showToast("Reminder marked as completed");
+        }
+        render();
+      }
+
+      /* ========================================================================
+         5. COMPONENTS
+         ======================================================================== */
+      function StatusBadge(status, customLabel) {
+        const label = customLabel || STATUS_LABELS[status] || status;
+        return `<span class="status-dot status-${escapeHtml(status)}">${escapeHtml(label)}</span>`;
+      }
+
+      function StatCard({ label, value, sub, badgeHtml = "" }) {
+        return `
+          <div class="card">
+            <div class="card-kicker">
+              <span>${escapeHtml(label)}</span>
+              ${badgeHtml}
+            </div>
+            <div class="card-figure">${escapeHtml(value)}</div>
+            ${sub ? `<div class="card-sub">${escapeHtml(sub)}</div>` : ""}
+          </div>
+        `;
+      }
+
+      function EmptyState({ title, subtitle, resetAction = "" }) {
+        return `
+          <div class="empty-state">
+            <h3>${escapeHtml(title)}</h3>
+            <p>${escapeHtml(subtitle)}</p>
+            ${
+              resetAction
+                ? `<button type="button" class="btn" data-action="${escapeHtml(resetAction)}">Reset filters</button>`
+                : ""
+            }
+          </div>
+        `;
+      }
+
+      function DataTable({ columns, rows, empty, sortState = null, sortScope = "", rowAction = "" }) {
+        if (!rows || rows.length === 0) {
+          return EmptyState(empty);
+        }
+        const thead = columns
+          .map((col) => {
+            if (col.sortKey && sortScope) {
+              const active = sortState && sortState.sortBy === col.sortKey;
+              const indicator = active ? (sortState.sortDir === "asc" ? "↑" : "↓") : "↕";
+              return `
+                <th>
+                  <button
+                    type="button"
+                    class="sort-btn"
+                    data-action="sort-table"
+                    data-scope="${escapeHtml(sortScope)}"
+                    data-sort-key="${escapeHtml(col.sortKey)}"
+                    data-active="${active}"
+                    aria-label="Sort by ${escapeHtml(col.label)}"
+                  >
+                    <span>${escapeHtml(col.label)}</span>
+                    <span class="mono" aria-hidden="true">${indicator}</span>
+                  </button>
+                </th>
+              `;
+            }
+            return `<th>${escapeHtml(col.label)}</th>`;
+          })
+          .join("");
+
+        const tbody = rows
+          .map((row) => {
+            const attrs = rowAction && row._id
+              ? `tabindex="0" data-clickable="true" data-action="${escapeHtml(rowAction)}" data-id="${escapeHtml(row._id)}"`
+              : "";
+            const tds = columns.map((col) => `<td>${col.render(row)}</td>`).join("");
+            return `<tr ${attrs}>${tds}</tr>`;
+          })
+          .join("");
+
+        return `
+          <div class="table-wrap">
+            <table>
+              <thead><tr>${thead}</tr></thead>
+              <tbody>${tbody}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function VehicleCard(vehicle, client) {
+        const docs = getDocumentsForVehicle(vehicle.vehicleId, false);
+        const health = getVehicleHealthStatus(vehicle.vehicleId);
+        const urgentCount = docs.filter((d) => {
+          const s = computeDocumentStatus(d.expiryDate);
+          return s === "expired" || s === "expiring_soon";
+        }).length;
+
+        return `
+          <button
+            type="button"
+            class="vehicle-card"
+            data-action="nav"
+            data-href="#/vehicles/${escapeHtml(vehicle.vehicleId)}"
+          >
+            <div class="vehicle-card-top">
+              <div>
+                <div class="vehicle-card-reg">${escapeHtml(vehicle.registrationNumber)}</div>
+                <div class="vehicle-card-meta">${escapeHtml(vehicle.manufacturer)} ${escapeHtml(vehicle.model)}</div>
+              </div>
+              ${StatusBadge(health)}
+            </div>
+            <div class="vehicle-card-meta">
+              ${escapeHtml(vehicle.category)} · ${escapeHtml(vehicle.fuelType)} · ${escapeHtml(vehicle.manufacturingYear)}
+            </div>
+            <div class="vehicle-card-foot">
+              <span class="muted tabular">${docs.length} active doc${docs.length === 1 ? "" : "s"}</span>
+              <span class="${urgentCount > 0 ? "cell-main" : "muted"}">
+                ${urgentCount > 0 ? `${urgentCount} need attention` : "All clear"} →
+              </span>
+            </div>
+          </button>
+        `;
+      }
+
+      function sortRows(rows, sortBy, sortDir, getters) {
+        const getter = getters[sortBy];
+        if (!getter) return rows;
+        const mult = sortDir === "desc" ? -1 : 1;
+        return [...rows].sort((a, b) => {
+          const va = getter(a);
+          const vb = getter(b);
+          if (typeof va === "number" && typeof vb === "number") {
+            return (va - vb) * mult;
+          }
+          return String(va).localeCompare(String(vb)) * mult;
+        });
+      }
+
+      /* ========================================================================
+         6. PAGES (5 primary pages + Client Detail + Vehicle Detail)
+         ======================================================================== */
+      function renderOverview() {
+        const activeDocs = getActiveDocuments();
+        const validDocs = activeDocs.filter((d) => computeDocumentStatus(d.expiryDate) === "valid");
+        const expiringDocs = activeDocs.filter((d) => computeDocumentStatus(d.expiryDate) === "expiring_soon");
+        const expiredDocs = activeDocs.filter((d) => computeDocumentStatus(d.expiryDate) === "expired");
+        const totalActiveDocs = activeDocs.length || 1;
+
+        const validPct = Math.round((validDocs.length / totalActiveDocs) * 100);
+        const expPct = Math.round((expiringDocs.length / totalActiveDocs) * 100);
+        const expiredPct = Math.max(0, 100 - validPct - expPct);
+
+        const upcomingRows = activeDocs
+          .map((doc) => {
+            const vehicle = getVehicleById(doc.vehicleId);
+            const client = vehicle ? getClientById(vehicle.clientId) : null;
+            const daysRemaining = daysUntil(doc.expiryDate);
+            return {
+              _id: doc.vehicleId,
+              doc,
+              vehicle,
+              client,
+              daysRemaining,
+              status: computeDocumentStatus(doc.expiryDate)
+            };
+          })
+          .filter((r) => r.daysRemaining <= 30)
+          .sort((a, b) => a.daysRemaining - b.daysRemaining)
+          .slice(0, 8);
+
+        return `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Overview</h1>
+              <p class="page-subtitle">Live compliance ledger across ${state.clients.length} clients and ${state.vehicles.length} vehicles.</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn" data-action="open-add-client">${ICONS.plus} Add Client</button>
+              <button type="button" class="btn" data-action="open-add-vehicle">${ICONS.plus} Add Vehicle</button>
+              <button type="button" class="btn btn-primary" data-action="open-upload-doc">${ICONS.plus} Upload Document</button>
+            </div>
+          </div>
+
+          <section class="stats-grid-5" aria-label="Overview statistics">
+            ${StatCard({ label: "Total Clients", value: state.clients.length, sub: `${state.clients.filter((c) => getVehiclesForClient(c.clientId).length > 1).length} multi-truck` })}
+            ${StatCard({ label: "Total Vehicles", value: state.vehicles.length, sub: `${state.vehicles.filter((v) => v.status === "active").length} active` })}
+            ${StatCard({ label: "Valid Docs", value: validDocs.length, sub: `${activeDocs.length} active total`, badgeHtml: StatusBadge("valid") })}
+            ${StatCard({ label: "Expiring Soon", value: expiringDocs.length, sub: "Within 30 days", badgeHtml: StatusBadge("expiring_soon") })}
+            ${StatCard({ label: "Expired Docs", value: expiredDocs.length, sub: "Immediate action", badgeHtml: StatusBadge("expired") })}
+          </section>
+
+          <section class="card" aria-label="Document Status Overview">
+            <div class="card-kicker">
+              <span>Document Status Overview</span>
+              <span class="mono">${activeDocs.length} active documents</span>
+            </div>
+            <div class="stacked-bar-wrap">
+              <div class="stacked-bar" role="img" aria-label="Valid ${validDocs.length}, Expiring soon ${expiringDocs.length}, Expired ${expiredDocs.length}">
+                <div class="bar-seg bar-valid" style="width:${(validDocs.length / totalActiveDocs) * 100}%"></div>
+                <div class="bar-seg bar-expiring" style="width:${(expiringDocs.length / totalActiveDocs) * 100}%"></div>
+                <div class="bar-seg bar-expired" style="width:${(expiredDocs.length / totalActiveDocs) * 100}%"></div>
+              </div>
+              <div class="bar-legend">
+                <span>${StatusBadge("valid", `${validDocs.length} Valid (${validPct}%)`)}</span>
+                <span>${StatusBadge("expiring_soon", `${expiringDocs.length} Expiring soon (${expPct}%)`)}</span>
+                <span>${StatusBadge("expired", `${expiredDocs.length} Expired (${expiredPct}%)`)}</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="two-col">
+            <div class="panel">
+              <div class="panel-head">
+                <h2 class="panel-title">Upcoming Renewals &amp; Expired</h2>
+                <button type="button" class="btn btn-ghost btn-dense" data-action="nav" data-href="#/reminders">All reminders →</button>
+              </div>
+              ${DataTable({
+                columns: [
+                  {
+                    label: "Client",
+                    render: (r) => `<div class="cell-main">${escapeHtml(r.client.name)}</div>`
+                  },
+                  {
+                    label: "Reg No",
+                    render: (r) => `<span class="mono cell-main">${escapeHtml(r.vehicle.registrationNumber)}</span>`
+                  },
+                  {
+                    label: "Type",
+                    render: (r) => escapeHtml(DOC_TYPE_LABELS[r.doc.documentType] || r.doc.documentType)
+                  },
+                  {
+                    label: "Expiry",
+                    render: (r) => `<span class="tabular">${escapeHtml(formatDate(r.doc.expiryDate))}</span>`
+                  },
+                  {
+                    label: "Days",
+                    render: (r) => `<span class="mono">${escapeHtml(formatDaysRemaining(r.daysRemaining))}</span>`
+                  },
+                  {
+                    label: "Status",
+                    render: (r) => StatusBadge(r.status)
+                  },
+                  {
+                    label: "Action",
+                    render: (r) => `
+                      <button
+                        type="button"
+                        class="btn btn-dense"
+                        data-action="open-renew-doc"
+                        data-doc-id="${escapeHtml(r.doc.docId)}"
+                      >Renew</button>
+                    `
+                  }
+                ],
+                rows: upcomingRows,
+                rowAction: "open-vehicle",
+                empty: { title: "No upcoming renewals", subtitle: "All active documents are valid beyond 30 days." }
+              })}
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2 class="panel-title">Recent Activity</h2>
+                <span class="tag">Demo log</span>
+              </div>
+              <div class="activity-list">
+                ${state.activity
+                  .slice(0, 8)
+                  .map(
+                    (item) => `
+                  <div class="activity-item">
+                    <div>
+                      <div class="activity-title">${escapeHtml(item.title)}</div>
+                      <div class="activity-meta">${escapeHtml(item.detail)}</div>
+                    </div>
+                    <span class="activity-time">${escapeHtml(item.time)}</span>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderClients() {
+        const f = state.filters.clients;
+        const q = f.q.trim().toLowerCase();
+
+        const enriched = state.clients.map((c) => {
+          const vehicles = getVehiclesForClient(c.clientId);
+          return { ...c, _id: c.clientId, vehicleCount: vehicles.length };
+        });
+
+        const filtered = enriched.filter((c) => {
+          if (f.type !== "ALL" && c.customerType !== f.type) return false;
+          if (f.vehicleCount === "1" && c.vehicleCount !== 1) return false;
+          if (f.vehicleCount === "2+" && c.vehicleCount < 2) return false;
+          if (q) {
+            const hay = `${c.clientId} ${c.name} ${c.phone} ${c.city}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const sorted = sortRows(filtered, f.sortBy, f.sortDir, {
+          name: (c) => c.name,
+          city: (c) => c.city,
+          vehicleCount: (c) => c.vehicleCount,
+          addedDate: (c) => c.addedDate
+        });
+
+        const multiTruckCount = enriched.filter((c) => c.vehicleCount >= 2).length;
+        const inactiveCount = enriched.filter((c) => c.status === "inactive").length;
+
+        return `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Clients</h1>
+              <p class="page-subtitle">Fleet owners and transport operators managed by your agency.</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn btn-primary" data-action="open-add-client">${ICONS.plus} Add Client</button>
+            </div>
+          </div>
+
+          <section class="stats-grid-3">
+            ${StatCard({ label: "Total Clients", value: state.clients.length, sub: `${state.clients.length - inactiveCount} active` })}
+            ${StatCard({ label: "Multi-Truck Clients", value: multiTruckCount, sub: "2 or more vehicles", badgeHtml: `<span class="tag tag-sky">Fleet</span>` })}
+            ${StatCard({ label: "Inactive Clients", value: inactiveCount, sub: "Paused operations", badgeHtml: StatusBadge("inactive") })}
+          </section>
+
+          <section class="panel">
+            <div class="filter-bar">
+              <div class="field field-grow">
+                <label for="clients-search">Search client</label>
+                <input
+                  id="clients-search"
+                  class="control"
+                  type="search"
+                  value="${escapeHtml(f.q)}"
+                  placeholder="Search by name, phone, or client ID…"
+                  data-filter-scope="clients"
+                  data-filter-key="q"
+                />
+              </div>
+              <div class="field">
+                <label for="clients-type">Customer type</label>
+                <select id="clients-type" class="control" data-filter-scope="clients" data-filter-key="type">
+                  <option value="ALL" ${f.type === "ALL" ? "selected" : ""}>All types</option>
+                  <option value="individual" ${f.type === "individual" ? "selected" : ""}>Individual</option>
+                  <option value="business" ${f.type === "business" ? "selected" : ""}>Business</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="clients-vcount">Vehicle count</label>
+                <select id="clients-vcount" class="control" data-filter-scope="clients" data-filter-key="vehicleCount">
+                  <option value="ALL" ${f.vehicleCount === "ALL" ? "selected" : ""}>All</option>
+                  <option value="1" ${f.vehicleCount === "1" ? "selected" : ""}>1 vehicle</option>
+                  <option value="2+" ${f.vehicleCount === "2+" ? "selected" : ""}>2+ vehicles</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-ghost" data-action="reset-clients-filters">Reset</button>
+            </div>
+
+            <div class="count-strip">
+              <span>Showing ${sorted.length} of ${state.clients.length} clients</span>
+              <span class="muted">Click a row to inspect owned vehicles</span>
+            </div>
+
+            ${DataTable({
+              columns: [
+                {
+                  label: "Client",
+                  sortKey: "name",
+                  render: (c) => `<div class="cell-main">${escapeHtml(c.name)}</div><div class="cell-sub mono">${escapeHtml(c.clientId)}</div>`
+                },
+                {
+                  label: "Phone",
+                  render: (c) => `<span class="mono">${escapeHtml(c.phone)}</span>`
+                },
+                {
+                  label: "City",
+                  sortKey: "city",
+                  render: (c) => escapeHtml(c.city)
+                },
+                {
+                  label: "Type",
+                  render: (c) => `<span class="tag">${escapeHtml(c.customerType)}</span>`
+                },
+                {
+                  label: "Vehicles",
+                  sortKey: "vehicleCount",
+                  render: (c) => `
+                    <span class="tabular cell-main">${c.vehicleCount}</span>
+                    ${c.vehicleCount >= 2 ? `<span class="tag tag-sky" style="margin-left:6px;">Multi-truck</span>` : ""}
+                  `
+                },
+                {
+                  label: "Status",
+                  render: (c) => StatusBadge(c.status)
+                },
+                {
+                  label: "Added",
+                  sortKey: "addedDate",
+                  render: (c) => `<span class="tabular muted">${escapeHtml(formatDate(c.addedDate))}</span>`
+                }
+              ],
+              rows: sorted,
+              sortState: f,
+              sortScope: "clients",
+              rowAction: "open-client",
+              empty: {
+                title: "No clients match your filters",
+                subtitle: "Try clearing the search box or switching the vehicle count filter.",
+                resetAction: "reset-clients-filters"
+              }
+            })}
+          </section>
+        `;
+      }
+
+      function renderClientDetail(clientId) {
+        const client = getClientById(clientId);
+        if (!client) {
+          return `
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Client not found</h1>
+                <p class="page-subtitle">The requested client record does not exist in demo state.</p>
+              </div>
+              <button type="button" class="btn" data-action="nav" data-href="#/clients">${ICONS.back} Back to Clients</button>
+            </div>
+          `;
+        }
+        const vehicles = getVehiclesForClient(client.clientId);
+
+        return `
+          <div class="page-header">
+            <div>
+              <div class="breadcrumb">
+                <a href="#/clients">Clients</a>
+                <span>/</span>
+                <span>${escapeHtml(client.name)}</span>
+              </div>
+              <h1 class="page-title">${escapeHtml(client.name)}</h1>
+              <p class="page-subtitle mono">${escapeHtml(client.clientId)} · ${escapeHtml(client.city)} · ${StatusBadge(client.status)}</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn" data-action="nav" data-href="#/clients">${ICONS.back} Back</button>
+              <button type="button" class="btn" data-action="confirm-delete-client" data-id="${escapeHtml(client.clientId)}">${ICONS.trash} Delete</button>
+              <button type="button" class="btn btn-primary" data-action="open-add-vehicle" data-client-id="${escapeHtml(client.clientId)}">${ICONS.plus} Add Vehicle</button>
+            </div>
+          </div>
+
+          <section class="detail-grid-2">
+            <div class="card">
+              <div class="card-kicker"><span>Client &amp; Contact</span><span class="tag">${escapeHtml(client.customerType)}</span></div>
+              <div class="kv-grid">
+                <div><div class="kv-label">Phone</div><div class="kv-value mono">${escapeHtml(client.phone)}</div></div>
+                <div><div class="kv-label">Email</div><div class="kv-value">${escapeHtml(client.email || "Not provided")}</div></div>
+                <div><div class="kv-label">PAN</div><div class="kv-value mono">${escapeHtml(client.pan || "Not provided")}</div></div>
+                <div><div class="kv-label">Added date</div><div class="kv-value tabular">${escapeHtml(formatDate(client.addedDate))}</div></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-kicker"><span>Address &amp; Notes</span><span class="mono">${vehicles.length} vehicle${vehicles.length === 1 ? "" : "s"}</span></div>
+              <div class="kv-grid">
+                <div class="kv-full"><div class="kv-label">Address</div><div class="kv-value">${escapeHtml(client.address || "Not provided")}</div></div>
+                <div class="kv-full"><div class="kv-label">Notes</div><div class="kv-value">${escapeHtml(client.notes || "Not provided")}</div></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" style="padding:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+              <h2 class="panel-title">Vehicles owned by ${escapeHtml(client.name)} (${vehicles.length})</h2>
+              <span class="muted" style="font-size:12px;">Click a truck card to open its dedicated documents</span>
+            </div>
+            ${
+              vehicles.length === 0
+                ? EmptyState({ title: "No vehicles registered", subtitle: "Add a vehicle under this client to start tracking documents." })
+                : `<div class="vehicle-cards-grid">${vehicles.map((v) => VehicleCard(v, client)).join("")}</div>`
+            }
+          </section>
+        `;
+      }
+
+      function renderVehicles() {
+        const f = state.filters.vehicles;
+        const q = f.q.trim().toLowerCase();
+
+        const enriched = state.vehicles.map((v) => {
+          const client = getClientById(v.clientId);
+          const docs = getDocumentsForVehicle(v.vehicleId, false);
+          const health = getVehicleHealthStatus(v.vehicleId);
+          return { ...v, _id: v.vehicleId, client, docCount: docs.length, health };
+        });
+
+        const categories = [...new Set(state.vehicles.map((v) => v.category))];
+
+        const filtered = enriched.filter((v) => {
+          if (f.category !== "ALL" && v.category !== f.category) return false;
+          if (f.docStatus !== "ALL" && v.health !== f.docStatus) return false;
+          if (q) {
+            const hay = `${v.registrationNumber} ${v.vehicleId} ${v.manufacturer} ${v.model} ${v.client ? v.client.name : ""}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const sorted = sortRows(filtered, f.sortBy, f.sortDir, {
+          registrationNumber: (v) => v.registrationNumber,
+          clientName: (v) => (v.client ? v.client.name : ""),
+          manufacturingYear: (v) => v.manufacturingYear,
+          docCount: (v) => v.docCount
+        });
+
+        const healthyCount = enriched.filter((v) => v.health === "valid").length;
+        const expiringCount = enriched.filter((v) => v.health === "expiring_soon").length;
+        const expiredCount = enriched.filter((v) => v.health === "expired").length;
+
+        return `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Vehicles</h1>
+              <p class="page-subtitle">Each truck holds its own isolated set of RTO documents.</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn btn-primary" data-action="open-add-vehicle">${ICONS.plus} Add Vehicle</button>
+            </div>
+          </div>
+
+          <section class="stats-grid-4">
+            ${StatCard({ label: "Total Vehicles", value: state.vehicles.length, sub: `${state.clients.length} owners` })}
+            ${StatCard({ label: "Compliant", value: healthyCount, sub: "All active docs valid", badgeHtml: StatusBadge("valid") })}
+            ${StatCard({ label: "Expiring Soon", value: expiringCount, sub: "Has doc ≤ 30 days", badgeHtml: StatusBadge("expiring_soon") })}
+            ${StatCard({ label: "Expired Docs", value: expiredCount, sub: "Has expired doc", badgeHtml: StatusBadge("expired") })}
+          </section>
+
+          <section class="panel">
+            <div class="filter-bar">
+              <div class="field field-grow">
+                <label for="vehicles-search">Search vehicle</label>
+                <input
+                  id="vehicles-search"
+                  class="control"
+                  type="search"
+                  value="${escapeHtml(f.q)}"
+                  placeholder="Search registration no, make/model, or client…"
+                  data-filter-scope="vehicles"
+                  data-filter-key="q"
+                />
+              </div>
+              <div class="field">
+                <label for="vehicles-cat">Category</label>
+                <select id="vehicles-cat" class="control" data-filter-scope="vehicles" data-filter-key="category">
+                  <option value="ALL" ${f.category === "ALL" ? "selected" : ""}>All categories</option>
+                  ${categories.map((cat) => `<option value="${escapeHtml(cat)}" ${f.category === cat ? "selected" : ""}>${escapeHtml(cat)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label for="vehicles-status">Document status</label>
+                <select id="vehicles-status" class="control" data-filter-scope="vehicles" data-filter-key="docStatus">
+                  <option value="ALL" ${f.docStatus === "ALL" ? "selected" : ""}>All statuses</option>
+                  <option value="valid" ${f.docStatus === "valid" ? "selected" : ""}>Valid</option>
+                  <option value="expiring_soon" ${f.docStatus === "expiring_soon" ? "selected" : ""}>Expiring soon</option>
+                  <option value="expired" ${f.docStatus === "expired" ? "selected" : ""}>Expired</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-ghost" data-action="reset-vehicles-filters">Reset</button>
+            </div>
+
+            <div class="count-strip">
+              <span>Showing ${sorted.length} of ${state.vehicles.length} vehicles</span>
+              <span class="muted">Click any row for vehicle specs &amp; documents</span>
+            </div>
+
+            ${DataTable({
+              columns: [
+                {
+                  label: "Reg No",
+                  sortKey: "registrationNumber",
+                  render: (v) => `<div class="cell-main mono">${escapeHtml(v.registrationNumber)}</div><div class="cell-sub mono">${escapeHtml(v.vehicleId)}</div>`
+                },
+                {
+                  label: "Owner",
+                  sortKey: "clientName",
+                  render: (v) => `<div class="cell-main">${escapeHtml(v.client ? v.client.name : "Unknown")}</div><div class="cell-sub">${escapeHtml(v.client ? v.client.city : "")}</div>`
+                },
+                {
+                  label: "Make & Model",
+                  render: (v) => `<div class="cell-main">${escapeHtml(v.manufacturer)} ${escapeHtml(v.model)}</div><div class="cell-sub">${escapeHtml(v.category)}</div>`
+                },
+                {
+                  label: "Year / Fuel",
+                  sortKey: "manufacturingYear",
+                  render: (v) => `<span class="tabular">${escapeHtml(v.manufacturingYear)}</span> · ${escapeHtml(v.fuelType)}`
+                },
+                {
+                  label: "RTO / GVW",
+                  render: (v) => `<span class="mono">${escapeHtml(v.rtoCode)}</span> · <span class="tabular">${escapeHtml(v.grossVehicleWeight)}</span>`
+                },
+                {
+                  label: "Active Docs",
+                  sortKey: "docCount",
+                  render: (v) => `<span class="tabular">${v.docCount}</span>`
+                },
+                {
+                  label: "Health",
+                  render: (v) => StatusBadge(v.health)
+                }
+              ],
+              rows: sorted,
+              sortState: f,
+              sortScope: "vehicles",
+              rowAction: "open-vehicle",
+              empty: {
+                title: "No vehicles match your filters",
+                subtitle: "Adjust the category, document status, or search text.",
+                resetAction: "reset-vehicles-filters"
+              }
+            })}
+          </section>
+        `;
+      }
+
+      function renderVehicleDetail(vehicleId) {
+        const vehicle = getVehicleById(vehicleId);
+        if (!vehicle) {
+          return `
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Vehicle not found</h1>
+                <p class="page-subtitle">This vehicle does not exist in demo state.</p>
+              </div>
+              <button type="button" class="btn" data-action="nav" data-href="#/vehicles">${ICONS.back} Back to Vehicles</button>
+            </div>
+          `;
+        }
+        const client = getClientById(vehicle.clientId);
+        // STRICT PER-VEHICLE ISOLATION: only documents with d.vehicleId === vehicle.vehicleId
+        const activeDocs = getDocumentsForVehicle(vehicle.vehicleId, false)
+          .map((d) => ({ ...d, _id: d.docId, daysLeft: daysUntil(d.expiryDate), computedStatus: computeDocumentStatus(d.expiryDate) }))
+          .sort((a, b) => a.daysLeft - b.daysLeft);
+        const historyDocs = state.documents.filter((d) => d.vehicleId === vehicle.vehicleId && d.status === "renewed");
+
+        const backTarget = state.lastListRoute === "client-detail" && client
+          ? `#/clients/${client.clientId}`
+          : state.lastListRoute === "overview"
+            ? "#/overview"
+            : state.lastListRoute === "reminders"
+              ? "#/reminders"
+              : state.lastListRoute === "documents"
+                ? "#/documents"
+                : "#/vehicles";
+
+        return `
+          <div class="page-header">
+            <div>
+              <div class="breadcrumb">
+                <a href="#/clients">Clients</a>
+                <span>/</span>
+                ${client ? `<a href="#/clients/${escapeHtml(client.clientId)}">${escapeHtml(client.name)}</a>` : `<span>Unknown</span>`}
+                <span>/</span>
+                <span class="mono">${escapeHtml(vehicle.registrationNumber)}</span>
+              </div>
+              <h1 class="page-title mono">${escapeHtml(vehicle.registrationNumber)}</h1>
+              <p class="page-subtitle">${escapeHtml(vehicle.manufacturer)} ${escapeHtml(vehicle.model)} · ${escapeHtml(vehicle.vehicleId)} · ${StatusBadge(getVehicleHealthStatus(vehicle.vehicleId))}</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn" data-action="nav" data-href="${escapeHtml(backTarget)}">${ICONS.back} Back</button>
+              <button type="button" class="btn" data-action="confirm-delete-vehicle" data-id="${escapeHtml(vehicle.vehicleId)}">${ICONS.trash} Delete</button>
+              <button type="button" class="btn btn-primary" data-action="open-upload-doc" data-vehicle-id="${escapeHtml(vehicle.vehicleId)}">${ICONS.plus} Upload Document</button>
+            </div>
+          </div>
+
+          <section class="detail-grid-2">
+            <div class="card">
+              <div class="card-kicker"><span>1. Basic Information</span></div>
+              <div class="kv-grid">
+                <div><div class="kv-label">Manufacturer</div><div class="kv-value">${escapeHtml(vehicle.manufacturer)}</div></div>
+                <div><div class="kv-label">Model</div><div class="kv-value">${escapeHtml(vehicle.model)}</div></div>
+                <div><div class="kv-label">Category</div><div class="kv-value">${escapeHtml(vehicle.category)}</div></div>
+                <div><div class="kv-label">Vehicle class</div><div class="kv-value">${escapeHtml(vehicle.vehicleClass)}</div></div>
+                <div><div class="kv-label">Manufacturing year</div><div class="kv-value tabular">${escapeHtml(vehicle.manufacturingYear)}</div></div>
+                <div><div class="kv-label">Fuel type</div><div class="kv-value">${escapeHtml(vehicle.fuelType)}</div></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-kicker"><span>2. Registration Details</span></div>
+              <div class="kv-grid">
+                <div><div class="kv-label">Registration no.</div><div class="kv-value mono">${escapeHtml(vehicle.registrationNumber)}</div></div>
+                <div><div class="kv-label">Registration date</div><div class="kv-value tabular">${escapeHtml(formatDate(vehicle.registrationDate))}</div></div>
+                <div><div class="kv-label">State</div><div class="kv-value">${escapeHtml(vehicle.registrationState)}</div></div>
+                <div><div class="kv-label">RTO code</div><div class="kv-value mono">${escapeHtml(vehicle.rtoCode)}</div></div>
+                <div><div class="kv-label">Registration status</div><div class="kv-value">${escapeHtml(vehicle.registrationStatus)}</div></div>
+                <div><div class="kv-label">Operational status</div><div class="kv-value">${StatusBadge(vehicle.status)}</div></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-kicker"><span>3. Technical Specs</span></div>
+              <div class="kv-grid">
+                <div><div class="kv-label">Chassis number</div><div class="kv-value mono">${escapeHtml(vehicle.chassisNumber)}</div></div>
+                <div><div class="kv-label">Engine number</div><div class="kv-value mono">${escapeHtml(vehicle.engineNumber)}</div></div>
+                <div><div class="kv-label">Gross vehicle weight</div><div class="kv-value tabular">${escapeHtml(vehicle.grossVehicleWeight)}</div></div>
+                <div><div class="kv-label">Unladen weight</div><div class="kv-value tabular">${escapeHtml(vehicle.unladenWeight)}</div></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-kicker"><span>4. Owner Information</span></div>
+              <div class="kv-grid">
+                <div>
+                  <div class="kv-label">Client name</div>
+                  <div class="kv-value">
+                    ${
+                      client
+                        ? `<button type="button" class="link-inline" data-action="nav" data-href="#/clients/${escapeHtml(client.clientId)}">${escapeHtml(client.name)}</button>`
+                        : "Unknown"
+                    }
+                  </div>
+                </div>
+                <div><div class="kv-label">Client ID</div><div class="kv-value mono">${escapeHtml(client ? client.clientId : "—")}</div></div>
+                <div><div class="kv-label">Phone</div><div class="kv-value mono">${escapeHtml(client ? client.phone : "—")}</div></div>
+                <div><div class="kv-label">City</div><div class="kv-value">${escapeHtml(client ? client.city : "—")}</div></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Documents for ${escapeHtml(vehicle.registrationNumber)} Only (${activeDocs.length} active${historyDocs.length ? `, ${historyDocs.length} historical` : ""})</h2>
+              <span class="muted" style="font-size:12px;">Strictly isolated to ${escapeHtml(vehicle.vehicleId)}</span>
+            </div>
+            ${DataTable({
+              columns: [
+                {
+                  label: "Document",
+                  render: (d) => `<div class="cell-main">${escapeHtml(DOC_TYPE_LABELS[d.documentType] || d.documentType)}</div><div class="cell-sub mono">${escapeHtml(d.docId)}</div>`
+                },
+                {
+                  label: "Document No",
+                  render: (d) => `<span class="mono">${escapeHtml(d.documentNumber)}</span>`
+                },
+                {
+                  label: "Issue Date",
+                  render: (d) => `<span class="tabular">${escapeHtml(formatDate(d.issueDate))}</span>`
+                },
+                {
+                  label: "Expiry Date",
+                  render: (d) => `<span class="tabular">${escapeHtml(formatDate(d.expiryDate))}</span>`
+                },
+                {
+                  label: "Days Remaining",
+                  render: (d) => `<span class="mono">${escapeHtml(formatDaysRemaining(d.daysLeft))}</span>`
+                },
+                {
+                  label: "Status",
+                  render: (d) => StatusBadge(d.computedStatus)
+                },
+                {
+                  label: "Actions",
+                  render: (d) => `
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-dense" data-action="view-doc" data-id="${escapeHtml(d.docId)}">View</button>
+                      <button type="button" class="btn btn-dense" data-action="open-renew-doc" data-doc-id="${escapeHtml(d.docId)}">Renew</button>
+                      <button type="button" class="btn btn-ghost btn-dense" data-action="confirm-delete-doc" data-id="${escapeHtml(d.docId)}">Delete</button>
+                    </div>
+                  `
+                }
+              ],
+              rows: activeDocs,
+              empty: {
+                title: "No documents for this vehicle yet",
+                subtitle: "Click Upload Document above to add RC, Insurance, Fitness, PUC, Permit, or Road Tax."
+              }
+            })}
+          </section>
+
+          ${
+            historyDocs.length > 0
+              ? `
+            <section class="panel">
+              <div class="panel-head">
+                <h2 class="panel-title">Superseded Renewal History (${historyDocs.length})</h2>
+                <span class="tag">Renewed</span>
+              </div>
+              ${DataTable({
+                columns: [
+                  { label: "Document", render: (d) => `<span class="cell-main">${escapeHtml(DOC_TYPE_LABELS[d.documentType] || d.documentType)}</span>` },
+                  { label: "Document No", render: (d) => `<span class="mono">${escapeHtml(d.documentNumber)}</span>` },
+                  { label: "Issue Date", render: (d) => `<span class="tabular">${escapeHtml(formatDate(d.issueDate))}</span>` },
+                  { label: "Expired On", render: (d) => `<span class="tabular">${escapeHtml(formatDate(d.expiryDate))}</span>` },
+                  { label: "Record State", render: () => StatusBadge("renewed") }
+                ],
+                rows: historyDocs,
+                empty: { title: "No history", subtitle: "" }
+              })}
+            </section>
+          `
+              : ""
+          }
+        `;
+      }
+
+      function renderReminders() {
+        const f = state.filters.reminders;
+        const all = getEnrichedReminders();
+
+        const upcoming = all.filter((r) => r.category === "upcoming");
+        const dueToday = all.filter((r) => r.category === "due_today");
+        const overdue = all.filter((r) => r.category === "overdue");
+        const completed = all.filter((r) => r.category === "completed");
+
+        const tabRowsMap = {
+          all,
+          upcoming,
+          due_today: dueToday,
+          overdue,
+          completed
+        };
+
+        const filtered = tabRowsMap[f.tab] || all;
+        const sorted = sortRows(filtered, f.sortBy, f.sortDir, {
+          daysRemaining: (r) => r.daysRemaining,
+          clientName: (r) => r.client.name,
+          expiryDate: (r) => r.doc.expiryDate
+        });
+
+        return `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Renewal Reminder</h1>
+              <p class="page-subtitle">Rule-based alerts (30 days, 7 days, due today, overdue). Demo only — nothing is sent automatically.</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn btn-primary" data-action="open-upload-doc">${ICONS.plus} Upload Document</button>
+            </div>
+          </div>
+
+          <section class="stats-grid-4">
+            ${StatCard({ label: "Upcoming (≤30d)", value: upcoming.length, sub: "30d / 7d rules", badgeHtml: StatusBadge("expiring_soon") })}
+            ${StatCard({ label: "Due Today", value: dueToday.length, sub: "Expires today", badgeHtml: StatusBadge("pending", "Due today") })}
+            ${StatCard({ label: "Overdue", value: overdue.length, sub: "Past expiry date", badgeHtml: StatusBadge("expired") })}
+            ${StatCard({ label: "Completed", value: completed.length, sub: "Logged manually", badgeHtml: StatusBadge("completed") })}
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div class="segmented" role="tablist" aria-label="Reminder categories">
+                ${[
+                  { id: "all", label: "All", count: all.length },
+                  { id: "upcoming", label: "Upcoming", count: upcoming.length },
+                  { id: "due_today", label: "Due Today", count: dueToday.length },
+                  { id: "overdue", label: "Overdue", count: overdue.length },
+                  { id: "completed", label: "Completed", count: completed.length }
+                ]
+                  .map(
+                    (t) => `
+                  <button
+                    type="button"
+                    class="seg-btn"
+                    role="tab"
+                    aria-selected="${f.tab === t.id}"
+                    data-action="set-reminder-tab"
+                    data-tab="${escapeHtml(t.id)}"
+                  >
+                    ${escapeHtml(t.label)} <span class="seg-count">${t.count}</span>
+                  </button>
+                `
+                  )
+                  .join("")}
+              </div>
+              <span class="tag">Demo only · No SMS/WhatsApp sent</span>
+            </div>
+
+            ${DataTable({
+              columns: [
+                {
+                  label: "Reminder",
+                  render: (r) => `<span class="mono cell-main">${escapeHtml(r.reminderId)}</span><div class="cell-sub">${escapeHtml(r.rule)}</div>`
+                },
+                {
+                  label: "Client",
+                  sortKey: "clientName",
+                  render: (r) => `<div class="cell-main">${escapeHtml(r.client.name)}</div><div class="cell-sub mono">${escapeHtml(r.client.phone)}</div>`
+                },
+                {
+                  label: "Vehicle",
+                  render: (r) => `<span class="mono cell-main">${escapeHtml(r.vehicle.registrationNumber)}</span>`
+                },
+                {
+                  label: "Document",
+                  render: (r) => `<div class="cell-main">${escapeHtml(DOC_TYPE_LABELS[r.doc.documentType] || r.doc.documentType)}</div><div class="cell-sub mono">${escapeHtml(r.doc.documentNumber)}</div>`
+                },
+                {
+                  label: "Expiry Date",
+                  sortKey: "expiryDate",
+                  render: (r) => `<span class="tabular">${escapeHtml(formatDate(r.doc.expiryDate))}</span>`
+                },
+                {
+                  label: "Days Remaining",
+                  sortKey: "daysRemaining",
+                  render: (r) => `<span class="mono">${escapeHtml(formatDaysRemaining(r.daysRemaining))}</span>`
+                },
+                {
+                  label: "Status",
+                  render: (r) => (r.status === "completed" ? StatusBadge("completed") : StatusBadge(r.computedDocStatus))
+                },
+                {
+                  label: "Actions",
+                  render: (r) => `
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-dense" data-action="nav" data-href="#/vehicles/${escapeHtml(r.vehicle.vehicleId)}">View Vehicle</button>
+                      <button type="button" class="btn btn-dense" data-action="view-doc" data-id="${escapeHtml(r.doc.docId)}">View Doc</button>
+                      <button type="button" class="btn btn-dense" data-action="open-whatsapp" data-reminder-id="${escapeHtml(r.reminderId)}">${ICONS.message} WhatsApp</button>
+                      <button type="button" class="btn btn-ghost btn-dense" data-action="toggle-reminder" data-id="${escapeHtml(r.reminderId)}">
+                        ${r.status === "completed" ? "Reopen" : `${ICONS.check} Complete`}
+                      </button>
+                    </div>
+                  `
+                }
+              ],
+              rows: sorted,
+              sortState: f,
+              sortScope: "reminders",
+              empty: {
+                title: "No reminders in this tab",
+                subtitle: "Switch tabs or upload a document nearing expiry.",
+                resetAction: f.tab !== "all" ? "reset-reminders-tab" : ""
+              }
+            })}
+          </section>
+        `;
+      }
+
+      function renderDocuments() {
+        const f = state.filters.documents;
+        const q = f.q.trim().toLowerCase();
+
+        const activeDocs = getActiveDocuments();
+        const validCount = activeDocs.filter((d) => computeDocumentStatus(d.expiryDate) === "valid").length;
+        const expCount = activeDocs.filter((d) => computeDocumentStatus(d.expiryDate) === "expiring_soon").length;
+        const expiredCount = activeDocs.filter((d) => computeDocumentStatus(d.expiryDate) === "expired").length;
+
+        const basePool = f.showHistory ? state.documents : activeDocs;
+
+        const enriched = basePool.map((d) => {
+          const vehicle = getVehicleById(d.vehicleId);
+          const client = vehicle ? getClientById(vehicle.clientId) : null;
+          const daysRemaining = daysUntil(d.expiryDate);
+          const computedStatus = d.status === "renewed" ? "renewed" : computeDocumentStatus(d.expiryDate);
+          return { ...d, _id: d.docId, vehicle, client, daysRemaining, computedStatus };
+        });
+
+        const filtered = enriched.filter((d) => {
+          if (f.docType !== "ALL" && d.documentType !== f.docType) return false;
+          if (f.status !== "ALL" && d.computedStatus !== f.status) return false;
+          if (q) {
+            const hay = `${d.docId} ${d.documentNumber} ${d.documentType} ${d.vehicle ? d.vehicle.registrationNumber : ""} ${d.client ? d.client.name : ""}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const sorted = sortRows(filtered, f.sortBy, f.sortDir, {
+          expiryDate: (d) => d.expiryDate,
+          daysRemaining: (d) => d.daysRemaining,
+          clientName: (d) => (d.client ? d.client.name : ""),
+          documentType: (d) => d.documentType
+        });
+
+        return `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Documents</h1>
+              <p class="page-subtitle">All truck documents joined strictly through their owning vehicle. Statuses derive from expiry date.</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn btn-primary" data-action="open-upload-doc">${ICONS.plus} Upload New Document</button>
+            </div>
+          </div>
+
+          <section class="stats-grid-4">
+            ${StatCard({ label: "Active Documents", value: activeDocs.length, sub: `${state.documents.length - activeDocs.length} superseded in history` })}
+            ${StatCard({ label: "Valid", value: validCount, sub: "> 30 days remaining", badgeHtml: StatusBadge("valid") })}
+            ${StatCard({ label: "Expiring Soon", value: expCount, sub: "0 to 30 days left", badgeHtml: StatusBadge("expiring_soon") })}
+            ${StatCard({ label: "Expired", value: expiredCount, sub: "Past expiry date", badgeHtml: StatusBadge("expired") })}
+          </section>
+
+          <section class="panel">
+            <div class="filter-bar">
+              <div class="field field-grow">
+                <label for="docs-search">Search documents</label>
+                <input
+                  id="docs-search"
+                  class="control"
+                  type="search"
+                  value="${escapeHtml(f.q)}"
+                  placeholder="Search document no, reg no, or client…"
+                  data-filter-scope="documents"
+                  data-filter-key="q"
+                />
+              </div>
+              <div class="field">
+                <label for="docs-type">Document type</label>
+                <select id="docs-type" class="control" data-filter-scope="documents" data-filter-key="docType">
+                  <option value="ALL" ${f.docType === "ALL" ? "selected" : ""}>All types</option>
+                  ${Object.entries(DOC_TYPE_LABELS).map(([k, v]) => `<option value="${k}" ${f.docType === k ? "selected" : ""}>${escapeHtml(v)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label for="docs-status">Status</label>
+                <select id="docs-status" class="control" data-filter-scope="documents" data-filter-key="status">
+                  <option value="ALL" ${f.status === "ALL" ? "selected" : ""}>All statuses</option>
+                  <option value="valid" ${f.status === "valid" ? "selected" : ""}>Valid</option>
+                  <option value="expiring_soon" ${f.status === "expiring_soon" ? "selected" : ""}>Expiring soon</option>
+                  <option value="expired" ${f.status === "expired" ? "selected" : ""}>Expired</option>
+                  ${f.showHistory ? `<option value="renewed" ${f.status === "renewed" ? "selected" : ""}>Renewed (history)</option>` : ""}
+                </select>
+              </div>
+              <label class="control-check">
+                <input
+                  type="checkbox"
+                  ${f.showHistory ? "checked" : ""}
+                  data-action="toggle-doc-history"
+                />
+                <span>Show history</span>
+              </label>
+              <button type="button" class="btn btn-ghost" data-action="reset-documents-filters">Reset</button>
+            </div>
+
+            <div class="count-strip">
+              <span>Showing ${sorted.length} document${sorted.length === 1 ? "" : "s"}${f.showHistory ? " (including renewed history)" : ""}</span>
+              <span class="muted">Click column headers to sort</span>
+            </div>
+
+            ${DataTable({
+              columns: [
+                {
+                  label: "Type",
+                  sortKey: "documentType",
+                  render: (d) => `<div class="cell-main">${escapeHtml(DOC_TYPE_LABELS[d.documentType] || d.documentType)}</div><div class="cell-sub mono">${escapeHtml(d.docId)}${d.renewedFromId ? ` ← ${escapeHtml(d.renewedFromId)}` : ""}</div>`
+                },
+                {
+                  label: "Document No",
+                  render: (d) => `<span class="mono">${escapeHtml(d.documentNumber)}</span>`
+                },
+                {
+                  label: "Vehicle",
+                  render: (d) => `<button type="button" class="link-inline mono" data-action="nav" data-href="#/vehicles/${escapeHtml(d.vehicleId)}">${escapeHtml(d.vehicle ? d.vehicle.registrationNumber : d.vehicleId)}</button>`
+                },
+                {
+                  label: "Client",
+                  sortKey: "clientName",
+                  render: (d) => `<div class="cell-main">${escapeHtml(d.client ? d.client.name : "Unknown")}</div>`
+                },
+                {
+                  label: "Issue Date",
+                  render: (d) => `<span class="tabular">${escapeHtml(formatDate(d.issueDate))}</span>`
+                },
+                {
+                  label: "Expiry Date",
+                  sortKey: "expiryDate",
+                  render: (d) => `<span class="tabular">${escapeHtml(formatDate(d.expiryDate))}</span>`
+                },
+                {
+                  label: "Days",
+                  sortKey: "daysRemaining",
+                  render: (d) => d.status === "renewed" ? `<span class="muted">—</span>` : `<span class="mono">${escapeHtml(formatDaysRemaining(d.daysRemaining))}</span>`
+                },
+                {
+                  label: "Status",
+                  render: (d) => StatusBadge(d.computedStatus)
+                },
+                {
+                  label: "Actions",
+                  render: (d) => `
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-dense" data-action="view-doc" data-id="${escapeHtml(d.docId)}">View</button>
+                      <button type="button" class="btn btn-dense" data-action="demo-download" data-file="${escapeHtml(d.fileName)}">Download</button>
+                      ${
+                        d.status === "active"
+                          ? `<button type="button" class="btn btn-dense" data-action="open-renew-doc" data-doc-id="${escapeHtml(d.docId)}">Renew</button>`
+                          : ""
+                      }
+                      <button type="button" class="btn btn-ghost btn-dense" data-action="confirm-delete-doc" data-id="${escapeHtml(d.docId)}">Delete</button>
+                    </div>
+                  `
+                }
+              ],
+              rows: sorted,
+              sortState: f,
+              sortScope: "documents",
+              empty: {
+                title: "No documents match your filters",
+                subtitle: "Try resetting filters or uploading a new truck document.",
+                resetAction: "reset-documents-filters"
+              }
+            })}
+          </section>
+        `;
+      }
+
+      /* ========================================================================
+         7. MODALS & DRAWER
+         ======================================================================== */
+      function openModal(modalConfig) {
+        if (!state.modal) {
+          state.lastTriggerEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }
+        state.modal = modalConfig;
+        renderModal();
+      }
+
+      function closeModal() {
+        state.modal = null;
+        renderModal();
+        if (state.lastTriggerEl && document.contains(state.lastTriggerEl)) {
+          state.lastTriggerEl.focus();
+          state.lastTriggerEl = null;
+        }
+      }
+
+      function openAgencyDrawer() {
+        state.lastTriggerEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        state.drawer = { kind: "agent" };
+        renderDrawer();
+      }
+
+      function closeDrawer() {
+        state.drawer = null;
+        renderDrawer();
+        if (state.lastTriggerEl && document.contains(state.lastTriggerEl)) {
+          state.lastTriggerEl.focus();
+          state.lastTriggerEl = null;
+        }
+      }
+
+      function renderModal() {
+        const root = document.getElementById("modal-root");
+        if (!state.modal) {
+          root.innerHTML = "";
+          return;
+        }
+        const m = state.modal;
+        let title = "";
+        let bodyHtml = "";
+        let footHtml = "";
+
+        if (m.type === "add-client") {
+          title = "Add New Client";
+          bodyHtml = `
+            <form id="modal-form" data-form-type="add-client" novalidate>
+              <div class="form-grid-2">
+                <div class="field form-full">
+                  <label for="f-c-name">Full name / Company *</label>
+                  <input id="f-c-name" name="name" class="control" type="text" placeholder="e.g. Kiran Deshmukh" required />
+                  <div class="field-error" data-error-for="name"></div>
+                </div>
+                <div class="field">
+                  <label for="f-c-phone">Phone (+91 + 10 digits) *</label>
+                  <input id="f-c-phone" name="phone" class="control mono" type="tel" placeholder="+91 9823011223" required />
+                  <div class="field-error" data-error-for="phone"></div>
+                </div>
+                <div class="field">
+                  <label for="f-c-city">City *</label>
+                  <input id="f-c-city" name="city" class="control" type="text" placeholder="Pune" required />
+                  <div class="field-error" data-error-for="city"></div>
+                </div>
+                <div class="field">
+                  <label for="f-c-type">Customer type *</label>
+                  <select id="f-c-type" name="customerType" class="control">
+                    <option value="individual">Individual</option>
+                    <option value="business">Business</option>
+                  </select>
+                  <div class="field-error" data-error-for="customerType"></div>
+                </div>
+                <div class="field">
+                  <label for="f-c-status">Status *</label>
+                  <select id="f-c-status" name="status" class="control">
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+                  <div class="field-error" data-error-for="status"></div>
+                </div>
+                <div class="field">
+                  <label for="f-c-email">Email</label>
+                  <input id="f-c-email" name="email" class="control" type="email" placeholder="ops@example.in" />
+                  <div class="field-error" data-error-for="email"></div>
+                </div>
+                <div class="field">
+                  <label for="f-c-pan">PAN</label>
+                  <input id="f-c-pan" name="pan" class="control mono" type="text" placeholder="ABCDE1234F" />
+                  <div class="field-error" data-error-for="pan"></div>
+                </div>
+                <div class="field form-full">
+                  <label for="f-c-address">Address</label>
+                  <input id="f-c-address" name="address" class="control" type="text" placeholder="Transport Nagar, Pune" />
+                </div>
+                <div class="field form-full">
+                  <label for="f-c-notes">Notes</label>
+                  <textarea id="f-c-notes" name="notes" class="control" placeholder="Fleet preferences or reminder notes…"></textarea>
+                </div>
+              </div>
+            </form>
+          `;
+          footHtml = `
+            <button type="button" class="btn" data-action="close-modal">Cancel</button>
+            <button type="submit" form="modal-form" class="btn btn-primary">Save Client</button>
+          `;
+        } else if (m.type === "add-vehicle") {
+          title = "Add New Vehicle";
+          bodyHtml = `
+            <form id="modal-form" data-form-type="add-vehicle" novalidate>
+              <div class="form-grid-2">
+                <div class="field form-full">
+                  <label for="f-v-client">Owning client *</label>
+                  <select id="f-v-client" name="clientId" class="control" required>
+                    <option value="">Select client…</option>
+                    ${state.clients.map((c) => `<option value="${escapeHtml(c.clientId)}" ${m.clientId === c.clientId ? "selected" : ""}>${escapeHtml(c.name)} (${escapeHtml(c.clientId)})</option>`).join("")}
+                  </select>
+                  <div class="field-error" data-error-for="clientId"></div>
+                </div>
+                <div class="field">
+                  <label for="f-v-reg">Registration No (e.g. MH-12-AB-1234) *</label>
+                  <input id="f-v-reg" name="registrationNumber" class="control mono" type="text" placeholder="MH-12-AB-1234" required />
+                  <div class="field-error" data-error-for="registrationNumber"></div>
+                </div>
+                <div class="field">
+                  <label for="f-v-year">Manufacturing year *</label>
+                  <input id="f-v-year" name="manufacturingYear" class="control tabular" type="number" min="1990" max="2030" value="2023" required />
+                  <div class="field-error" data-error-for="manufacturingYear"></div>
+                </div>
+                <div class="field">
+                  <label for="f-v-make">Manufacturer *</label>
+                  <input id="f-v-make" name="manufacturer" class="control" type="text" placeholder="Tata Motors" required />
+                  <div class="field-error" data-error-for="manufacturer"></div>
+                </div>
+                <div class="field">
+                  <label for="f-v-model">Model *</label>
+                  <input id="f-v-model" name="model" class="control" type="text" placeholder="Prima 5530.S" required />
+                  <div class="field-error" data-error-for="model"></div>
+                </div>
+                <div class="field">
+                  <label for="f-v-cat">Category *</label>
+                  <select id="f-v-cat" name="category" class="control">
+                    <option value="Heavy Goods Vehicle">Heavy Goods Vehicle</option>
+                    <option value="Medium Goods Vehicle">Medium Goods Vehicle</option>
+                    <option value="Light Commercial Vehicle">Light Commercial Vehicle</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-v-fuel">Fuel type *</label>
+                  <select id="f-v-fuel" name="fuelType" class="control">
+                    <option value="Diesel">Diesel</option>
+                    <option value="CNG">CNG</option>
+                    <option value="LNG">LNG</option>
+                    <option value="Electric">Electric</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-v-rto">RTO code</label>
+                  <input id="f-v-rto" name="rtoCode" class="control mono" type="text" placeholder="MH-12" />
+                </div>
+                <div class="field">
+                  <label for="f-v-gvw">Gross vehicle weight</label>
+                  <input id="f-v-gvw" name="grossVehicleWeight" class="control" type="text" placeholder="35,000 kg" />
+                </div>
+                <input type="hidden" name="vehicleClass" value="Goods Carrier" />
+                <input type="hidden" name="registrationDate" value="${escapeHtml(isoRelative(0))}" />
+                <input type="hidden" name="registrationState" value="Maharashtra" />
+                <input type="hidden" name="chassisNumber" value="" />
+                <input type="hidden" name="engineNumber" value="" />
+                <input type="hidden" name="unladenWeight" value="" />
+              </div>
+            </form>
+          `;
+          footHtml = `
+            <button type="button" class="btn" data-action="close-modal">Cancel</button>
+            <button type="submit" form="modal-form" class="btn btn-primary">Save Vehicle</button>
+          `;
+        } else if (m.type === "upload-doc") {
+          const renewOldDoc = m.renewFromDocId ? getDocumentById(m.renewFromDocId) : null;
+          const lockedVehicleId = renewOldDoc ? renewOldDoc.vehicleId : (m.vehicleId || "");
+          const lockedDocType = renewOldDoc ? renewOldDoc.documentType : (m.docType || "");
+          title = renewOldDoc ? `Renew ${DOC_TYPE_LABELS[renewOldDoc.documentType] || renewOldDoc.documentType}` : "Upload Document";
+
+          bodyHtml = `
+            <form id="modal-form" data-form-type="upload-doc" novalidate>
+              ${
+                renewOldDoc
+                  ? `<div class="notice-box">Renewing <strong>${escapeHtml(renewOldDoc.documentNumber)}</strong> (${escapeHtml(renewOldDoc.docId)}). On save, the old record moves to history (<span class="mono">renewed</span>) and the new one becomes <span class="mono">active</span>.</div>`
+                  : ""
+              }
+              <input type="hidden" name="renewFromDocId" value="${escapeHtml(renewOldDoc ? renewOldDoc.docId : "")}" />
+              <div class="form-grid-2">
+                <div class="field form-full">
+                  <label for="f-d-vehicle">Vehicle *</label>
+                  <select id="f-d-vehicle" name="vehicleId" class="control" ${renewOldDoc ? "disabled" : ""} required>
+                    <option value="">Select vehicle…</option>
+                    ${state.vehicles
+                      .map((v) => {
+                        const c = getClientById(v.clientId);
+                        return `<option value="${escapeHtml(v.vehicleId)}" ${lockedVehicleId === v.vehicleId ? "selected" : ""}>${escapeHtml(v.registrationNumber)} — ${escapeHtml(c ? c.name : v.clientId)}</option>`;
+                      })
+                      .join("")}
+                  </select>
+                  ${renewOldDoc ? `<input type="hidden" name="vehicleId" value="${escapeHtml(lockedVehicleId)}" />` : ""}
+                  <div class="field-error" data-error-for="vehicleId"></div>
+                </div>
+                <div class="field">
+                  <label for="f-d-type">Document type *</label>
+                  <select id="f-d-type" name="documentType" class="control" ${renewOldDoc ? "disabled" : ""} required>
+                    <option value="">Select type…</option>
+                    ${Object.entries(DOC_TYPE_LABELS)
+                      .map(([k, label]) => `<option value="${k}" ${lockedDocType === k ? "selected" : ""}>${escapeHtml(label)}</option>`)
+                      .join("")}
+                  </select>
+                  ${renewOldDoc ? `<input type="hidden" name="documentType" value="${escapeHtml(lockedDocType)}" />` : ""}
+                  <div class="field-error" data-error-for="documentType"></div>
+                </div>
+                <div class="field">
+                  <label for="f-d-num">Document number *</label>
+                  <input id="f-d-num" name="documentNumber" class="control mono" type="text" placeholder="e.g. NIC-MH12-2026-1044" required />
+                  <div class="field-error" data-error-for="documentNumber"></div>
+                </div>
+                <div class="field">
+                  <label for="f-d-issue">Issue date *</label>
+                  <input id="f-d-issue" name="issueDate" class="control tabular" type="date" value="${escapeHtml(isoRelative(0))}" required />
+                  <div class="field-error" data-error-for="issueDate"></div>
+                </div>
+                <div class="field">
+                  <label for="f-d-expiry">Expiry date *</label>
+                  <input id="f-d-expiry" name="expiryDate" class="control tabular" type="date" value="${escapeHtml(isoRelative(365))}" required />
+                  <div class="field-error" data-error-for="expiryDate"></div>
+                </div>
+                <div class="field">
+                  <label for="f-d-auth">Issuing authority</label>
+                  <input id="f-d-auth" name="issuingAuthority" class="control" type="text" value="${escapeHtml(renewOldDoc ? renewOldDoc.issuingAuthority : "")}" placeholder="RTO Pune (MH-12)" />
+                </div>
+                <div class="field">
+                  <label for="f-d-file">File name (demo metadata)</label>
+                  <input id="f-d-file" name="fileName" class="control mono" type="text" placeholder="document_scan.pdf" />
+                </div>
+              </div>
+              <p class="muted" style="font-size:12px;">Demo only — no actual file is uploaded to a server.</p>
+            </form>
+          `;
+          footHtml = `
+            <button type="button" class="btn" data-action="close-modal">Cancel</button>
+            <button type="submit" form="modal-form" class="btn btn-primary">${renewOldDoc ? "Save Renewal" : "Upload Document"}</button>
+          `;
+        } else if (m.type === "view-doc") {
+          const doc = getDocumentById(m.docId);
+          if (!doc) {
+            closeModal();
+            return;
+          }
+          const vehicle = getVehicleById(doc.vehicleId);
+          const client = vehicle ? getClientById(vehicle.clientId) : null;
+          const prevDoc = doc.renewedFromId ? getDocumentById(doc.renewedFromId) : null;
+          const computedStatus = doc.status === "renewed" ? "renewed" : computeDocumentStatus(doc.expiryDate);
+
+          title = `${DOC_TYPE_LABELS[doc.documentType] || doc.documentType} · ${doc.documentNumber}`;
+          bodyHtml = `
+            <div class="kv-grid">
+              <div><div class="kv-label">Status</div><div class="kv-value">${StatusBadge(computedStatus)}</div></div>
+              <div><div class="kv-label">Document ID</div><div class="kv-value mono">${escapeHtml(doc.docId)}</div></div>
+              <div><div class="kv-label">Vehicle</div><div class="kv-value mono">${escapeHtml(vehicle ? vehicle.registrationNumber : doc.vehicleId)}</div></div>
+              <div><div class="kv-label">Client</div><div class="kv-value">${escapeHtml(client ? client.name : "Unknown")}</div></div>
+              <div><div class="kv-label">Issue date</div><div class="kv-value tabular">${escapeHtml(formatDate(doc.issueDate))}</div></div>
+              <div><div class="kv-label">Expiry date</div><div class="kv-value tabular">${escapeHtml(formatDate(doc.expiryDate))}</div></div>
+              <div><div class="kv-label">Issuing authority</div><div class="kv-value">${escapeHtml(doc.issuingAuthority)}</div></div>
+              <div><div class="kv-label">Uploaded</div><div class="kv-value tabular">${escapeHtml(formatDate(doc.uploadedDate))}</div></div>
+              <div class="kv-full"><div class="kv-label">File name (demo)</div><div class="kv-value mono">${escapeHtml(doc.fileName)}</div></div>
+              ${
+                prevDoc
+                  ? `<div class="kv-full"><div class="kv-label">Renewed from</div><div class="kv-value mono">${escapeHtml(prevDoc.docId)} (${escapeHtml(prevDoc.documentNumber)}, expired ${escapeHtml(formatDate(prevDoc.expiryDate))})</div></div>`
+                  : ""
+              }
+            </div>
+          `;
+          footHtml = `
+            <button type="button" class="btn" data-action="close-modal">Close</button>
+            ${
+              doc.status === "active"
+                ? `<button type="button" class="btn btn-primary" data-action="open-renew-doc" data-doc-id="${escapeHtml(doc.docId)}">Renew Document</button>`
+                : ""
+            }
+          `;
+        } else if (m.type === "whatsapp") {
+          const rem = getEnrichedReminders().find((r) => r.reminderId === m.reminderId);
+          if (!rem) {
+            closeModal();
+            return;
+          }
+          const whenText = rem.daysRemaining < 0
+            ? `expired ${Math.abs(rem.daysRemaining)} days ago (${formatDate(rem.doc.expiryDate)})`
+            : rem.daysRemaining === 0
+              ? `expires TODAY (${formatDate(rem.doc.expiryDate)})`
+              : `is expiring on ${formatDate(rem.doc.expiryDate)} (${rem.daysRemaining} days left)`;
+          const msg = `Namaste ${rem.client.name}, reminder from ${state.agent.agencyName}: ${DOC_TYPE_LABELS[rem.doc.documentType] || rem.doc.documentType} (${rem.doc.documentNumber}) for vehicle ${rem.vehicle.registrationNumber} ${whenText}. Please share documents so we can initiate renewal.`;
+
+          title = "WhatsApp Reminder Preview";
+          bodyHtml = `
+            <div class="notice-box"><strong>Demo only. Nothing is sent.</strong> Copy this message to send manually via WhatsApp.</div>
+            <div class="kv-grid">
+              <div><div class="kv-label">Recipient</div><div class="kv-value">${escapeHtml(rem.client.name)}</div></div>
+              <div><div class="kv-label">Phone</div><div class="kv-value mono">${escapeHtml(rem.client.phone)}</div></div>
+            </div>
+            <div class="field">
+              <label for="wa-message-box">Message text</label>
+              <textarea id="wa-message-box" class="control" rows="4">${escapeHtml(msg)}</textarea>
+            </div>
+          `;
+          footHtml = `
+            <button type="button" class="btn" data-action="close-modal">Close</button>
+            <button type="button" class="btn btn-primary" data-action="copy-wa-message">${ICONS.copy} Copy Message</button>
+          `;
+        } else if (m.type === "confirm") {
+          title = m.title;
+          bodyHtml = `
+            <div class="notice-box notice-danger">${escapeHtml(m.message)}</div>
+          `;
+          footHtml = `
+            <button type="button" class="btn" data-action="close-modal">Cancel</button>
+            <button type="button" class="btn btn-danger" data-action="${escapeHtml(m.confirmAction)}" data-id="${escapeHtml(m.targetId)}">${escapeHtml(m.confirmLabel || "Delete")}</button>
+          `;
+        }
+
+        root.innerHTML = `
+          <div class="modal-scrim" data-action="scrim-close-modal">
+            <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+              <div class="modal-head">
+                <h2 class="modal-title" id="modal-title">${escapeHtml(title)}</h2>
+                <button type="button" class="icon-btn" data-action="close-modal" aria-label="Close modal">${ICONS.close}</button>
+              </div>
+              <div class="modal-body">${bodyHtml}</div>
+              <div class="modal-foot">${footHtml}</div>
+            </div>
+          </div>
+        `;
+
+        const firstFocusable = root.querySelector("input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea, button");
+        if (firstFocusable) firstFocusable.focus();
+      }
+
+      function renderDrawer() {
+        const root = document.getElementById("drawer-root");
+        if (!state.drawer) {
+          root.innerHTML = "";
+          return;
+        }
+        const a = state.agent;
+        const activeDocs = getActiveDocuments();
+        const expiringCount = activeDocs.filter((d) => computeDocumentStatus(d.expiryDate) === "expiring_soon").length;
+        const multiTruck = state.clients.filter((c) => getVehiclesForClient(c.clientId).length > 1).length;
+
+        root.innerHTML = `
+          <div class="drawer-scrim" data-action="scrim-close-drawer">
+            <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+              <div class="modal-head">
+                <div>
+                  <div class="card-kicker">Agency Profile · ${escapeHtml(a.agentId)}</div>
+                  <h2 class="modal-title" id="drawer-title">${escapeHtml(a.agencyName)}</h2>
+                </div>
+                <button type="button" class="icon-btn" data-action="close-drawer" aria-label="Close agency drawer">${ICONS.close}</button>
+              </div>
+              <div class="modal-body">
+                <div class="kv-grid">
+                  <div><div class="kv-label">Owner</div><div class="kv-value">${escapeHtml(a.ownerName)}</div></div>
+                  <div><div class="kv-label">Status</div><div class="kv-value">${StatusBadge(a.status)}</div></div>
+                  <div><div class="kv-label">Phone</div><div class="kv-value mono">${escapeHtml(a.phone)}</div></div>
+                  <div><div class="kv-label">Email</div><div class="kv-value">${escapeHtml(a.email)}</div></div>
+                  <div><div class="kv-label">Primary RTO</div><div class="kv-value">${escapeHtml(a.primaryRTO)}</div></div>
+                  <div><div class="kv-label">Profile completeness</div><div class="kv-value tabular">${a.profileCompleteness}%</div></div>
+                  <div class="kv-full"><div class="kv-label">Service area</div><div class="kv-value">${escapeHtml(a.serviceArea)}</div></div>
+                </div>
+                <div class="card">
+                  <div class="card-kicker"><span>Live CRM Totals</span></div>
+                  <div class="kv-grid">
+                    <div><div class="kv-label">Clients</div><div class="kv-value tabular">${state.clients.length} (${multiTruck} multi-truck)</div></div>
+                    <div><div class="kv-label">Vehicles</div><div class="kv-value tabular">${state.vehicles.length}</div></div>
+                    <div><div class="kv-label">Active documents</div><div class="kv-value tabular">${activeDocs.length}</div></div>
+                    <div><div class="kv-label">Expiring ≤ 30d</div><div class="kv-value tabular">${expiringCount}</div></div>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        `;
+        const closeBtn = root.querySelector("[data-action='close-drawer']");
+        if (closeBtn) closeBtn.focus();
+      }
+
+      function renderToasts() {
+        const root = document.getElementById("toast-root");
+        root.innerHTML = state.toasts
+          .map(
+            (t) => `
+          <div class="toast ${t.variant === "error" ? "toast-error" : ""}" role="status">
+            <span>${escapeHtml(t.message)}</span>
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      /* ========================================================================
+         8. ROUTER & SHELL RENDER
+         ======================================================================== */
+      function parseHash(hash) {
+        const clean = (hash || "#/overview").replace(/^#/, "");
+        const parts = clean.split("/").filter(Boolean);
+        if (parts.length === 0 || parts[0] === "overview") return { page: "overview", id: null };
+        if (parts[0] === "clients") {
+          return parts[1] ? { page: "client-detail", id: parts[1] } : { page: "clients", id: null };
+        }
+        if (parts[0] === "vehicles") {
+          return parts[1] ? { page: "vehicle-detail", id: parts[1] } : { page: "vehicles", id: null };
+        }
+        if (parts[0] === "reminders") return { page: "reminders", id: null };
+        if (parts[0] === "documents") return { page: "documents", id: null };
+        return { page: "overview", id: null };
+      }
+
+      function navigate(hash) {
+        if (window.location.hash !== hash) {
+          window.location.hash = hash;
+        } else {
+          syncRouteFromHash();
+        }
+      }
+
+      function syncRouteFromHash() {
+        const prev = state.route;
+        const next = parseHash(window.location.hash);
+        if (prev && prev.page !== next.page && ["overview", "clients", "client-detail", "vehicles", "reminders", "documents"].includes(prev.page)) {
+          state.lastListRoute = prev.page;
+        }
+        state.route = next;
+        state.mobileNavOpen = false;
+        render();
+      }
+
+      function activeNavKey(page) {
+        if (page === "client-detail") return "clients";
+        if (page === "vehicle-detail") return "vehicles";
+        return page;
+      }
+
+      function updateClock() {
+        const timeEl = document.getElementById("clock-time");
+        const dateEl = document.getElementById("clock-date");
+        if (!timeEl || !dateEl) return;
+        const now = new Date();
+        timeEl.textContent = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        dateEl.textContent = now.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+      }
+
+      function render() {
+        const activeFocusId = document.activeElement && document.activeElement.id ? document.activeElement.id : null;
+        const activeSelStart = document.activeElement && "selectionStart" in document.activeElement ? document.activeElement.selectionStart : null;
+
+        const navKey = activeNavKey(state.route.page);
+        const pendingRemindersCount = getEnrichedReminders().filter((r) => r.status === "pending").length;
+        const navItems = [
+          { key: "overview", label: "Overview", href: "#/overview", icon: ICONS.overview, count: "" },
+          { key: "clients", label: "Clients", href: "#/clients", icon: ICONS.clients, count: state.clients.length },
+          { key: "vehicles", label: "Vehicles", href: "#/vehicles", icon: ICONS.vehicles, count: state.vehicles.length },
+          { key: "reminders", label: "Renewal Reminder", href: "#/reminders", icon: ICONS.reminders, count: pendingRemindersCount },
+          { key: "documents", label: "Documents", href: "#/documents", icon: ICONS.documents, count: getActiveDocuments().length }
+        ];
+
+        let viewHtml = "";
+        if (state.route.page === "overview") viewHtml = renderOverview();
+        else if (state.route.page === "clients") viewHtml = renderClients();
+        else if (state.route.page === "client-detail") viewHtml = renderClientDetail(state.route.id);
+        else if (state.route.page === "vehicles") viewHtml = renderVehicles();
+        else if (state.route.page === "vehicle-detail") viewHtml = renderVehicleDetail(state.route.id);
+        else if (state.route.page === "reminders") viewHtml = renderReminders();
+        else if (state.route.page === "documents") viewHtml = renderDocuments();
+
+        const app = document.getElementById("app");
+        app.innerHTML = `
+          <div class="sidebar-scrim ${state.mobileNavOpen ? "open" : ""}" data-action="close-mobile-nav"></div>
+          <aside class="sidebar ${state.mobileNavOpen ? "open" : ""}" aria-label="Primary navigation">
+            <div>
+              <div class="sidebar-top">
+                <a href="#/overview" class="brand">
+                  <span class="brand-mark" aria-hidden="true">FI</span>
+                  <span>
+                    <span class="brand-name">FleetIndia</span>
+                    <span class="brand-sub">RTO Agent CRM</span>
+                  </span>
+                </a>
+              </div>
+              <nav class="sidebar-nav">
+                ${navItems
+                  .map(
+                    (n) => `
+                  <a
+                    href="${n.href}"
+                    class="nav-item ${navKey === n.key ? "active" : ""}"
+                    ${navKey === n.key ? 'aria-current="page"' : ""}
+                    data-action="close-mobile-nav"
+                  >
+                    <span class="nav-left">${n.icon}<span>${escapeHtml(n.label)}</span></span>
+                    ${n.count !== "" ? `<span class="nav-count">${n.count}</span>` : ""}
+                  </a>
+                `
+                  )
+                  .join("")}
+              </nav>
+            </div>
+            <div class="sidebar-foot">
+              <button type="button" class="agency-card-btn" data-action="open-agency-drawer">
+                <span class="avatar-circle" aria-hidden="true">RK</span>
+                <span class="agency-meta">
+                  <span class="agency-name">${escapeHtml(state.agent.ownerName)}</span>
+                  <span class="agency-sub">${escapeHtml(state.agent.primaryRTO)} · Demo</span>
+                </span>
+              </button>
+            </div>
+          </aside>
+
+          <div class="main-column">
+            <header class="topbar">
+              <div class="topbar-left">
+                <button
+                  type="button"
+                  class="icon-btn hamburger-btn"
+                  data-action="toggle-mobile-nav"
+                  aria-label="Open navigation menu"
+                >${ICONS.menu}</button>
+                <div class="topbar-context">
+                  <span>Truck Document Tracker</span>
+                  <span>·</span>
+                  <span class="mono">${escapeHtml(state.agent.agentId)}</span>
+                </div>
+              </div>
+              <div class="topbar-right">
+                <div class="live-clock" aria-live="polite">
+                  <strong id="clock-time">--:--:--</strong>
+                  <span id="clock-date">Loading…</span>
+                </div>
+                <button
+                  type="button"
+                  class="user-pill-btn"
+                  data-action="open-agency-drawer"
+                  aria-label="Open agency profile"
+                >
+                  <span class="avatar-circle" aria-hidden="true">RK</span>
+                  <span class="user-pill-meta">
+                    <span class="user-pill-name">${escapeHtml(state.agent.ownerName)}</span>
+                    <span class="user-pill-role">Shakti RTO Services</span>
+                  </span>
+                </button>
+              </div>
+            </header>
+            <main id="view">${viewHtml}</main>
+          </div>
+        `;
+
+        updateClock();
+
+        if (activeFocusId) {
+          const el = document.getElementById(activeFocusId);
+          if (el) {
+            el.focus();
+            if (activeSelStart !== null && "setSelectionRange" in el && el.type === "search") {
+              el.setSelectionRange(activeSelStart, activeSelStart);
+            }
+          }
+        }
+      }
+
+      /* ========================================================================
+         9. EVENT DELEGATION & FORM VALIDATION
+         ======================================================================== */
+      function setFieldError(form, name, msg) {
+        const err = form.querySelector(`[data-error-for="${name}"]`);
+        const input = form.querySelector(`[name="${name}"]`);
+        if (err) err.textContent = msg;
+        if (input) input.setAttribute("aria-invalid", msg ? "true" : "false");
+      }
+
+      function handleFormSubmit(form) {
+        const type = form.dataset.formType;
+        form.querySelectorAll(".field-error").forEach((el) => { el.textContent = ""; });
+        form.querySelectorAll("[aria-invalid]").forEach((el) => el.setAttribute("aria-invalid", "false"));
+
+        const fd = new FormData(form);
+        const data = Object.fromEntries(fd.entries());
+        const errors = {};
+
+        if (type === "add-client") {
+          if (!String(data.name || "").trim()) errors.name = "Client name is required.";
+          const phoneDigits = String(data.phone || "").replace(/\s+/g, "");
+          if (!/^\+91\d{10}$/.test(phoneDigits)) {
+            errors.phone = "Enter phone as +91 followed by 10 digits (e.g. +91 9823011223).";
+          }
+          if (!String(data.city || "").trim()) errors.city = "City is required.";
+          if (Object.keys(errors).length === 0) {
+            addClient({ ...data, phone: phoneDigits.replace(/^(\+91)(\d{10})$/, "$1 $2") });
+            closeModal();
+            render();
+            return;
+          }
+        } else if (type === "add-vehicle") {
+          if (!data.clientId || !getClientById(data.clientId)) errors.clientId = "Select an existing client.";
+          const reg = normalizeRegNo(data.registrationNumber);
+          if (!/^[A-Z]{2}-\d{2}-[A-Z]{1,2}-\d{4}$/.test(reg)) {
+            errors.registrationNumber = "Use format MH-12-AB-1234.";
+          } else if (state.vehicles.some((v) => v.registrationNumber === reg)) {
+            errors.registrationNumber = "This registration number already exists.";
+          }
+          const yr = Number(data.manufacturingYear);
+          if (!yr || yr < 1990 || yr > 2030) errors.manufacturingYear = "Enter a valid year (1990–2030).";
+          if (!String(data.manufacturer || "").trim()) errors.manufacturer = "Manufacturer is required.";
+          if (!String(data.model || "").trim()) errors.model = "Model is required.";
+          if (Object.keys(errors).length === 0) {
+            addVehicle({ ...data, registrationNumber: reg });
+            closeModal();
+            render();
+            return;
+          }
+        } else if (type === "upload-doc") {
+          if (!data.vehicleId || !getVehicleById(data.vehicleId)) errors.vehicleId = "Select a valid vehicle.";
+          if (!data.documentType) errors.documentType = "Select a document type.";
+          if (!String(data.documentNumber || "").trim()) errors.documentNumber = "Document number is required.";
+          if (!data.issueDate) errors.issueDate = "Issue date is required.";
+          if (!data.expiryDate) errors.expiryDate = "Expiry date is required.";
+          else if (data.issueDate && data.expiryDate <= data.issueDate) {
+            errors.expiryDate = "Expiry date must be after issue date.";
+          }
+          if (Object.keys(errors).length === 0) {
+            saveDocument(data);
+            closeModal();
+            render();
+            return;
+          }
+        }
+
+        let firstField = null;
+        for (const [k, msg] of Object.entries(errors)) {
+          setFieldError(form, k, msg);
+          if (!firstField) firstField = form.querySelector(`[name="${k}"]`);
+        }
+        if (firstField) firstField.focus();
+      }
+
+      function handleAction(action, el) {
+        if (action === "nav") {
+          const href = el.dataset.href;
+          if (href) navigate(href);
+        } else if (action === "open-client") {
+          navigate(`#/clients/${el.dataset.id}`);
+        } else if (action === "open-vehicle") {
+          navigate(`#/vehicles/${el.dataset.id}`);
+        } else if (action === "toggle-mobile-nav") {
+          state.mobileNavOpen = !state.mobileNavOpen;
+          render();
+        } else if (action === "close-mobile-nav") {
+          if (state.mobileNavOpen) {
+            state.mobileNavOpen = false;
+            render();
+          }
+        } else if (action === "open-agency-drawer") {
+          openAgencyDrawer();
+        } else if (action === "close-drawer" || action === "scrim-close-drawer") {
+          if (action === "scrim-close-drawer" && el !== document.querySelector(".drawer-scrim")) return;
+          closeDrawer();
+        } else if (action === "close-modal") {
+          closeModal();
+        } else if (action === "scrim-close-modal") {
+          // Handled directly in click listener
+        } else if (action === "open-add-client") {
+          openModal({ type: "add-client" });
+        } else if (action === "open-add-vehicle") {
+          openModal({ type: "add-vehicle", clientId: el.dataset.clientId || "" });
+        } else if (action === "open-upload-doc") {
+          openModal({ type: "upload-doc", vehicleId: el.dataset.vehicleId || "" });
+        } else if (action === "open-renew-doc") {
+          openModal({ type: "upload-doc", renewFromDocId: el.dataset.docId });
+        } else if (action === "view-doc") {
+          openModal({ type: "view-doc", docId: el.dataset.id });
+        } else if (action === "open-whatsapp") {
+          openModal({ type: "whatsapp", reminderId: el.dataset.reminderId });
+        } else if (action === "copy-wa-message") {
+          const box = document.getElementById("wa-message-box");
+          if (box && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(box.value).then(() => showToast("Message copied (demo only)"));
+          } else {
+            showToast("Message copied to clipboard");
+          }
+        } else if (action === "demo-download") {
+          showToast(`Demo only — ${el.dataset.file || "document"} is not stored on a server`);
+        } else if (action === "toggle-reminder") {
+          toggleReminderCompleted(el.dataset.id);
+        } else if (action === "set-reminder-tab") {
+          state.filters.reminders.tab = el.dataset.tab;
+          render();
+        } else if (action === "reset-reminders-tab") {
+          state.filters.reminders.tab = "all";
+          render();
+        } else if (action === "sort-table") {
+          const scope = el.dataset.scope;
+          const key = el.dataset.sortKey;
+          const fs = state.filters[scope];
+          if (fs) {
+            if (fs.sortBy === key) fs.sortDir = fs.sortDir === "asc" ? "desc" : "asc";
+            else {
+              fs.sortBy = key;
+              fs.sortDir = "asc";
+            }
+            render();
+          }
+        } else if (action === "reset-clients-filters") {
+          state.filters.clients = { ...state.filters.clients, q: "", type: "ALL", vehicleCount: "ALL" };
+          render();
+        } else if (action === "reset-vehicles-filters") {
+          state.filters.vehicles = { ...state.filters.vehicles, q: "", category: "ALL", docStatus: "ALL" };
+          render();
+        } else if (action === "reset-documents-filters") {
+          state.filters.documents = { ...state.filters.documents, q: "", docType: "ALL", status: "ALL", showHistory: false };
+          render();
+        } else if (action === "confirm-delete-client") {
+          const c = getClientById(el.dataset.id);
+          const vCount = getVehiclesForClient(el.dataset.id).length;
+          openModal({
+            type: "confirm",
+            title: "Delete Client",
+            message: `Remove ${c ? c.name : el.dataset.id}? ${vCount > 0 ? `Warning: this client owns ${vCount} vehicle(s) — deleting will cascade and remove all their vehicles, documents, and reminders in demo state.` : "This action removes the client from demo state."}`,
+            confirmAction: "execute-delete-client",
+            targetId: el.dataset.id,
+            confirmLabel: "Delete Client"
+          });
+        } else if (action === "execute-delete-client") {
+          closeModal();
+          deleteClient(el.dataset.id);
+        } else if (action === "confirm-delete-vehicle") {
+          const v = getVehicleById(el.dataset.id);
+          const dCount = state.documents.filter((d) => d.vehicleId === el.dataset.id).length;
+          openModal({
+            type: "confirm",
+            title: "Delete Vehicle",
+            message: `Remove ${v ? v.registrationNumber : el.dataset.id}? This will also remove ${dCount} associated document(s) and reminders from demo state.`,
+            confirmAction: "execute-delete-vehicle",
+            targetId: el.dataset.id,
+            confirmLabel: "Delete Vehicle"
+          });
+        } else if (action === "execute-delete-vehicle") {
+          closeModal();
+          deleteVehicle(el.dataset.id);
+        } else if (action === "confirm-delete-doc") {
+          const d = getDocumentById(el.dataset.id);
+          openModal({
+            type: "confirm",
+            title: "Delete Document",
+            message: `Remove ${d ? d.documentNumber : el.dataset.id} (${d ? (DOC_TYPE_LABELS[d.documentType] || d.documentType) : ""}) and any linked reminders from demo state?`,
+            confirmAction: "execute-delete-doc",
+            targetId: el.dataset.id,
+            confirmLabel: "Delete Document"
+          });
+        } else if (action === "execute-delete-doc") {
+          closeModal();
+          deleteDocument(el.dataset.id);
+        }
+      }
+
+      function trapFocusIn(container, e) {
+        if (e.key !== "Tab") return;
+        const focusables = [...container.querySelectorAll('button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+
+      /* ========================================================================
+         10. INIT
+         ======================================================================== */
+      document.addEventListener("click", (e) => {
+        // Scrim clicks
+        if (e.target.classList && e.target.classList.contains("modal-scrim")) {
+          closeModal();
+          return;
+        }
+        if (e.target.classList && e.target.classList.contains("drawer-scrim")) {
+          closeDrawer();
+          return;
+        }
+        const actionEl = e.target.closest("[data-action]");
+        if (actionEl) {
+          // Prevent row navigation when clicking a button/link inside a table row
+          if (actionEl.tagName === "TR" && e.target.closest("button, a")) return;
+          handleAction(actionEl.dataset.action, actionEl);
+        }
+      });
+
+      document.addEventListener("input", (e) => {
+        const el = e.target;
+        if (el.dataset && el.dataset.filterScope) {
+          state.filters[el.dataset.filterScope][el.dataset.filterKey] = el.value;
+          render();
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        const el = e.target;
+        if (el.dataset && el.dataset.filterScope) {
+          state.filters[el.dataset.filterScope][el.dataset.filterKey] = el.value;
+          render();
+        } else if (el.dataset && el.dataset.action === "toggle-doc-history") {
+          state.filters.documents.showHistory = el.checked;
+          if (!el.checked && state.filters.documents.status === "renewed") {
+            state.filters.documents.status = "ALL";
+          }
+          render();
+        }
+      });
+
+      document.addEventListener("submit", (e) => {
+        if (e.target && e.target.id === "modal-form") {
+          e.preventDefault();
+          handleFormSubmit(e.target);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (state.modal) { closeModal(); return; }
+          if (state.drawer) { closeDrawer(); return; }
+          if (state.mobileNavOpen) { state.mobileNavOpen = false; render(); return; }
+        }
+        if (state.modal) {
+          const modalCard = document.querySelector("#modal-root .modal-card");
+          if (modalCard) trapFocusIn(modalCard, e);
+        } else if (state.drawer) {
+          const drawerEl = document.querySelector("#drawer-root .drawer");
+          if (drawerEl) trapFocusIn(drawerEl, e);
+        }
+        if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr[data-action]")) {
+          e.preventDefault();
+          handleAction(e.target.dataset.action, e.target);
+        }
+      });
+
+      window.addEventListener("hashchange", syncRouteFromHash);
+
+      assertDataIntegrity();
+      if (!window.location.hash) {
+        window.location.hash = "#/overview";
+      } else {
+        syncRouteFromHash();
+      }
+      setInterval(updateClock, 1000);
+    })();
+  </script>
+</body>
+</html>

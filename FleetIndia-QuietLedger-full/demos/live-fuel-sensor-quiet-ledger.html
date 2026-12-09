@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live — Fuel sensor · Quiet Ledger (#1912)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Vehicle Live — Fuel sensor panel. Design-only mock for #1912.
+   Tokens match docs/DESIGN_QUIET_LEDGER.md / billing-quiet-ledger.html.
+   Data: SP-BLE 4 (litres, %, tank, battery, temp, tilt, freshness, drain, 24h/7d).
+   CAN/J1939 panel is a waiting state until frames land. Not wired to production. */
+:root {
+  --background: #ffffff; --surface: #ffffff; --foreground: #171717;
+  --muted: #fafafa; --muted-2: #f4f4f5; --muted-foreground: #737373;
+  --border: #e5e5e5; --border-soft: #efefef; --input: #d4d4d4;
+  --accent: #0a72ef; --accent-hover: #0857c2; --accent-foreground: #ffffff; --accent-subtle: #e6f0fe;
+  --danger: #ff5b4f; --danger-text: #c62f24; --danger-subtle: #fff1f0;
+  --warning: #b45309; --warning-dot: #f59e0b; --warning-subtle: #fffbeb;
+  --success: #15803d; --success-subtle: #f0fdf4;
+  --sky: #0369a1; --sky-subtle: #f0f9ff;
+  --highlight: #de1d8d; --highlight-subtle: #fdf0f8;
+  --ring: hsla(212, 100%, 48%, 1);
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--background); color: var(--foreground);
+  font-family: var(--sans); font-size: 13.5px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.app { max-width: 960px; margin: 0 auto; padding: 12px max(16px, env(safe-area-inset-left)) 80px; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.muted { color: var(--muted-foreground); }
+
+.demo {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  padding: 8px 12px; margin-bottom: 18px;
+  border: 1px dashed var(--border); border-radius: 10px;
+  background: var(--muted); font-size: 12px; color: var(--muted-foreground);
+}
+.demo b { color: var(--foreground); font-weight: 600; }
+.seg { display: inline-flex; background: var(--muted-2); border-radius: 8px; padding: 2px; gap: 2px; }
+.seg button {
+  border: 0; background: transparent; padding: 3px 10px; border-radius: 6px;
+  font-size: 12px; font-weight: 500; color: var(--muted-foreground);
+}
+.seg button[aria-pressed="true"] {
+  background: var(--surface); color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.crumb { font-size: 12.5px; color: var(--muted-foreground); margin-bottom: 10px; }
+.crumb a { color: var(--accent); text-decoration: none; }
+.crumb a:hover { text-decoration: underline; }
+
+.headline { border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+.titlerow { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; }
+h1.title { font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; }
+.subtitle { margin-top: 4px; font-size: 13px; color: var(--muted-foreground); }
+.tabs { display: flex; gap: 22px; flex-wrap: wrap; }
+.tabs button {
+  border: 0; background: transparent; padding: 6px 0 9px;
+  font-weight: 500; color: var(--muted-foreground); border-bottom: 2px solid transparent;
+}
+.tabs button:hover { color: var(--foreground); }
+.tabs button[aria-current="page"] { color: var(--foreground); border-bottom-color: var(--foreground); }
+
+.stack { display: grid; gap: 14px; }
+
+.panel {
+  border: 1px solid var(--border); border-radius: 14px;
+  background: var(--surface); overflow: hidden;
+}
+.panel > header {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+}
+.panel > header h2 { font-size: 14px; font-weight: 600; }
+.panel .body { padding: 16px; }
+.panel-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+
+.dot {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; color: var(--muted-foreground); white-space: nowrap;
+}
+.dot i {
+  width: 7px; height: 7px; border-radius: 999px; background: var(--border);
+  flex: none;
+}
+.dot.ok i { background: var(--success); }
+.dot.pending i { background: var(--warning-dot); }
+.dot.late { color: var(--danger-text); }
+.dot.late i { background: var(--danger); }
+.dot.waiting i {
+  background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted-foreground);
+}
+
+.tag {
+  display: inline-flex; align-items: center; height: 18px;
+  padding: 0 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.tag.sky { background: var(--sky-subtle); color: var(--sky); }
+.tag.warn { background: var(--warning-subtle); color: var(--warning); }
+.tag.danger { background: var(--danger-subtle); color: var(--danger-text); }
+.tag.neutral { background: var(--muted-2); color: var(--muted-foreground); }
+
+.drain {
+  margin-bottom: 16px; padding: 12px 14px;
+  border: 1px solid var(--border); border-radius: 14px;
+  background: var(--danger-subtle);
+}
+.drain b { display: block; font-size: 13.5px; font-weight: 600; color: var(--danger-text); }
+.drain span { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted-foreground); }
+
+.hero { display: flex; gap: 20px; align-items: stretch; }
+.tank {
+  position: relative; width: 56px; height: 140px; flex: none;
+  border: 1px solid var(--border); border-radius: 14px;
+  background: var(--muted-2); overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.tank .fill {
+  width: 100%; transition: height 0.45s ease;
+  background: var(--accent);
+}
+.tank.low .fill { background: var(--warning-dot); }
+.tank.drain .fill { background: var(--danger); }
+.tank.raw .fill { background: var(--muted-foreground); opacity: 0.35; }
+.tank .mark {
+  position: absolute; left: 0; right: 0;
+  border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  pointer-events: none;
+}
+.tank .empty-label {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  padding: 6px; text-align: center; font-size: 10px; font-weight: 500;
+  color: var(--muted-foreground); line-height: 1.2;
+}
+
+.hero-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.lbl {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted-foreground);
+}
+.litres {
+  margin-top: 4px; font-size: 32px; font-weight: 600;
+  letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.litres .unit { margin-left: 4px; font-size: 18px; font-weight: 600; color: var(--muted-foreground); }
+.hero-meta { margin-top: 8px; font-size: 13.5px; color: var(--muted-foreground); }
+.hero-meta strong { color: var(--foreground); font-weight: 600; font-variant-numeric: tabular-nums; }
+.delta { margin-top: 8px; font-size: 12.5px; color: var(--muted-foreground); }
+.delta .neg { color: var(--danger-text); font-weight: 600; }
+.delta .pos { color: var(--success); font-weight: 600; }
+.delta .flat { color: var(--foreground); font-weight: 600; }
+.cal-link { color: var(--accent); font-weight: 500; text-decoration: none; }
+.cal-link:hover { text-decoration: underline; }
+
+.facts {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 16px; margin-top: 20px; padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+}
+@media (max-width: 640px) {
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.fact .vl { margin-top: 2px; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.trend { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-soft); }
+.range {
+  display: inline-flex; gap: 2px; margin-bottom: 10px;
+}
+.range button {
+  border: 0; background: transparent; height: 28px; padding: 0 12px;
+  border-radius: 999px; font-size: 12.5px; font-weight: 500;
+  color: var(--muted-foreground);
+}
+.range button:hover { background: var(--muted); color: var(--foreground); }
+.range button[aria-pressed="true"] {
+  background: var(--foreground); color: var(--background);
+}
+.chart-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px;
+  font-size: 12.5px; color: var(--muted-foreground); margin-bottom: 6px;
+}
+.chart-wrap { color: var(--accent); }
+.chart-wrap svg { width: 100%; height: 96px; display: block; }
+.foot { margin-top: 14px; font-size: 12px; color: var(--muted-foreground); }
+
+/* Secondary Live context panels (chrome only — not the design focus) */
+.map-fake {
+  height: 160px; border-radius: 14px; border: 1px solid var(--border);
+  background:
+    linear-gradient(135deg, var(--muted) 0%, var(--muted-2) 50%, #e8eef6 100%);
+  display: grid; place-items: center; color: var(--muted-foreground); font-size: 12.5px;
+}
+.vitals-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+}
+@media (max-width: 640px) { .vitals-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.vital {
+  border: 1px solid var(--border-soft); border-radius: 10px;
+  padding: 10px 12px; background: var(--muted);
+}
+.vital .k { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-foreground); }
+.vital .v { margin-top: 4px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.vital .h { margin-top: 2px; font-size: 12px; color: var(--muted-foreground); }
+.vital.ghost .v { color: var(--muted-foreground); font-weight: 500; }
+
+.notes {
+  margin-top: 28px; padding: 14px 16px; border: 1px dashed var(--border);
+  border-radius: 14px; background: var(--muted); font-size: 12.5px; color: var(--muted-foreground);
+}
+.notes h3 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--foreground); margin-bottom: 8px; }
+.notes ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.notes code { font-family: var(--mono); font-size: 11.5px; }
+
+[data-state] .only-healthy,
+[data-state] .only-drain,
+[data-state] .only-raw,
+[data-state] .only-stale,
+[data-state] .only-low { display: none; }
+[data-state="healthy"] .only-healthy,
+[data-state="drain"] .only-drain,
+[data-state="raw"] .only-raw,
+[data-state="stale"] .only-stale,
+[data-state="low"] .only-low { display: initial; }
+[data-state="drain"] .only-drain-block { display: block; }
+.only-drain-block { display: none; }
+</style>
+</head>
+<body>
+<div class="app" id="root" data-state="healthy">
+
+  <div class="demo">
+    <b>Design mock · #1912</b>
+    <span>Not production. Toggle states:</span>
+    <div class="seg" role="group" aria-label="Fuel panel state">
+      <button type="button" data-set="healthy" aria-pressed="true">Healthy</button>
+      <button type="button" data-set="drain" aria-pressed="false">Drain</button>
+      <button type="button" data-set="low" aria-pressed="false">Low</button>
+      <button type="button" data-set="stale" aria-pressed="false">Stale</button>
+    </div>
+    <span class="muted">Issue <a href="https://github.com/Fitwork-ai-solutions/FleetIndia/issues/1912" style="color:var(--accent)">#1912</a></span>
+  </div>
+
+  <p class="crumb">
+    <a href="#">Masters</a> / <a href="#">Vehicles</a> / MH43CE9504 / Live
+  </p>
+
+  <div class="headline">
+    <div class="titlerow">
+      <div>
+        <h1 class="title">MH43CE9504</h1>
+        <p class="subtitle">BharatBenz · iTriangle TCP · SP-BLE 4 fuel</p>
+      </div>
+      <nav class="tabs" aria-label="Vehicle sections">
+        <button type="button">Overview</button>
+        <button type="button" aria-current="page">Live</button>
+        <button type="button">Documents</button>
+        <button type="button">Expenses</button>
+        <button type="button">Tyres</button>
+      </nav>
+    </div>
+  </div>
+
+  <div class="stack">
+
+    <!-- Context: location chrome (secondary) -->
+    <section class="panel" aria-label="Live location (context)">
+      <header>
+        <h2>Live &amp; Location</h2>
+        <span class="dot ok"><i></i> Running · 2 min ago</span>
+      </header>
+      <div class="body">
+        <div class="map-fake">Map context · fuel panel below is the design focus</div>
+      </div>
+    </section>
+
+    <!-- ★ Fuel sensor — the design -->
+    <section class="panel" aria-label="Fuel sensor">
+      <header>
+        <h2>Fuel</h2>
+        <div class="panel-actions">
+          <span class="dot ok only-healthy only-low"><i></i> Fresh</span>
+          <span class="dot late only-drain"><i></i> Possible drain</span>
+          <span class="dot pending only-stale"><i></i> Stale</span>
+          <span class="dot waiting only-raw"><i></i> Awaiting calib</span>
+          <span class="tag sky only-healthy only-low only-stale only-drain">Calibrated</span>
+          <span class="tag warn only-raw">Raw only</span>
+        </div>
+      </header>
+      <div class="body">
+
+        <div class="drain only-drain-block">
+          <b>Possible drain −22 L</b>
+          <span>377 L → 355 L · threshold 19 L in the last ~30 min while readings were flowing.</span>
+        </div>
+
+        <div class="hero">
+          <div class="tank only-healthy" aria-hidden="true">
+            <span class="mark" style="bottom:25%"></span>
+            <span class="mark" style="bottom:50%"></span>
+            <span class="mark" style="bottom:75%"></span>
+            <div class="fill" style="height:99%"></div>
+          </div>
+          <div class="tank low only-low" aria-hidden="true">
+            <span class="mark" style="bottom:25%"></span>
+            <span class="mark" style="bottom:50%"></span>
+            <span class="mark" style="bottom:75%"></span>
+            <div class="fill" style="height:14%"></div>
+          </div>
+          <div class="tank drain only-drain" aria-hidden="true">
+            <span class="mark" style="bottom:25%"></span>
+            <span class="mark" style="bottom:50%"></span>
+            <span class="mark" style="bottom:75%"></span>
+            <div class="fill" style="height:93%"></div>
+          </div>
+          <div class="tank only-stale" aria-hidden="true">
+            <span class="mark" style="bottom:25%"></span>
+            <span class="mark" style="bottom:50%"></span>
+            <span class="mark" style="bottom:75%"></span>
+            <div class="fill" style="height:99%"></div>
+          </div>
+          <div class="tank raw only-raw" aria-hidden="true">
+            <span class="empty-label">No %</span>
+          </div>
+
+          <div class="hero-copy">
+            <p class="lbl">In tank</p>
+
+            <div class="only-healthy only-stale">
+              <p class="litres num">377<span class="unit">L</span></p>
+              <p class="hero-meta"><strong>99%</strong> of 382 L capacity</p>
+              <p class="delta">Net <span class="neg">−5 L</span> over 24 hours</p>
+            </div>
+
+            <div class="only-drain">
+              <p class="litres num">355<span class="unit">L</span></p>
+              <p class="hero-meta"><strong>93%</strong> of 382 L capacity</p>
+              <p class="delta">Net <span class="neg">−22 L</span> over ~30 min · attention</p>
+            </div>
+
+            <div class="only-low">
+              <p class="litres num">54<span class="unit">L</span></p>
+              <p class="hero-meta"><strong>14%</strong> of 382 L capacity</p>
+              <p class="delta">Net <span class="neg">−41 L</span> over 24 hours</p>
+            </div>
+
+            <div class="only-raw">
+              <p class="litres num">3301</p>
+              <p class="hero-meta">
+                Raw tilt level —
+                <a class="cal-link" href="#">upload tank calibration</a>
+                for litres.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="facts">
+          <div class="fact">
+            <p class="lbl">Sensor</p>
+            <p class="vl mono">G_1342255 · slot 1</p>
+          </div>
+          <div class="fact">
+            <p class="lbl">Battery</p>
+            <p class="vl num">3.1 V</p>
+          </div>
+          <div class="fact">
+            <p class="lbl">Temp</p>
+            <p class="vl num">28°C</p>
+          </div>
+          <div class="fact">
+            <p class="lbl">Tilt</p>
+            <p class="vl num">0</p>
+          </div>
+        </div>
+
+        <div class="trend only-healthy only-drain only-low only-stale">
+          <div class="range" role="group" aria-label="History range">
+            <button type="button" aria-pressed="true" data-range="24h">24h</button>
+            <button type="button" aria-pressed="false" data-range="7d">7d</button>
+          </div>
+          <div class="chart-head">
+            <span id="rangeLabel">Last 24 hours</span>
+            <span class="num" id="rangeStats">377 L now · 355–382 L · Δ −5 L</span>
+          </div>
+          <div class="chart-wrap">
+            <svg viewBox="0 0 480 96" role="img" aria-label="Fuel litres history">
+              <defs>
+                <linearGradient id="fuelFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="currentColor" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="currentColor" stop-opacity="0.02"/>
+                </linearGradient>
+              </defs>
+              <line x1="6" x2="474" y1="14" y2="14" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4"/>
+              <path id="areaPath" fill="url(#fuelFill)" d=""/>
+              <path id="linePath" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d=""/>
+              <circle id="tip" r="3.5" fill="var(--background)" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </div>
+        </div>
+
+        <p class="foot only-healthy only-low only-drain only-stale">
+          Calibrated 2026-11-27 · 382 L tank.
+          <span class="only-healthy only-low only-drain"> Updated 2 min ago.</span>
+          <span class="only-stale"> Updated 47 min ago.</span>
+        </p>
+        <p class="foot only-raw">Updated 2 min ago.</p>
+      </div>
+    </section>
+
+    <!-- Engine / CAN — package-aware empty state (not yet live) -->
+    <section class="panel" aria-label="Engine CAN waiting">
+      <header>
+        <h2>Engine</h2>
+        <div class="panel-actions">
+          <span class="dot waiting"><i></i> Waiting for CAN</span>
+          <span class="tag neutral">J1939</span>
+        </div>
+      </header>
+      <div class="body">
+        <p class="muted" style="margin-bottom:14px;font-size:12.5px;">
+          AL 4825 PGNs configured (F004, FEF1, FEEE, FEF2, FEFC). Shows after ignition cycle lands frames — design placeholder only.
+        </p>
+        <div class="vitals-grid">
+          <div class="vital ghost"><p class="k">RPM</p><p class="v">—</p><p class="h">Engine speed</p></div>
+          <div class="vital ghost"><p class="k">Road speed</p><p class="v">—</p><p class="h">Wheel-based</p></div>
+          <div class="vital ghost"><p class="k">Coolant</p><p class="v">—</p><p class="h">°C</p></div>
+          <div class="vital ghost"><p class="k">Fuel rate</p><p class="v">—</p><p class="h">L/h</p></div>
+          <div class="vital ghost"><p class="k">Tank (CAN)</p><p class="v">—</p><p class="h">% from FEFC</p></div>
+          <div class="vital ghost"><p class="k">Oil temp</p><p class="v">—</p><p class="h">°C</p></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <aside class="notes">
+    <h3>Design brief (for implementation later)</h3>
+    <ul>
+      <li><b>Hierarchy:</b> tank fill + litres is the one glance answer; health facts are secondary; chart is tertiary.</li>
+      <li><b>Data wired today:</b> litres, %, capacity, sensor name/slot, battery V, temp °C, tilt, recorded_at, drain alert, 24h/7d history (#1905/#1906).</li>
+      <li><b>States:</b> Fresh / Stale (&gt;15 min) / Possible drain / Raw only (link to fuel calibration) / Low (&lt;20%).</li>
+      <li><b>Quiet Ledger:</b> hairline panel, StatusDot + Tag, no competing Stat cards, one accent for fill + chart.</li>
+      <li><b>Engine panel:</b> out of scope for first ship until CAN frames exist; keep as empty composition so Live doesn’t feel unfinished.</li>
+      <li><b>Ship path:</b> approve this mock → implement on <code>VehicleLiveScreen</code> against #1912. Do not invent new tokens.</li>
+    </ul>
+  </aside>
+</div>
+
+<script>
+(function () {
+  const root = document.getElementById("root");
+  const setBtns = document.querySelectorAll("[data-set]");
+  setBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const state = btn.getAttribute("data-set");
+      root.setAttribute("data-state", state);
+      setBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    });
+  });
+
+  // Simple sparkline from fixture-like series (Bharat-ish litres)
+  const series24 = [382, 380, 379, 378, 377, 376, 377, 377, 376, 375, 377, 377];
+  const series7 = [360, 370, 365, 372, 380, 378, 377];
+  let range = "24h";
+
+  function draw(values) {
+    const w = 480, h = 96, padX = 6, padY = 8;
+    const minL = Math.min(...values, 0);
+    const maxL = Math.max(...values, 382);
+    const span = Math.max(maxL - minL, 1);
+    const xs = values.map((_, i) => padX + (i / (values.length - 1)) * (w - padX * 2));
+    const ys = values.map((v) => padY + (1 - (v - minL) / span) * (h - padY * 2));
+    const line = values.map((_, i) => `${i === 0 ? "M" : "L"}${xs[i].toFixed(1)},${ys[i].toFixed(1)}`).join(" ");
+    const area = `${line} L${xs[xs.length - 1].toFixed(1)},${(h - padY).toFixed(1)} L${xs[0].toFixed(1)},${(h - padY).toFixed(1)} Z`;
+    document.getElementById("linePath").setAttribute("d", line);
+    document.getElementById("areaPath").setAttribute("d", area);
+    const tip = document.getElementById("tip");
+    tip.setAttribute("cx", xs[xs.length - 1]);
+    tip.setAttribute("cy", ys[ys.length - 1]);
+    const latest = values[values.length - 1];
+    const delta = latest - values[0];
+    document.getElementById("rangeStats").textContent =
+      `${latest} L now · ${Math.min(...values)}–${Math.max(...values)} L · Δ ${delta > 0 ? "+" : ""}${delta} L`;
+  }
+
+  document.querySelectorAll("[data-range]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      range = btn.getAttribute("data-range");
+      document.querySelectorAll("[data-range]").forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === btn)),
+      );
+      document.getElementById("rangeLabel").textContent =
+        range === "7d" ? "Last 7 days" : "Last 24 hours";
+      draw(range === "7d" ? series7 : series24);
+    });
+  });
+
+  draw(series24);
+})();
+</script>
+</body>
+</html>

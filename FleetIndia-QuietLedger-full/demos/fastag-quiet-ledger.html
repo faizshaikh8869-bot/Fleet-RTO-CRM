@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FASTag — Quiet Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* FASTag dashboard mockup (#2020). Same tokens as fuel-quiet-ledger.html. Real numbers from Mumbai, 4 Dec 2026.
+   One page, no tabs: nothing reloads when you filter. */
+:root {
+  --background: #ffffff; --surface: #ffffff; --foreground: #171717;
+  --muted: #fafafa; --muted-2: #f4f4f5; --muted-foreground: #737373;
+  --border: #e5e5e5; --border-soft: #efefef; --input: #d4d4d4;
+  --accent: #0a72ef; --accent-hover: #0857c2; --accent-foreground: #ffffff; --accent-subtle: #e6f0fe;
+  --danger: #ff5b4f; --danger-text: #c62f24; --danger-subtle: #fff1f0;
+  --warning: #b45309; --warning-dot: #f59e0b; --warning-subtle: #fffbeb;
+  --success: #15803d; --success-dot: #22c55e; --success-subtle: #f0fdf4;
+  --sky: #0369a1; --sky-subtle: #f0f9ff;
+  --ring: hsla(212, 100%, 48%, 1);
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.14);
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #0a0a0a; --surface: #111111; --foreground: #ededed;
+    --muted: #161616; --muted-2: #1c1c1c; --muted-foreground: #a1a1a1;
+    --border: #2a2a2a; --border-soft: #202020; --input: #3a3a3a;
+    --accent: #52a8ff; --accent-hover: #7cbcff; --accent-foreground: #04101f; --accent-subtle: #0d2038;
+    --danger-text: #ff8a80; --danger-subtle: #2a1210; --warning: #fbbf24; --warning-subtle: #241a07;
+    --success: #4ade80; --success-subtle: #0c2014; --sky: #7dd3fc; --sky-subtle: #0b1f2b;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: var(--sans); font-size: 13.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+button, select { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.app { max-width: 1120px; margin: 0 auto; padding: 12px 16px 120px; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted-foreground); }
+.hidden { display: none !important; }
+
+.demo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 12px; margin-bottom: 18px; border: 1px dashed var(--border); border-radius: 10px; background: var(--muted); font-size: 12px; color: var(--muted-foreground); }
+.demo b { color: var(--foreground); font-weight: 600; }
+.demo button { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 2px 10px; font-size: 12px; }
+.demo button[aria-pressed="true"] { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+
+/* header */
+.titlerow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 4px; }
+h1.title { font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; }
+.right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--input); background: var(--surface); border-radius: 8px; height: 34px; padding: 0 14px; font-weight: 500; }
+.btn:hover { background: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-foreground); }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.sm { height: 28px; padding: 0 10px; font-size: 12px; }
+.btn.danger { background: var(--danger-text); border-color: var(--danger-text); color: #fff; }
+
+.feed { position: relative; }
+.feedpill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; height: 34px; padding: 0 14px 0 12px; font-weight: 500; }
+.feedpill:hover { background: var(--muted); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--success-dot); flex: none; }
+.s-quiet .dot { background: var(--warning-dot); }
+.s-down .dot { background: var(--danger); }
+.pop { position: absolute; right: 0; top: 42px; width: 340px; z-index: 5; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-elevated); padding: 14px 16px; }
+.pop h3 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.pop dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 10px 0 12px; font-size: 12.5px; }
+.pop dt { color: var(--muted-foreground); }
+.pop dd { margin: 0; text-align: right; }
+.pop .todo { border-radius: 8px; padding: 9px 11px; font-size: 12.5px; margin-bottom: 12px; }
+.s-ok .todo { background: var(--success-subtle); color: var(--success); }
+.s-quiet .todo { background: var(--warning-subtle); color: var(--warning); }
+.s-down .todo { background: var(--danger-subtle); color: var(--danger-text); }
+.pop .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.pop .admin { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-soft); font-size: 12px; }
+.pop .admin button { border: 0; background: none; color: var(--accent); padding: 0; font-size: 12px; }
+
+.banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-radius: 10px; padding: 10px 14px; margin: 10px 0 0; font-size: 13px; }
+.s-quiet .banner { background: var(--warning-subtle); color: var(--warning); }
+.s-down .banner { background: var(--danger-subtle); color: var(--danger-text); }
+.s-ok .banner { display: none; }
+
+.period { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; padding: 12px 0 14px; }
+.pchip { border: 0; background: transparent; border-radius: 999px; padding: 5px 12px; font-weight: 500; color: var(--muted-foreground); }
+.pchip:hover { background: var(--muted-2); color: var(--foreground); }
+.pchip[aria-pressed="true"] { background: var(--accent); color: var(--accent-foreground); }
+.period .sp { flex: 1; }
+.period select { border: 1px solid var(--input); background: var(--surface); border-radius: 8px; height: 30px; padding: 0 10px; }
+
+/* summary pills */
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.pill { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 5px 16px 5px 5px; text-align: left; }
+.pill .ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
+.pill .lb { color: var(--muted-foreground); }
+.pill .vl { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pill .ct { color: var(--muted-foreground); font-size: 12px; }
+button.pill:hover { background: var(--muted); }
+.tone-ok { background: var(--success-subtle); color: var(--success); }
+.tone-warn { background: var(--warning-subtle); color: var(--warning); }
+.tone-bad { background: var(--danger-subtle); color: var(--danger-text); }
+.tone-sky { background: var(--sky-subtle); color: var(--sky); }
+.tone-acc { background: var(--accent-subtle); color: var(--accent); }
+
+/* panels */
+.grid2 { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 14px; margin-bottom: 14px; }
+.grid2b { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 26px; }
+@media (max-width: 820px) { .grid2, .grid2b { grid-template-columns: 1fr; } }
+.panel { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.panel > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border-soft); }
+.panel > header h2 { font-size: 13.5px; font-weight: 600; }
+.panel > .body { padding: 14px 16px; }
+svg { display: block; width: 100%; height: auto; }
+.bars { display: grid; gap: 9px; }
+.bar { display: grid; grid-template-columns: 8.5rem 1fr auto; align-items: center; gap: 10px; font-size: 12.5px; }
+.bar .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar .tr { height: 7px; background: var(--muted-2); border-radius: 99px; overflow: hidden; }
+.bar .tr i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.bar .vl { font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+
+/* tolls table */
+.sechead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 6px 0 10px; }
+.sechead h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.fchip { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-weight: 500; color: var(--muted-foreground); }
+.fchip:hover { background: var(--muted); color: var(--foreground); }
+.fchip[aria-pressed="true"] { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+.fchip .n { font-variant-numeric: tabular-nums; margin-left: 6px; opacity: 0.7; }
+.fchip.attn .n { opacity: 1; color: var(--danger-text); font-weight: 600; }
+.fchip.attn[aria-pressed="true"] .n { color: inherit; }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted-foreground); padding: 9px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 11px 14px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.amt, th.amt { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.veh { font-weight: 600; }
+.sub { font-size: 12px; color: var(--muted-foreground); }
+.chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.c-run { background: var(--success-subtle); color: var(--success); }
+.c-near { background: var(--sky-subtle); color: var(--sky); }
+.c-wait { background: var(--warning-subtle); color: var(--warning); }
+.c-fault { background: var(--danger-subtle); color: var(--danger-text); }
+.c-dis { background: var(--muted-2); color: var(--muted-foreground); }
+.act { display: flex; gap: 6px; flex-wrap: wrap; }
+.act select { height: 28px; border: 1px solid var(--input); border-radius: 8px; background: var(--surface); max-width: 13rem; font-size: 12px; }
+.empty { padding: 30px; text-align: center; color: var(--muted-foreground); }
+.foot { margin-top: 10px; font-size: 12px; color: var(--muted-foreground); }
+
+/* reset dialog */
+.scrim { position: fixed; inset: 0; background: rgba(10,10,10,.28); display: grid; place-items: center; z-index: 20; }
+.dlg { width: min(520px, calc(100vw - 32px)); background: var(--surface); border-radius: 14px; padding: 20px; box-shadow: var(--shadow-elevated); }
+.dlg h3 { font-size: 16px; margin-bottom: 4px; }
+.dlg .box { margin: 12px 0; border: 1px solid var(--border); background: var(--muted); border-radius: 10px; padding: 11px 13px; font-size: 13px; }
+.dlg .warn { background: var(--warning-subtle); color: var(--warning); border-radius: 8px; padding: 9px 11px; font-size: 12.5px; margin-bottom: 12px; }
+.dlg input { width: 100%; height: 34px; border: 1px solid var(--input); border-radius: 8px; padding: 0 10px; background: var(--surface); color: var(--foreground); }
+.dlg .end { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+</style>
+</head>
+<body class="s-ok" id="root">
+<div class="app">
+
+  <div class="demo">
+    <b>Mockup, real numbers (Mumbai, 4 Dec 2026).</b>
+    <span>Feed looks:</span>
+    <button data-state="ok" aria-pressed="true">Healthy</button>
+    <button data-state="quiet" aria-pressed="false">No toll for 25 h</button>
+    <button data-state="down" aria-pressed="false">Key missing</button>
+    <span>You are:</span>
+    <button data-role="admin" aria-pressed="true">Admin</button>
+    <button data-role="accounts" aria-pressed="false">Accounts</button>
+  </div>
+
+  <div class="titlerow">
+    <h1 class="title">FASTag</h1>
+    <div class="right">
+      <div class="feed" id="feed">
+        <button class="feedpill" id="feedBtn" aria-expanded="false">
+          <span class="dot"></span><span id="feedLabel">ICICI feed healthy</span><span class="muted" id="feedAgo">· polled 4 min ago</span>
+        </button>
+        <div class="pop hidden" id="pop" role="dialog" aria-label="ICICI feed">
+          <h3 id="popTitle">The feed is healthy</h3>
+          <p class="muted" id="popSub">ICICI is polled every 10 minutes. New tolls appear here by themselves.</p>
+          <dl>
+            <dt>Last poll</dt><dd id="popPoll">4 min ago</dd>
+            <dt>Newest toll from ICICI</dt><dd id="popNewest">3 Dec, 10:40 pm</dd>
+            <dt>Tolls saved in total</dt><dd class="num">3,053</dd>
+          </dl>
+          <div class="todo" id="popTodo">Nothing to do.</div>
+          <div class="row"><button class="btn primary sm" id="syncBtn">Sync now</button><span class="muted" id="syncMsg" style="align-self:center;font-size:12px"></span></div>
+          <div class="admin" id="adminRow">Admin only: <button id="resetOpen">Reset a date range…</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="banner" id="banner">
+    <span id="bannerText"></span>
+    <button class="btn sm" id="bannerBtn">Sync now</button>
+  </div>
+
+  <div class="period" role="group" aria-label="Period">
+    <button class="pchip" aria-pressed="false">Today</button>
+    <button class="pchip" aria-pressed="false">7 days</button>
+    <button class="pchip" aria-pressed="true">30 days</button>
+    <button class="pchip" aria-pressed="false">This month</button>
+    <button class="pchip" aria-pressed="false">Custom</button>
+    <span class="sp"></span>
+    <select aria-label="Vehicle"><option>All vehicles</option><option>MH12TV7089</option><option>MH12TV5989</option></select>
+  </div>
+
+  <div class="pills" id="pills"></div>
+
+  <div class="grid2">
+    <section class="panel"><header><h2>Toll spend per day</h2><span class="sub" id="chartSub"></span></header><div class="body"><svg id="chart" viewBox="0 0 640 210" role="img" aria-label="Toll spend per day"></svg></div></section>
+    <section class="panel"><header><h2>Top vehicles</h2><span class="sub">by spend</span></header><div class="body"><div class="bars" id="vehBars"></div></div></section>
+  </div>
+  <div class="grid2b">
+    <section class="panel"><header><h2>Top plazas</h2><span class="sub">by spend</span></header><div class="body"><div class="bars" id="plazaBars"></div></div></section>
+    <section class="panel"><header><h2>How tolls were matched</h2><span class="sub">all time</span></header><div class="body"><div class="bars" id="matchBars"></div></div></section>
+  </div>
+
+  <div class="sechead"><h2>Tolls</h2><span class="sub">Newest first. Filtering happens on this page; nothing reloads.</span></div>
+  <div class="filters" id="filters"></div>
+  <section class="panel"><div class="tablewrap"><table>
+    <thead><tr><th>Date and time</th><th>Vehicle</th><th>Plaza</th><th class="amt">Amount</th><th>Status</th><th>Trip</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div></section>
+  <p class="foot" id="foot"></p>
+</div>
+
+<div class="scrim hidden" id="scrim"><div class="dlg" role="dialog" aria-label="Reset a date range">
+  <h3>Reset a date range</h3>
+  <p class="muted">Removes every FASTag row in the range and the Toll expenses linked to them, then fetches the range again from ICICI. Nothing is removed until you type RESET.</p>
+  <div class="box" id="resetBox"><b>212 tolls, Rs 1,12,640</b> will be removed.<br><span class="muted">198 linked Toll expenses (Rs 1,05,980) go with them.</span></div>
+  <div class="warn">14 of these came from an uploaded statement, not the feed. They only come back if ICICI still sends them.</div>
+  <input id="typed" placeholder="Type RESET" autocomplete="off">
+  <div class="end"><button class="btn" id="resetCancel">Cancel</button><button class="btn danger" id="resetGo" disabled>Reset and fetch again</button></div>
+</div></div>
+
+<script>
+/* Real data from Mumbai, 4 Dec 2026: 30 days of spend, top vehicles and plazas, how tolls were matched, and a sample of rows. */
+const DAILY = [["4 Nov",700,2],["5 Nov",16539,31],["6 Nov",18722,36],["7 Nov",17286,35],["8 Nov",4470,12],["9 Nov",3870,8],["10 Nov",1015,2],["11 Nov",1045,4],["12 Nov",5367,10],["13 Nov",5807,10],["14 Nov",9219,10],["15 Nov",7437,11],["16 Nov",32253,37],["17 Nov",29013,48],["18 Nov",17201,46],["19 Nov",20469,35],["20 Nov",24249,48],["21 Nov",21167,44],["22 Nov",5569,10],["23 Nov",21968,35],["24 Nov",21097,41],["25 Nov",17712,40],["26 Nov",16130,32],["27 Nov",12908,30],["28 Nov",12468,26],["29 Nov",28292,44],["30 Nov",16037,34],["1 Dec",18620,35],["2 Dec",30422,56],["3 Dec",7217,12]];
+const VEHICLES = [["MH12TV7089",25586,52],["MH12TV5989",23106,43],["MH12TV4189",21891,40],["MH43CE9501",21441,34],["MH12TV9689",21341,42],["MH43CK9507",21236,42],["MH43CE9504",21210,36]];
+const PLAZAS = [["Talegaon",86055,87],["Khalapur",79900,68],["Khed-Shivapur",53200,80],["Anewadi",30995,72],["Tasawade",25740,66],["Kini",23040,64]];
+const MATCH = [["On a running trip",1928,"var(--success-dot)"],["Linked (older rule)",439,"var(--muted-foreground)"],["After the previous trip",63,"var(--accent)"],["Before the next trip",36,"var(--accent)"],["Unknown plate",25,"var(--danger)"],["Faulty",8,"var(--danger)"]];
+const COUNT = {all:3053, matched:2466, waiting:0, faulty:8, unknown:25, dismissed:554};
+const ROWS = [
+ {t:"3 Dec, 10:40 pm", veh:"MH12TV5989", plaza:"Vashi", amt:225, kind:"next", note:"82 min before the next trip", trip:"TRIP/26-27/0485"},
+ {t:"3 Dec, 10:38 pm", veh:"MH12TV8903", plaza:"Vashi", amt:225, kind:"next", note:"1.6 h before the next trip", trip:"TRIP/26-27/0486"},
+ {t:"3 Dec, 2:44 pm", veh:"MH43CE9504", plaza:"Bhavaninagar", amt:350, kind:"run", note:"On a running trip", trip:"TRIP/26-27/0482"},
+ {t:"3 Dec, 1:04 pm", veh:"MH43CE9504", plaza:"Belasar Toll Plaza", amt:565, kind:"run", note:"On a running trip", trip:"TRIP/26-27/0482"},
+ {t:"3 Dec, 10:13 am", veh:"MH12TV8089", plaza:"Dehuroad NH48", amt:411, kind:"next", note:"13.4 h before the next trip", trip:"TRIP/26-27/0488"},
+ {t:"3 Dec, 10:13 am", veh:"MH43CK9508", plaza:"Dehuroad NH48", amt:411, kind:"next", note:"13.5 h before the next trip", trip:"TRIP/26-27/0487"},
+ {t:"25 Nov, 9:42 am", veh:"MH14KA1989", plaza:"Nanakpur toll plaza", amt:420, kind:"fault", note:"No trip on or near this day", trip:null},
+ {t:"25 Nov, 8:44 am", veh:"MH11DD3189", plaza:"Anewadi", amt:70, kind:"fault", note:"No trip on or near this day", trip:null},
+ {t:"25 Nov, 5:34 am", veh:"MH11DD3189", plaza:"Anewadi", amt:140, kind:"fault", note:"No trip on or near this day", trip:null},
+ {t:"24 Nov, 9:09 am", veh:"MH11DD3189", plaza:"Anewadi", amt:140, kind:"fault", note:"No trip on or near this day", trip:null},
+ {t:"16 Nov, 9:50 pm", veh:"MH12TV3599", plaza:"Dannur toll plaza", amt:145, kind:"fault", note:"No trip on or near this day", trip:null},
+ {t:"11 Nov, 11:09 am", veh:"MH11DD3389", plaza:"Kurankhed toll plaza", amt:65, kind:"unknown", note:"This plate is not in your vehicles", trip:null}
+];
+const KIND = {
+  run:{cls:"c-run", label:"On a running trip", group:"matched"},
+  prev:{cls:"c-near", label:"After previous trip", group:"matched"},
+  next:{cls:"c-near", label:"Before next trip", group:"matched"},
+  fault:{cls:"c-fault", label:"Faulty", group:"faulty"},
+  unknown:{cls:"c-fault", label:"Unknown plate", group:"unknown"},
+  dis:{cls:"c-dis", label:"Dismissed", group:"dismissed"}
+};
+const $ = (id) => document.getElementById(id);
+const inr = (n) => "Rs " + Math.round(n).toLocaleString("en-IN");
+const lakh = (n) => n >= 100000 ? "Rs " + (n/100000).toFixed(2) + " L" : inr(n);
+
+/* summary pills */
+const spend = DAILY.reduce((a,d)=>a+d[1],0), cross = DAILY.reduce((a,d)=>a+d[2],0);
+$("pills").innerHTML = [
+  ["acc","Rs","Spend, 30 days", lakh(spend), cross.toLocaleString("en-IN")+" crossings", null],
+  ["ok","✓","Linked to a trip", "98.7%", COUNT.matched.toLocaleString("en-IN")+" tolls", null],
+  ["bad","!","Needs a person", String(COUNT.faulty+COUNT.unknown), "8 faulty · 25 unknown plate", "faulty"],
+  ["warn","⏳","Waiting for a trip", String(COUNT.waiting), "", "waiting"],
+  ["sky","ø","Average a day", inr(spend/DAILY.length), "", null]
+].map(([t,ic,lb,vl,ct,f])=>`<${f?'button':'div'} class="pill" ${f?`data-f="${f}"`:''}><span class="ic tone-${t}">${ic}</span><span class="lb">${lb}</span><span class="vl">${vl}</span>${ct?`<span class="ct">${ct}</span>`:''}</${f?'button':'div'}>`).join("");
+document.querySelectorAll("#pills button").forEach(b=>b.onclick=()=>{setFilter(b.dataset.f);$("filters").scrollIntoView({behavior:"smooth",block:"center"});});
+
+/* chart */
+(function(){
+  const W=640,H=210,L=44,R=10,T=12,B=26, max=Math.max(...DAILY.map(d=>d[1]))*1.1;
+  const x=i=>L+i*(W-L-R)/(DAILY.length-1), y=v=>T+(H-T-B)*(1-v/max);
+  const line=DAILY.map((d,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(d[1]).toFixed(1)).join(" ");
+  let g="";
+  for(let k=0;k<=4;k++){const v=max*k/4;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border-soft)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="var(--muted-foreground)">${v>=1000?Math.round(v/1000)+"k":0}</text>`;}
+  [0,7,14,21,29].forEach(i=>g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="10" fill="var(--muted-foreground)">${DAILY[i][0]}</text>`);
+  const last=DAILY.length-1;
+  $("chart").innerHTML=`<defs><linearGradient id="gr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>${g}<path d="${line} L${x(last)} ${H-B} L${x(0)} ${H-B} Z" fill="url(#gr)"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><circle cx="${x(last)}" cy="${y(DAILY[last][1])}" r="3.5" fill="var(--accent)"/>`;
+  const peak=DAILY.reduce((a,d)=>d[1]>a[1]?d:a);
+  $("chartSub").textContent="Busiest day "+peak[0]+": "+inr(peak[1]);
+})();
+
+/* bars */
+function bars(el, items, fmt, color){
+  const m=Math.max(...items.map(i=>i[1]));
+  $(el).innerHTML=items.map(i=>`<div class="bar"><span class="nm" title="${i[0]}">${i[0]}</span><span class="tr"><i style="width:${(i[1]/m*100).toFixed(1)}%;${(color||i[3])?`background:${color||i[3]}`:''}"></i></span><span class="vl">${fmt(i)}</span></div>`).join("");
+}
+bars("vehBars", VEHICLES, i=>inr(i[1]));
+bars("plazaBars", PLAZAS, i=>inr(i[1]));
+bars("matchBars", MATCH, i=>i[1].toLocaleString("en-IN"));
+
+/* filters + table */
+let filter="all";
+const CHIPS=[["all","All",COUNT.all],["matched","Matched",COUNT.matched],["waiting","Waiting",COUNT.waiting],["faulty","Faulty",COUNT.faulty,true],["unknown","Unknown plate",COUNT.unknown,true],["dismissed","Dismissed",COUNT.dismissed]];
+function setFilter(f){filter=f;render();}
+function render(){
+  $("filters").innerHTML=CHIPS.map(([k,l,n,a])=>`<button class="fchip ${a?'attn':''}" data-k="${k}" aria-pressed="${filter===k}">${l}<span class="n">${n.toLocaleString("en-IN")}</span></button>`).join("");
+  document.querySelectorAll(".fchip").forEach(b=>b.onclick=()=>setFilter(b.dataset.k));
+  const list=ROWS.filter(r=>filter==="all"||KIND[r.kind].group===filter);
+  const opts=`<option>TRIP/26-27/0488</option><option>TRIP/26-27/0487</option><option>TRIP/26-27/0485</option>`;
+  $("rows").innerHTML=list.length?list.map(r=>{
+    const k=KIND[r.kind];
+    const act=(r.kind==="fault")?`<div class="act"><select aria-label="Trip">${opts}</select><button class="btn sm primary">Assign</button><button class="btn sm">Dismiss</button></div>`
+      :(r.kind==="unknown")?`<div class="act"><button class="btn sm">Dismiss</button></div>`
+      :`<div class="act"><button class="btn sm">Move to another trip</button></div>`;
+    return `<tr><td>${r.t}</td><td><div class="veh">${r.veh}</div></td><td>${r.plaza}</td><td class="amt">${inr(r.amt)}</td><td><span class="chip ${k.cls}">${k.label}</span><div class="sub">${r.note}</div></td><td>${r.trip||'<span class="sub">—</span>'}</td><td>${act}</td></tr>`;
+  }).join(""):`<tr><td colspan="7" class="empty">${filter==="waiting"?"Nothing is waiting. Every toll has a trip or needs a person.":filter==="dismissed"?"554 dismissed tolls (old statement duplicates). They stay out of the way here.":"Nothing in this view."}</td></tr>`;
+  $("foot").textContent="Mockup shows 12 real rows. The live page loads 50 at a time and keeps loading as you scroll.";
+}
+render();
+
+/* feed states */
+const STATES={
+  ok:{label:"ICICI feed healthy",ago:"· polled 4 min ago",title:"The feed is healthy",sub:"ICICI is polled every 10 minutes. New tolls appear here by themselves.",poll:"4 min ago",newest:"3 Dec, 10:40 pm",todo:"Nothing to do.",banner:""},
+  quiet:{label:"No new toll for 25 h",ago:"",title:"The feed is running, but quiet",sub:"The poller is running and ICICI sent nothing new.",poll:"6 min ago",newest:"2 Dec, 9:10 pm",todo:"Press Sync now. If trucks were running and still nothing arrives, check with ICICI.",banner:"No new toll for 25 hours. Press Sync now; if trucks were running, check with ICICI."},
+  down:{label:"ICICI feed down",ago:"",title:"The feed is down",sub:"The relay is missing its ICICI key or certificate, so it cannot fetch tolls.",poll:"never since restart",newest:"30 Nov, 4:12 pm",todo:"Ask your developer to restore the relay secrets folder, then press Sync now. Tolls cannot arrive until then.",banner:"The ICICI key or certificate is missing on the relay, so no new tolls are arriving."}
+};
+function setState(k){
+  const s=STATES[k], root=$("root");
+  root.className="s-"+k;
+  $("feedLabel").textContent=s.label; $("feedAgo").textContent=s.ago;
+  $("popTitle").textContent=s.title; $("popSub").textContent=s.sub; $("popPoll").textContent=s.poll; $("popNewest").textContent=s.newest; $("popTodo").textContent=s.todo;
+  $("bannerText").textContent=s.banner;
+  document.querySelectorAll("[data-state]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.state===k));
+}
+document.querySelectorAll("[data-state]").forEach(b=>b.onclick=()=>setState(b.dataset.state));
+document.querySelectorAll("[data-role]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("[data-role]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  $("adminRow").classList.toggle("hidden", b.dataset.role!=="admin");
+});
+$("feedBtn").onclick=()=>{const o=$("pop").classList.toggle("hidden");$("feedBtn").setAttribute("aria-expanded",!o);};
+document.addEventListener("click",e=>{if(!$("feed").contains(e.target))$("pop").classList.add("hidden");});
+function sync(){ $("syncMsg").textContent="ICICI sent 18 tolls, 2 new, 2 linked to a trip."; }
+$("syncBtn").onclick=sync; $("bannerBtn").onclick=()=>{$("pop").classList.remove("hidden");sync();};
+
+/* reset dialog */
+$("resetOpen").onclick=()=>{$("scrim").classList.remove("hidden");$("pop").classList.add("hidden");$("typed").value="";$("resetGo").disabled=true;$("typed").focus();};
+$("resetCancel").onclick=()=>$("scrim").classList.add("hidden");
+$("typed").oninput=e=>{$("resetGo").disabled=e.target.value.trim()!=="RESET";};
+$("resetGo").onclick=()=>$("scrim").classList.add("hidden");
+setState("ok");
+</script>
+</body>
+</html>

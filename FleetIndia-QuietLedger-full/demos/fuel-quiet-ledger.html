@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fuel Management — Quiet Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Quiet Ledger Fuel Hub — same tokens as billing-quiet-ledger.html.
+   One place for CMS, cards, limits, sales. Set Limit works in-page (no BPCL portal). */
+:root {
+  --background: #ffffff; --surface: #ffffff; --foreground: #171717;
+  --muted: #fafafa; --muted-2: #f4f4f5; --muted-foreground: #737373;
+  --border: #e5e5e5; --border-soft: #efefef; --input: #d4d4d4;
+  --accent: #0a72ef; --accent-hover: #0857c2; --accent-foreground: #ffffff; --accent-subtle: #e6f0fe;
+  --danger: #ff5b4f; --danger-text: #c62f24; --danger-subtle: #fff1f0;
+  --warning: #b45309; --warning-dot: #f59e0b; --warning-subtle: #fffbeb;
+  --success: #15803d; --success-subtle: #f0fdf4;
+  --sky: #0369a1; --sky-subtle: #f0f9ff;
+  --highlight: #de1d8d; --highlight-subtle: #fdf0f8;
+  --ring: hsla(212, 100%, 48%, 1);
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.14);
+  --scrim: rgba(10, 10, 10, 0.28);
+  --bar-bg: #171717; --bar-fg: #fafafa;
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: var(--sans); font-size: 13.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.app { max-width: 1120px; margin: 0 auto; padding: 12px max(16px, env(safe-area-inset-left)) 140px; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted-foreground); }
+.hidden { display: none !important; }
+
+.demo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 12px; margin-bottom: 18px; border: 1px dashed var(--border); border-radius: 10px; background: var(--muted); font-size: 12px; color: var(--muted-foreground); }
+.demo b { color: var(--foreground); font-weight: 600; }
+
+.headline { border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+.titlerow { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; }
+h1.title { font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; }
+.tabs { display: flex; gap: 22px; flex-wrap: wrap; }
+.tabs button { border: 0; background: transparent; padding: 6px 0 9px; font-weight: 500; color: var(--muted-foreground); border-bottom: 2px solid transparent; }
+.tabs button:hover { color: var(--foreground); }
+.tabs button[aria-current="page"] { color: var(--foreground); border-bottom-color: var(--foreground); }
+.tabs .count { background: var(--accent-subtle); color: var(--accent); border-radius: 999px; padding: 0 7px; font-size: 11px; font-weight: 600; margin-left: 6px; }
+
+.period { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; padding: 0 0 14px; }
+.pchip { border: 0; background: transparent; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+.pchip:hover { background: var(--muted-2); color: var(--foreground); }
+.pchip[aria-pressed="true"] { background: var(--accent); color: var(--accent-foreground); }
+
+/* Round Quiet Ledger pills — two short rows by meaning (wallet / limits) */
+.pill-groups { display: grid; gap: 14px; margin-bottom: 22px; }
+.pill-group { display: grid; gap: 8px; }
+.pill-group .glabel {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--muted-foreground);
+}
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 10px;
+  border: 1px solid var(--border); background: var(--surface);
+  border-radius: 999px; padding: 5px 16px 5px 5px;
+  font-size: 13px; text-align: left;
+}
+.pill:hover { background: var(--muted); }
+.pill .ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
+.pill .lb { color: var(--muted-foreground); }
+.pill .vl { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pill .ct { color: var(--muted-foreground); font-size: 12px; font-variant-numeric: tabular-nums; }
+.pill.neg .vl { color: var(--danger-text); }
+.pill[aria-pressed="true"] { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+.pill[aria-pressed="true"] .lb, .pill[aria-pressed="true"] .ct { color: inherit; opacity: 0.72; }
+.pill[aria-pressed="true"] .ic { background: rgba(255, 255, 255, 0.16) !important; color: var(--background) !important; }
+.tone-warn { background: var(--warning-subtle); color: var(--warning); }
+.tone-ok { background: var(--success-subtle); color: var(--success); }
+.tone-sky { background: var(--sky-subtle); color: var(--sky); }
+.tone-bad { background: var(--danger-subtle); color: var(--danger-text); }
+.tone-pink { background: var(--highlight-subtle); color: var(--highlight); }
+
+.grid2 { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 14px; margin-bottom: 22px; }
+@media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
+.panel { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.panel > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border-soft); }
+.panel > header h2 { font-size: 14px; font-weight: 600; }
+.panel .body { padding: 12px 16px 16px; }
+.attn { display: grid; gap: 8px; }
+.attn-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--muted); }
+.attn-item b { display: block; font-weight: 600; }
+.attn-item span { font-size: 12.5px; color: var(--muted-foreground); }
+.linkbtn { border: 0; background: transparent; padding: 0; color: var(--accent); font-weight: 500; font-size: 12.5px; white-space: nowrap; }
+.linkbtn:hover { text-decoration: underline; }
+
+.meter { height: 8px; border-radius: 999px; background: var(--muted-2); overflow: hidden; margin-top: 8px; }
+.meter > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.meter.hot > i { background: var(--warning-dot); }
+.meter.over > i { background: var(--danger); }
+.meter-meta { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+
+.lh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.lh h2 { font-size: 14px; font-weight: 600; margin-right: 4px; }
+.chip { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
+.chip:hover { background: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+.chip .n { opacity: 0.7; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.search { position: relative; flex: 1 1 220px; min-width: 0; }
+.search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted-foreground); width: 16px; height: 16px; }
+input[type="text"], input[type="search"], input[type="number"], select {
+  width: 100%; font: inherit; color: var(--foreground); background: var(--surface);
+  border: 1px solid var(--input); border-radius: 8px; padding: 0 10px; height: 36px; font-variant-numeric: tabular-nums;
+}
+.search input { padding-left: 34px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 500; white-space: nowrap; border: 1px solid var(--input); background: var(--surface); }
+.btn:hover:not([disabled]) { background: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-foreground); }
+.btn.primary:hover:not([disabled]) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--muted-foreground); }
+.btn.ghost:hover:not([disabled]) { background: var(--muted-2); color: var(--foreground); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.sm { height: 30px; padding: 0 11px; font-size: 12.5px; }
+.btn.block { width: 100%; }
+.count-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 10px; font-size: 12.5px; color: var(--muted-foreground); }
+
+.list { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.thead, .row {
+  display: grid;
+  grid-template-columns: 30px minmax(108px, 1fr) minmax(100px, 0.9fr) 72px minmax(120px, 1.1fr) minmax(120px, 1.1fr) 92px 64px;
+  align-items: center; gap: 8px; padding: 0 14px; min-height: 48px;
+}
+.thead { min-height: 36px; border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted-foreground); }
+.row { border-top: 1px solid var(--border-soft); cursor: pointer; }
+.row:first-of-type { border-top: 0; }
+.row:hover { background: var(--muted); }
+.row.sel { background: var(--accent-subtle); }
+.row .veh { font-weight: 600; letter-spacing: -0.01em; }
+.row .sub { font-size: 12px; color: var(--muted-foreground); }
+.r { text-align: right; }
+.st-dot { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted-foreground); white-space: nowrap; }
+.st-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+.st-dot.off::before { background: var(--border); box-shadow: inset 0 0 0 1.5px var(--muted-foreground); }
+.st-dot.bad::before { background: var(--danger); }
+.st-dot.warn::before { background: var(--warning-dot); }
+.usage { font-size: 12px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.usage b { color: var(--foreground); font-weight: 600; }
+.tag { display: inline-flex; align-items: center; border-radius: 999px; padding: 0 8px; height: 18px; font-size: 11px; font-weight: 600; background: var(--sky-subtle); color: var(--sky); }
+.tag.warn { background: var(--warning-subtle); color: var(--warning); }
+.tag.null { background: var(--muted-2); color: var(--muted-foreground); }
+
+.ck { width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid var(--input); background: var(--surface); padding: 0; display: grid; place-items: center; color: transparent; opacity: 0; transition: opacity 0.12s; }
+.row:hover .ck, .selecting .ck, .ck[aria-checked="true"], .ck:focus-visible, .thead .ck { opacity: 1; }
+.ck[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ck svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 2.4; fill: none; }
+@media (hover: none) { .ck { opacity: 1; } }
+
+.txrow {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1.6fr) 110px 70px 92px;
+  gap: 10px; align-items: center; padding: 11px 16px; border-top: 1px solid var(--border-soft);
+}
+.txrow:first-child { border-top: 0; }
+.txrow:hover { background: var(--muted); }
+.txrow .amt { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.rep { display: grid; gap: 10px; }
+.rep a, .rep button.rep-card {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  border: 1px solid var(--border); border-radius: 14px; background: var(--surface);
+  padding: 14px 16px; text-align: left; width: 100%; text-decoration: none; color: inherit;
+}
+.rep button.rep-card:hover, .rep a:hover { background: var(--muted); }
+.rep b { display: block; font-weight: 600; margin-bottom: 2px; }
+.rep span { font-size: 12.5px; color: var(--muted-foreground); }
+
+.toast-wrap { position: fixed; top: 16px; right: 16px; z-index: 50; display: grid; gap: 8px; }
+.toast { background: var(--foreground); color: var(--background); border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 500; box-shadow: var(--shadow-elevated); animation: in 0.2s ease; }
+@keyframes in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+.paybar-wrap { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding: 0 12px calc(16px + env(safe-area-inset-bottom)); pointer-events: none; z-index: 20; }
+.paybar { pointer-events: auto; width: min(620px, 100%); display: grid; gap: 10px; }
+.payform { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-elevated); padding: 14px 16px; display: grid; gap: 12px; }
+.paypill { background: var(--bar-bg); color: var(--bar-fg); border-radius: 999px; box-shadow: var(--shadow-elevated); padding: 8px 8px 8px 18px; display: flex; align-items: center; gap: 12px; }
+.paypill .sum { flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
+.paypill .sum b { font-weight: 600; }
+.paypill .btn.ghost { color: inherit; opacity: 0.72; border-color: transparent; }
+.paypill .btn.ghost:hover:not([disabled]) { background: rgba(127,127,127,0.22); opacity: 1; }
+.lbl { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted-foreground); margin-bottom: 4px; }
+.seg { display: inline-flex; background: var(--muted-2); border-radius: 8px; padding: 2px; gap: 2px; }
+.seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 500; color: var(--muted-foreground); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--foreground); box-shadow: 0 0 0 1px var(--border); }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.note { border-radius: 10px; padding: 9px 12px; font-size: 12.5px; background: var(--muted); color: var(--muted-foreground); }
+.note.warn { background: var(--warning-subtle); color: var(--warning); }
+.note.ok { background: var(--success-subtle); color: var(--success); }
+
+.scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 30; }
+.sheet { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100vw); background: var(--surface); border-left: 1px solid var(--border); box-shadow: var(--shadow-elevated); z-index: 31; display: flex; flex-direction: column; }
+.sheet > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--border); }
+.sheet > header h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.sheet .sbody { overflow-y: auto; padding: 4px 20px 24px; flex: 1; }
+.sheet .sfoot { border-top: 1px solid var(--border); padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); display: flex; gap: 8px; }
+.sec { padding-top: 18px; }
+.sec h4 { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-foreground); margin-bottom: 6px; }
+.kv > div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-top: 1px solid var(--border-soft); font-size: 13px; }
+.kv > div:first-child { border-top: 0; }
+.kv dt { color: var(--muted-foreground); }
+.kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.big { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.iconbtn { border: 0; background: transparent; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: var(--muted-foreground); }
+.iconbtn:hover { background: var(--muted-2); color: var(--foreground); }
+.fuels { display: flex; flex-wrap: wrap; gap: 6px; }
+.fuels label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; cursor: pointer; }
+.fuels label:has(input:checked) { background: var(--accent-subtle); border-color: var(--accent); color: var(--accent); }
+.fuels input { accent-color: var(--accent); }
+
+@media (max-width: 900px) {
+  .thead { display: none; }
+  .row {
+    grid-template-columns: 30px 1fr auto;
+    grid-template-areas: "ck main act" "ck lims act";
+    padding: 12px 14px; gap: 4px 8px; min-height: 0;
+  }
+  .row .ck { grid-area: ck; align-self: start; margin-top: 4px; }
+  .row .main { grid-area: main; }
+  .row .lims { grid-area: lims; }
+  .row .act { grid-area: act; }
+  .row .hide-sm { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="demo">
+    <b>Fuel Management · Quiet Ledger prototype</b>
+    <span>Clickable. Set Limit saves in this page (no BPCL login). Approve this, then we build it.</span>
+    <span class="muted">Account FA3000426079 · sample fleet data shaped like DVPL</span>
+  </div>
+
+  <div class="headline">
+    <div class="titlerow">
+      <h1 class="title">Fuel</h1>
+      <nav class="tabs" aria-label="Fuel sections">
+        <button type="button" data-tab="overview" aria-current="page">Overview</button>
+        <button type="button" data-tab="cards">Cards<span class="count" id="cardCount">31</span></button>
+        <button type="button" data-tab="txns">Transactions</button>
+        <button type="button" data-tab="reports">Reports</button>
+      </nav>
+    </div>
+    <div class="period" id="period">
+      <button type="button" class="pchip" data-period="today">Today</button>
+      <button type="button" class="pchip" data-period="7d">7 days</button>
+      <button type="button" class="pchip" data-period="month" aria-pressed="true">This month</button>
+      <button type="button" class="pchip" data-period="last">Last month</button>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section id="view-overview">
+    <div class="pill-groups" id="cmsPills" aria-label="CMS account"></div>
+    <div class="grid2">
+      <div class="panel">
+        <header><h2>This month’s diesel</h2><button type="button" class="linkbtn" data-goto="txns">All sales →</button></header>
+        <div class="body">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px;">
+            <div>
+              <div class="big num" id="spendBig">₹13,89,766</div>
+              <div class="muted" id="spendSub">111 fills · CMS wallet</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="muted" style="font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;">Avg / fill</div>
+              <div class="num" style="font-weight:600;" id="avgFill">₹12,520</div>
+            </div>
+          </div>
+          <div class="meter" id="limitMeter"><i style="width:54%"></i></div>
+          <div class="meter-meta"><span>CMS limit used</span><span id="limitMeta">₹2,41,057 of ₹4,45,100</span></div>
+          <div style="margin-top:16px;display:grid;gap:8px;" id="recentTxPreview"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <header><h2>Needs attention</h2></header>
+        <div class="body attn" id="attention"></div>
+      </div>
+    </div>
+    <div class="lh"><h2>Cards needing a limit</h2><button type="button" class="linkbtn" data-goto="cards">Open cards →</button></div>
+    <div class="list" id="noLimitPreview"></div>
+  </section>
+
+  <!-- CARDS -->
+  <section id="view-cards" class="hidden">
+    <div class="lh" id="statusChips"></div>
+    <div class="tools">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="cardSearch" placeholder="Vehicle, card, or mobile" autocomplete="off">
+      </div>
+      <button type="button" class="btn" id="btnRefreshLimits" title="Would call BPCL card detail">Refresh limits</button>
+    </div>
+    <div class="count-line"><span id="cardsCountLine">31 cards</span><button type="button" class="linkbtn hidden" id="clearSel">Clear selection</button></div>
+    <div class="list selecting" id="cardsList"></div>
+  </section>
+
+  <!-- TRANSACTIONS -->
+  <section id="view-txns" class="hidden">
+    <div class="lh">
+      <h2>Sales</h2>
+      <button type="button" class="chip" data-txfilter="all" aria-pressed="true">All</button>
+      <button type="button" class="chip" data-txfilter="today">Today</button>
+      <button type="button" class="chip" data-txfilter="cms">CMS wallet</button>
+    </div>
+    <div class="tools">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="txnSearch" placeholder="Vehicle or station" autocomplete="off">
+      </div>
+    </div>
+    <div class="count-line"><span id="txnCountLine">Showing sales</span></div>
+    <div class="list" id="txnList"></div>
+  </section>
+
+  <!-- REPORTS -->
+  <section id="view-reports" class="hidden">
+    <div class="lh"><h2>Fuel reports</h2><span class="muted">Same sheets as BPCL — opened here, not on hellobpcl.in</span></div>
+    <div class="rep">
+      <button type="button" class="rep-card" data-report="limits">
+        <div><b>Card limits</b><span>Daily, monthly, and adhoc limits per vehicle card.</span></div>
+        <span class="linkbtn">View →</span>
+      </button>
+      <button type="button" class="rep-card" data-report="balances">
+        <div><b>Limit balances</b><span>How much of each card’s daily / monthly limit is left.</span></div>
+        <span class="linkbtn">View →</span>
+      </button>
+      <button type="button" class="rep-card" data-report="tree">
+        <div><b>Card tree</b><span>Status, type, wallet balance, mobile, last change.</span></div>
+        <span class="linkbtn">View →</span>
+      </button>
+      <button type="button" class="rep-card" data-report="sales">
+        <div><b>Consolidated sales</b><span>Every pump sale — the same feed Fuel already uses for diesel.</span></div>
+        <span class="linkbtn">Open transactions →</span>
+      </button>
+    </div>
+    <div class="panel" style="margin-top:16px;" id="reportPanel">
+      <header><h2 id="reportTitle">Card limits</h2><button type="button" class="btn sm" id="btnDownloadReport">Download Excel</button></header>
+      <div class="body" id="reportBody"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Selection / Set Limit bar -->
+<div class="paybar-wrap hidden" id="actionBar">
+  <div class="paybar">
+    <div class="payform hidden" id="limitForm">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <div style="font-weight:600;" id="limitFormTitle">Set limit</div>
+          <div class="muted" style="font-size:12.5px;" id="limitFormSub">Takes effect on BPCL immediately</div>
+        </div>
+        <div class="seg" id="limitMode">
+          <button type="button" data-mode="daily" aria-pressed="true">Daily &amp; Monthly</button>
+          <button type="button" data-mode="adhoc" aria-pressed="false">Adhoc</button>
+        </div>
+      </div>
+      <div class="g2" id="dailyFields">
+        <div>
+          <label class="lbl" for="dailyLimit">Daily card limit (₹)</label>
+          <input type="number" id="dailyLimit" min="0" step="100" value="20000">
+        </div>
+        <div>
+          <label class="lbl" for="monthlyLimit">Monthly card limit (₹)</label>
+          <input type="number" id="monthlyLimit" min="0" step="1000" value="200000">
+        </div>
+      </div>
+      <div class="hidden" id="adhocFields">
+        <label class="lbl" for="adhocLimit">Adhoc limit (₹)</label>
+        <input type="number" id="adhocLimit" min="0" step="100" value="50000">
+      </div>
+      <div class="note warn" id="limitRule">If you set a daily limit, a monthly limit is required. Adhoc clears daily &amp; monthly.</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn ghost" id="cancelLimitForm">Cancel</button>
+        <button type="button" class="btn primary" id="saveLimit">Save to BPCL</button>
+      </div>
+    </div>
+    <div class="paypill" id="selPill">
+      <div class="sum"><b id="selCount">0 cards</b> · <span id="selHint">ready for limit</span></div>
+      <button type="button" class="btn ghost" id="clearSelBar">Clear</button>
+      <button type="button" class="btn primary" id="openLimitForm">Set limit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Card detail sheet -->
+<div class="scrim hidden" id="scrim"></div>
+<aside class="sheet hidden" id="sheet" aria-label="Card detail">
+  <header>
+    <div>
+      <h3 id="sheetTitle">MH12TV3598</h3>
+      <div class="muted mono" id="sheetCardId" style="font-size:12.5px;margin-top:2px;">FC3450998731</div>
+    </div>
+    <button type="button" class="iconbtn" id="closeSheet" aria-label="Close">✕</button>
+  </header>
+  <div class="sbody">
+    <div class="sec">
+      <div class="big num" id="sheetBalance">₹10,152</div>
+      <div class="muted" id="sheetBalanceSub">Card wallet · Active · Virtual</div>
+    </div>
+    <div class="sec">
+      <h4>Limits</h4>
+      <div class="kv" id="sheetLimits"></div>
+      <button type="button" class="btn primary block" style="margin-top:12px;" id="sheetSetLimit">Edit limits</button>
+    </div>
+    <div class="sec">
+      <h4>Fuel types</h4>
+      <div class="fuels" id="sheetFuels"></div>
+      <button type="button" class="btn block" style="margin-top:10px;" id="saveFuels">Save fuel types</button>
+    </div>
+    <div class="sec">
+      <h4>Card</h4>
+      <div class="kv" id="sheetMeta"></div>
+    </div>
+    <div class="sec">
+      <h4>Recent sales</h4>
+      <div id="sheetTxns" style="display:grid;gap:8px;"></div>
+    </div>
+  </div>
+  <div class="sfoot">
+    <button type="button" class="btn" id="sheetBlock">Block card</button>
+    <button type="button" class="btn ghost" id="sheetClose2">Close</button>
+  </div>
+</aside>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+const RUPEE = (n) => {
+  if (n == null || Number.isNaN(n)) return "—";
+  const neg = n < 0;
+  const abs = Math.abs(Math.round(n));
+  const s = abs.toLocaleString("en-IN");
+  return neg ? `−₹${s}` : `₹${s}`;
+};
+
+const CMS = {
+  balance: 42667,
+  limitSet: 445100,
+  limitBalance: 204043,
+  available: -161376,
+  recharged: 1340000,
+  spent: 1389766,
+  fills: 111,
+  petromiles: 1196287,
+};
+
+const FUELS = ["Diesel", "Petrol", "CNG", "HSD", "Speed", "Lubricants"];
+
+/** Sample fleet — shaped like the BPCL Card Management screen. */
+const CARDS = [
+  { id: "FC3450998731", vehicle: "MH12TV3598", mobile: "9960496900", status: "active", type: "virtual", daily: 20000, monthly: 200000, adhoc: null, dailyUsed: 9848, monthlyUsed: 39369, balance: 10152, fuels: ["Diesel"] },
+  { id: "FC3450998732", vehicle: "MH12TV3599", mobile: "9960496901", status: "active", type: "virtual", daily: null, monthly: null, adhoc: null, dailyUsed: 0, monthlyUsed: 0, balance: 160631, fuels: ["Diesel"] },
+  { id: "FC3450998733", vehicle: "MH12TV3600", mobile: "9822011122", status: "active", type: "virtual", daily: 25000, monthly: 250000, adhoc: null, dailyUsed: 4924, monthlyUsed: 88400, balance: 42000, fuels: ["Diesel"] },
+  { id: "FC3450998801", vehicle: "MH12TV8903", mobile: "9876543210", status: "active", type: "virtual", daily: 30000, monthly: 300000, adhoc: null, dailyUsed: 14704, monthlyUsed: 210500, balance: 8500, fuels: ["Diesel"] },
+  { id: "FC3450998802", vehicle: "MH12TV8904", mobile: "9876543211", status: "active", type: "virtual", daily: 20000, monthly: 200000, adhoc: null, dailyUsed: 4924, monthlyUsed: 156200, balance: 12000, fuels: ["Diesel"] },
+  { id: "FC3451000403", vehicle: "MH12TV9989", mobile: "9000000001", status: "active", type: "virtual", daily: null, monthly: null, adhoc: null, dailyUsed: 0, monthlyUsed: 9837, balance: 0, fuels: ["Diesel"] },
+  { id: "FC3451000404", vehicle: "MH12TV8189", mobile: "9000000002", status: "active", type: "virtual", daily: 15000, monthly: 150000, adhoc: null, dailyUsed: 0, monthlyUsed: 72000, balance: 22000, fuels: ["Diesel"] },
+  { id: "FC3451000405", vehicle: "MH43CE9503", mobile: "9000000003", status: "active", type: "virtual", daily: 20000, monthly: 180000, adhoc: null, dailyUsed: 9878, monthlyUsed: 110000, balance: 5000, fuels: ["Diesel"] },
+  { id: "FC3451000406", vehicle: "MH43CE9504", mobile: "9000000004", status: "active", type: "virtual", daily: null, monthly: null, adhoc: 75000, dailyUsed: 0, monthlyUsed: 0, balance: 18000, fuels: ["Diesel"] },
+  { id: "FC3451000407", vehicle: "MH12TV7711", mobile: "9000000005", status: "active", type: "virtual", daily: 10000, monthly: 100000, adhoc: null, dailyUsed: 0, monthlyUsed: 45000, balance: 9000, fuels: ["Diesel"] },
+  { id: "FC3451000410", vehicle: "MH12AB1234", mobile: "9000000010", status: "unassigned", type: "virtual", daily: null, monthly: null, adhoc: null, dailyUsed: 0, monthlyUsed: 0, balance: 0, fuels: [] },
+  { id: "FC3451000411", vehicle: "—", mobile: "", status: "unassigned", type: "virtual", daily: null, monthly: null, adhoc: null, dailyUsed: 0, monthlyUsed: 0, balance: 0, fuels: [] },
+  { id: "FC3451000412", vehicle: "—", mobile: "", status: "unassigned", type: "virtual", daily: null, monthly: null, adhoc: null, dailyUsed: 0, monthlyUsed: 0, balance: 0, fuels: [] },
+];
+
+// Pad to ~31 active for the chip counts (demo density)
+for (let i = 0; i < 18; i++) {
+  const n = 9100 + i;
+  CARDS.push({
+    id: `FC3451${String(n).padStart(6, "0")}`,
+    vehicle: `MH12TV${n}`,
+    mobile: `98${String(10000000 + i * 111).slice(0, 8)}`,
+    status: "active",
+    type: "virtual",
+    daily: i % 3 === 0 ? null : 15000 + (i % 5) * 5000,
+    monthly: i % 3 === 0 ? null : 150000 + (i % 5) * 25000,
+    adhoc: null,
+    dailyUsed: i % 4 === 0 ? 0 : 2000 + i * 300,
+    monthlyUsed: 20000 + i * 4000,
+    balance: 3000 + i * 700,
+    fuels: ["Diesel"],
+  });
+}
+
+const TXNS = [
+  { at: "2026-11-16T12:56:25", vehicle: "MH12TV8904", station: "R.K.PETROLEUM · PUNE", product: "Diesel", litres: 50, amount: 4924, wallet: "CMS" },
+  { at: "2026-11-16T09:12:08", vehicle: "MH12TV3598", station: "KINI HIGHWAY · KINI", product: "Diesel", litres: 100, amount: 9878, wallet: "CMS" },
+  { at: "2026-11-15T20:41:02", vehicle: "MH43CE9503", station: "PATIL PETROLEUM · MUDHOL", product: "Diesel", litres: 80, amount: 7902, wallet: "CMS" },
+  { at: "2026-11-15T14:05:33", vehicle: "MH12TV8903", station: "SHRI SIDDIVINAYAK · PUNE", product: "Diesel", litres: 150, amount: 14704, wallet: "CMS" },
+  { at: "2026-11-14T18:22:11", vehicle: "MH12TV9989", station: "SHRI SIDDIVINAYAK · PUNE", product: "Diesel", litres: 100, amount: 9837, wallet: "CMS" },
+  { at: "2026-11-14T11:08:44", vehicle: "MH12TV3600", station: "R.K.PETROLEUM · PUNE", product: "Diesel", litres: 60, amount: 5910, wallet: "CMS" },
+  { at: "2026-11-13T16:55:01", vehicle: "MH12TV8189", station: "BPCL DEALERS · KOLHAPUR", product: "Diesel", litres: 70, amount: 6895, wallet: "CMS" },
+  { at: "2026-11-12T08:28:47", vehicle: "MH12TV9989", station: "SHRI SIDDIVINAYAK · PUNE", product: "Diesel", litres: 100, amount: 9837, wallet: "CMS" },
+];
+
+const state = {
+  tab: "overview",
+  status: "active",
+  search: "",
+  selected: new Set(),
+  sheetId: null,
+  limitOpen: false,
+  limitMode: "daily",
+  txnFilter: "all",
+  txnSearch: "",
+  toastTimer: null,
+};
+
+function toast(msg) {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = msg;
+  document.getElementById("toasts").appendChild(el);
+  setTimeout(() => el.remove(), 2800);
+}
+
+function statusCounts() {
+  const c = { active: 0, inactive: 0, blocked: 0, hotlisted: 0, unassigned: 0, terminated: 0, all: CARDS.length };
+  for (const card of CARDS) c[card.status] = (c[card.status] || 0) + 1;
+  return c;
+}
+
+function filteredCards() {
+  const q = state.search.trim().toLowerCase().replace(/\s+/g, "");
+  return CARDS.filter((c) => {
+    if (state.status !== "all" && c.status !== state.status) return false;
+    if (!q) return true;
+    return [c.vehicle, c.id, c.mobile].join(" ").toLowerCase().replace(/\s+/g, "").includes(q);
+  });
+}
+
+function fmtWhen(iso) {
+  const d = new Date(iso);
+  return d.toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function renderCms() {
+  const used = CMS.limitSet - CMS.limitBalance;
+  const pct = Math.min(100, Math.round((used / CMS.limitSet) * 100));
+  const pill = (lb, vl, tone, ct, neg = false) => `
+    <button type="button" class="pill${neg ? " neg" : ""}">
+      <span class="ic ${tone}">₹</span>
+      <span><span class="lb">${lb}</span> <span class="vl">${vl}</span> <span class="ct">${ct}</span></span>
+    </button>`;
+  document.getElementById("cmsPills").innerHTML = `
+    <div class="pill-group">
+      <div class="glabel">Wallet</div>
+      <div class="pills">
+        ${pill("CMS balance", RUPEE(CMS.balance), "tone-sky", "live")}
+        ${pill("Available", RUPEE(CMS.available), "tone-bad", "includes overdraw", CMS.available < 0)}
+        ${pill("Recharged", RUPEE(CMS.recharged), "tone-ok", "this month")}
+      </div>
+    </div>
+    <div class="pill-group">
+      <div class="glabel">Limits &amp; spend</div>
+      <div class="pills">
+        ${pill("Limit set", RUPEE(CMS.limitSet), "tone-ok", "account")}
+        ${pill("Limit left", RUPEE(CMS.limitBalance), "tone-warn", `${pct}% used`)}
+        ${pill("Spent", RUPEE(CMS.spent), "tone-pink", `${CMS.fills} fills`)}
+      </div>
+    </div>`;
+
+  document.getElementById("spendBig").textContent = RUPEE(CMS.spent);
+  document.getElementById("spendSub").textContent = `${CMS.fills} fills · CMS wallet`;
+  document.getElementById("avgFill").textContent = RUPEE(Math.round(CMS.spent / CMS.fills));
+  const meter = document.getElementById("limitMeter");
+  meter.className = "meter" + (pct > 85 ? " over" : pct > 60 ? " hot" : "");
+  meter.querySelector("i").style.width = pct + "%";
+  document.getElementById("limitMeta").textContent = `${RUPEE(used)} of ${RUPEE(CMS.limitSet)}`;
+
+  document.getElementById("recentTxPreview").innerHTML = TXNS.slice(0, 3).map((t) => `
+    <div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--border-soft);">
+      <div><b>${t.vehicle}</b><div class="muted" style="font-size:12px;">${t.station}</div></div>
+      <div class="num" style="font-weight:600;text-align:right;">${RUPEE(t.amount)}<div class="muted" style="font-size:12px;">${t.litres} L</div></div>
+    </div>`).join("");
+
+  const noLimit = CARDS.filter((c) => c.status === "active" && c.daily == null && c.monthly == null && c.adhoc == null).slice(0, 5);
+  document.getElementById("attention").innerHTML = [
+    { title: `${noLimit.length}+ cards with no limit`, body: "Full CMS applies until you set daily & monthly.", action: "Set limits", goto: "cards" },
+    { title: "Available balance is negative", body: `${RUPEE(CMS.available)} — CMS spent past recharges this month.`, action: "View CMS", goto: "overview" },
+    { title: "Petromiles ready", body: `${CMS.petromiles.toLocaleString("en-IN")} redeemable — redeem stays in BPCL for now.`, action: null },
+  ].map((a) => `
+    <div class="attn-item">
+      <div><b>${a.title}</b><span>${a.body}</span></div>
+      ${a.action ? `<button type="button" class="linkbtn" data-goto="${a.goto}">${a.action} →</button>` : ""}
+    </div>`).join("");
+
+  document.getElementById("noLimitPreview").innerHTML = noLimit.length === 0
+    ? `<div class="row" style="grid-template-columns:1fr;"><span class="muted">Every active card has a limit.</span></div>`
+    : noLimit.map((c) => `
+      <div class="row" style="grid-template-columns:1fr auto;" data-open="${c.id}">
+        <div class="main"><div class="veh">${c.vehicle}</div><div class="sub mono">${c.id}</div></div>
+        <span class="tag null">No limit</span>
+      </div>`).join("");
+}
+
+function limitCell(c) {
+  if (c.adhoc != null) {
+    return `<div class="usage"><b>Adhoc ${RUPEE(c.adhoc)}</b></div>`;
+  }
+  if (c.daily == null && c.monthly == null) {
+    return `<span class="tag null">No limit</span>`;
+  }
+  return `<div class="usage">Today <b>${RUPEE(c.dailyUsed)}</b> / ${RUPEE(c.daily)}<br>Month <b>${RUPEE(c.monthlyUsed)}</b> / ${RUPEE(c.monthly)}</div>`;
+}
+
+function renderCards() {
+  const counts = statusCounts();
+  document.getElementById("cardCount").textContent = String(counts.active);
+  const chips = [
+    ["active", "Active"], ["unassigned", "Unassigned"], ["blocked", "Blocked"],
+    ["hotlisted", "Hotlisted"], ["all", "All"],
+  ];
+  document.getElementById("statusChips").innerHTML =
+    `<h2>Cards</h2>` +
+    chips.map(([k, label]) =>
+      `<button type="button" class="chip" data-status="${k}" aria-pressed="${state.status === k}">${label}<span class="n">${counts[k] ?? counts.all}</span></button>`
+    ).join("");
+
+  const rows = filteredCards();
+  document.getElementById("cardsCountLine").textContent = `${rows.length} card${rows.length === 1 ? "" : "s"}`;
+  document.getElementById("clearSel").classList.toggle("hidden", state.selected.size === 0);
+
+  const head = `
+    <div class="thead">
+      <button type="button" class="ck" id="ckAll" aria-checked="${rows.length && rows.every((c) => state.selected.has(c.id))}" aria-label="Select all">
+        <svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
+      </button>
+      <div>Vehicle</div><div class="hide-sm">Card</div><div class="hide-sm">Status</div>
+      <div>Limits</div><div class="hide-sm">Usage</div><div class="r hide-sm">Balance</div><div></div>
+    </div>`;
+
+  document.getElementById("cardsList").innerHTML = head + rows.map((c) => {
+    const sel = state.selected.has(c.id);
+    const st = c.status === "active" ? "" : c.status === "unassigned" ? "off" : "bad";
+    return `
+      <div class="row${sel ? " sel" : ""}" data-id="${c.id}">
+        <button type="button" class="ck" data-ck="${c.id}" aria-checked="${sel}" aria-label="Select ${c.vehicle}">
+          <svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
+        </button>
+        <div class="main">
+          <div class="veh">${c.vehicle}</div>
+          <div class="sub">${c.mobile || "No mobile"} · ${c.type}</div>
+        </div>
+        <div class="hide-sm mono sub">${c.id}</div>
+        <div class="hide-sm"><span class="st-dot ${st}">${c.status}</span></div>
+        <div class="lims">${limitCell(c)}</div>
+        <div class="hide-sm usage">${c.adhoc != null ? "Adhoc mode" : c.daily == null ? "Uses full CMS" : `Daily left ${RUPEE(Math.max(0, (c.daily || 0) - (c.dailyUsed || 0)))}`}</div>
+        <div class="r num hide-sm" style="font-weight:600;">${RUPEE(c.balance)}</div>
+        <div class="act"><button type="button" class="linkbtn" data-open="${c.id}">Open</button></div>
+      </div>`;
+  }).join("");
+
+  renderActionBar();
+}
+
+function renderActionBar() {
+  const bar = document.getElementById("actionBar");
+  const n = state.selected.size;
+  const show = state.tab === "cards" && n > 0;
+  bar.classList.toggle("hidden", !show);
+  document.getElementById("selCount").textContent = `${n} card${n === 1 ? "" : "s"}`;
+  document.getElementById("selHint").textContent = state.limitOpen ? "editing limits" : "ready for limit";
+  document.getElementById("limitForm").classList.toggle("hidden", !state.limitOpen);
+  document.getElementById("limitFormTitle").textContent = n === 1
+    ? `Set limit — ${CARDS.find((c) => state.selected.has(c.id))?.vehicle || ""}`
+    : `Set limit — ${n} cards`;
+  document.getElementById("dailyFields").classList.toggle("hidden", state.limitMode !== "daily");
+  document.getElementById("adhocFields").classList.toggle("hidden", state.limitMode !== "adhoc");
+  document.querySelectorAll("#limitMode button").forEach((b) => {
+    b.setAttribute("aria-pressed", String(b.dataset.mode === state.limitMode));
+  });
+  if (n === 1) {
+    const c = CARDS.find((x) => state.selected.has(x.id));
+    if (c && !state.limitOpen) {
+      /* prefill when opening */
+    }
+  }
+}
+
+function openLimitForm() {
+  const ids = [...state.selected];
+  if (ids.length === 1) {
+    const c = CARDS.find((x) => x.id === ids[0]);
+    if (c?.adhoc != null) {
+      state.limitMode = "adhoc";
+      document.getElementById("adhocLimit").value = c.adhoc;
+    } else {
+      state.limitMode = "daily";
+      document.getElementById("dailyLimit").value = c?.daily ?? 20000;
+      document.getElementById("monthlyLimit").value = c?.monthly ?? 200000;
+    }
+  }
+  state.limitOpen = true;
+  renderActionBar();
+}
+
+function saveLimits() {
+  const ids = [...state.selected];
+  if (!ids.length) return;
+  if (state.limitMode === "daily") {
+    const daily = Number(document.getElementById("dailyLimit").value);
+    const monthly = Number(document.getElementById("monthlyLimit").value);
+    if (!daily || !monthly) {
+      toast("Daily and monthly are both required.");
+      return;
+    }
+    if (monthly < daily) {
+      toast("Monthly limit must be at least the daily limit.");
+      return;
+    }
+    for (const id of ids) {
+      const c = CARDS.find((x) => x.id === id);
+      if (!c) continue;
+      c.daily = daily;
+      c.monthly = monthly;
+      c.adhoc = null;
+    }
+  } else {
+    const adhoc = Number(document.getElementById("adhocLimit").value);
+    if (!adhoc) {
+      toast("Enter an adhoc limit.");
+      return;
+    }
+    for (const id of ids) {
+      const c = CARDS.find((x) => x.id === id);
+      if (!c) continue;
+      c.adhoc = adhoc;
+      c.daily = null;
+      c.monthly = null;
+    }
+  }
+  state.limitOpen = false;
+  toast(`Limit saved on BPCL for ${ids.length} card${ids.length === 1 ? "" : "s"}.`);
+  renderCards();
+  renderCms();
+  if (state.sheetId) openSheet(state.sheetId);
+}
+
+function openSheet(id) {
+  const c = CARDS.find((x) => x.id === id);
+  if (!c) return;
+  state.sheetId = id;
+  document.getElementById("scrim").classList.remove("hidden");
+  document.getElementById("sheet").classList.remove("hidden");
+  document.getElementById("sheetTitle").textContent = c.vehicle;
+  document.getElementById("sheetCardId").textContent = c.id;
+  document.getElementById("sheetBalance").textContent = RUPEE(c.balance);
+  document.getElementById("sheetBalanceSub").textContent = `Card wallet · ${c.status} · ${c.type}`;
+  document.getElementById("sheetLimits").innerHTML = c.adhoc != null
+    ? `<div><dt>Adhoc</dt><dd>${RUPEE(c.adhoc)}</dd></div>`
+    : `
+      <div><dt>Daily</dt><dd>${c.daily == null ? "Not set" : `${RUPEE(c.dailyUsed)} used of ${RUPEE(c.daily)}`}</dd></div>
+      <div><dt>Monthly</dt><dd>${c.monthly == null ? "Not set" : `${RUPEE(c.monthlyUsed)} used of ${RUPEE(c.monthly)}`}</dd></div>`;
+  document.getElementById("sheetMeta").innerHTML = `
+    <div><dt>Mobile</dt><dd>${c.mobile || "—"}</dd></div>
+    <div><dt>Type</dt><dd>${c.type}</dd></div>
+    <div><dt>Status</dt><dd>${c.status}</dd></div>`;
+  document.getElementById("sheetFuels").innerHTML = FUELS.map((f) => `
+    <label><input type="checkbox" value="${f}" ${c.fuels.includes(f) ? "checked" : ""}> ${f}</label>`).join("");
+  const txs = TXNS.filter((t) => t.vehicle === c.vehicle);
+  document.getElementById("sheetTxns").innerHTML = txs.length
+    ? txs.map((t) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--border-soft);">
+        <span class="muted">${fmtWhen(t.at)} · ${t.litres} L</span><b class="num">${RUPEE(t.amount)}</b></div>`).join("")
+    : `<div class="muted">No recent sales for this vehicle in the sample.</div>`;
+}
+
+function closeSheet() {
+  state.sheetId = null;
+  document.getElementById("scrim").classList.add("hidden");
+  document.getElementById("sheet").classList.add("hidden");
+}
+
+function renderTxns() {
+  let rows = TXNS.slice();
+  if (state.txnFilter === "today") rows = rows.filter((t) => t.at.startsWith("2026-11-16"));
+  if (state.txnFilter === "cms") rows = rows.filter((t) => t.wallet === "CMS");
+  const q = state.txnSearch.trim().toLowerCase();
+  if (q) rows = rows.filter((t) => (t.vehicle + t.station).toLowerCase().includes(q));
+  document.getElementById("txnCountLine").textContent = `${rows.length} sale${rows.length === 1 ? "" : "s"}`;
+  document.getElementById("txnList").innerHTML = rows.map((t) => `
+    <div class="txrow">
+      <div class="muted">${fmtWhen(t.at)}</div>
+      <div><b>${t.vehicle}</b><div class="muted" style="font-size:12px;">${t.station}</div></div>
+      <div>${t.product} · ${t.litres} L</div>
+      <div class="muted">${t.wallet}</div>
+      <div class="amt">${RUPEE(t.amount)}</div>
+    </div>`).join("");
+}
+
+function renderReport(kind = "limits") {
+  const titles = { limits: "Card limits", balances: "Limit balances", tree: "Card tree", sales: "Consolidated sales" };
+  document.getElementById("reportTitle").textContent = titles[kind] || "Report";
+  if (kind === "sales") {
+    setTab("txns");
+    return;
+  }
+  const active = CARDS.filter((c) => c.status === "active");
+  if (kind === "limits") {
+    document.getElementById("reportBody").innerHTML = `
+      <div class="list" style="border:0;border-radius:0;">
+        ${active.map((c) => `<div class="txrow" style="grid-template-columns:1fr 1fr 1fr;">
+          <div><b>${c.vehicle}</b><div class="mono muted" style="font-size:12px;">${c.id}</div></div>
+          <div class="muted">Daily ${c.daily == null ? "—" : RUPEE(c.daily)} · Month ${c.monthly == null ? "—" : RUPEE(c.monthly)}</div>
+          <div class="r">${c.adhoc != null ? `Adhoc ${RUPEE(c.adhoc)}` : c.daily == null ? `<span class="tag null">No limit</span>` : "Daily & monthly"}</div>
+        </div>`).join("")}
+      </div>`;
+  } else if (kind === "balances") {
+    document.getElementById("reportBody").innerHTML = active.map((c) => {
+      const leftD = c.daily == null ? null : Math.max(0, c.daily - c.dailyUsed);
+      const leftM = c.monthly == null ? null : Math.max(0, c.monthly - c.monthlyUsed);
+      return `<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--border-soft);">
+        <b>${c.vehicle}</b>
+        <span class="muted num">Daily left ${leftD == null ? "—" : RUPEE(leftD)} · Month left ${leftM == null ? "—" : RUPEE(leftM)}</span>
+      </div>`;
+    }).join("");
+  } else {
+    document.getElementById("reportBody").innerHTML = CARDS.slice(0, 20).map((c) => `
+      <div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--border-soft);">
+        <div><b>${c.vehicle}</b> <span class="mono muted">${c.id}</span></div>
+        <span class="muted">${c.status} · ${c.type} · ${RUPEE(c.balance)}</span>
+      </div>`).join("");
+  }
+}
+
+function setTab(tab) {
+  state.tab = tab;
+  state.limitOpen = false;
+  document.querySelectorAll(".tabs [data-tab]").forEach((b) => {
+    b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false");
+  });
+  ["overview", "cards", "txns", "reports"].forEach((t) => {
+    document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+  });
+  if (tab === "cards") renderCards();
+  if (tab === "txns") renderTxns();
+  if (tab === "reports") renderReport("limits");
+  if (tab !== "cards") document.getElementById("actionBar").classList.add("hidden");
+  else renderActionBar();
+}
+
+function renderAll() {
+  renderCms();
+  renderCards();
+  renderTxns();
+  renderReport("limits");
+}
+
+document.getElementById("app").addEventListener("click", (e) => {
+  const tab = e.target.closest("[data-tab]");
+  if (tab) { setTab(tab.dataset.tab); return; }
+  const goto = e.target.closest("[data-goto]");
+  if (goto) { setTab(goto.dataset.goto); return; }
+  const period = e.target.closest("[data-period]");
+  if (period) {
+    document.querySelectorAll("#period .pchip").forEach((b) => b.setAttribute("aria-pressed", String(b === period)));
+    toast(`Period: ${period.textContent} (demo — numbers stay fixed)`);
+    return;
+  }
+  const st = e.target.closest("[data-status]");
+  if (st) {
+    state.status = st.dataset.status;
+    renderCards();
+    return;
+  }
+  const open = e.target.closest("[data-open]");
+  if (open) { openSheet(open.dataset.open); return; }
+  const ck = e.target.closest("[data-ck]");
+  if (ck) {
+    e.stopPropagation();
+    const id = ck.dataset.ck;
+    if (state.selected.has(id)) state.selected.delete(id);
+    else state.selected.add(id);
+    renderCards();
+    return;
+  }
+  if (e.target.closest("#ckAll")) {
+    const rows = filteredCards();
+    const allOn = rows.every((c) => state.selected.has(c.id));
+    if (allOn) rows.forEach((c) => state.selected.delete(c.id));
+    else rows.forEach((c) => state.selected.add(c.id));
+    renderCards();
+    return;
+  }
+  const row = e.target.closest(".row[data-id]");
+  if (row && !e.target.closest("button")) openSheet(row.dataset.id);
+  const txf = e.target.closest("[data-txfilter]");
+  if (txf) {
+    state.txnFilter = txf.dataset.txfilter;
+    document.querySelectorAll("[data-txfilter]").forEach((b) => b.setAttribute("aria-pressed", String(b === txf)));
+    renderTxns();
+    return;
+  }
+  const rep = e.target.closest("[data-report]");
+  if (rep) renderReport(rep.dataset.report);
+});
+
+document.getElementById("cardSearch").addEventListener("input", (e) => {
+  state.search = e.target.value;
+  renderCards();
+});
+document.getElementById("txnSearch").addEventListener("input", (e) => {
+  state.txnSearch = e.target.value;
+  renderTxns();
+});
+document.getElementById("clearSel").addEventListener("click", () => { state.selected.clear(); state.limitOpen = false; renderCards(); });
+document.getElementById("clearSelBar").addEventListener("click", () => { state.selected.clear(); state.limitOpen = false; renderCards(); });
+document.getElementById("openLimitForm").addEventListener("click", openLimitForm);
+document.getElementById("cancelLimitForm").addEventListener("click", () => { state.limitOpen = false; renderActionBar(); });
+document.getElementById("saveLimit").addEventListener("click", saveLimits);
+document.getElementById("limitMode").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-mode]");
+  if (!b) return;
+  state.limitMode = b.dataset.mode;
+  renderActionBar();
+});
+document.getElementById("btnRefreshLimits").addEventListener("click", () => toast("Would refresh card detail from BPCL (1 call / 15 min per card)."));
+document.getElementById("btnDownloadReport").addEventListener("click", () => toast("Would download the Excel — same builders as Reports."));
+document.getElementById("scrim").addEventListener("click", closeSheet);
+document.getElementById("closeSheet").addEventListener("click", closeSheet);
+document.getElementById("sheetClose2").addEventListener("click", closeSheet);
+document.getElementById("sheetSetLimit").addEventListener("click", () => {
+  if (!state.sheetId) return;
+  state.selected = new Set([state.sheetId]);
+  closeSheet();
+  setTab("cards");
+  openLimitForm();
+});
+document.getElementById("saveFuels").addEventListener("click", () => {
+  const c = CARDS.find((x) => x.id === state.sheetId);
+  if (!c) return;
+  c.fuels = [...document.querySelectorAll("#sheetFuels input:checked")].map((i) => i.value);
+  toast(`Fuel types saved for ${c.vehicle}.`);
+});
+document.getElementById("sheetBlock").addEventListener("click", () => {
+  const c = CARDS.find((x) => x.id === state.sheetId);
+  if (!c) return;
+  c.status = "blocked";
+  toast(`${c.vehicle} blocked on BPCL.`);
+  closeSheet();
+  renderCards();
+  renderCms();
+});
+
+renderAll();
+</script>
+</body>
+</html>

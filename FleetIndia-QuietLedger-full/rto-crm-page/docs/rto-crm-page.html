@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FleetIndia · RTO Agent CRM — Truck Document Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+  />
+  <style>
+    /* ==========================================================================
+       FleetIndia Quiet Ledger Design Tokens (Light-Only Product UI)
+       ========================================================================== */
+    :root {
+      --background: #ffffff;
+      --surface: #ffffff;
+      --foreground: #171717;
+      --muted: #fafafa;
+      --muted-2: #f4f4f5;
+      --muted-foreground: #737373;
+      --border: #e5e5e5;
+      --border-soft: #efefef;
+      --border-strong: #d4d4d4;
+      --input: #e5e5e5;
+
+      /* Primary Accent — Develop Blue (one filled primary action in view) */
+      --accent: #0a72ef;
+      --accent-hover: #0857c2;
+      --accent-foreground: #ffffff;
+      --accent-subtle: #e6f0fe;
+
+      /* Status Palette */
+      --danger: #ff5b4f;
+      --danger-text: #c62f24;
+      --danger-subtle: #fff1f0;
+      --danger-border: #ffd6d2;
+      --warning: #b45309;
+      --warning-dot: #f59e0b;
+      --warning-subtle: #fffbeb;
+      --warning-border: #fde68a;
+      --success: #15803d;
+      --success-subtle: #f0fdf4;
+      --success-border: #bbf7d0;
+      --sky: #0369a1;
+      --sky-subtle: #f0f9ff;
+      --highlight: #de1d8d;
+      --highlight-subtle: #fdf0f8;
+
+      --ring: hsla(212, 100%, 48%, 1);
+      --scrim: rgba(10, 10, 10, 0.3);
+      --shadow-elevated: 0px 8px 24px rgba(0, 0, 0, 0.08);
+
+      --radius-sm: 5px;
+      --radius-md: 8px;
+      --radius-xl: 14px;
+      --radius-pill: 9999px;
+      --control-height: 36px;
+      --control-height-dense: 28px;
+
+      --motion-fast: 120ms;
+      --motion-med: 180ms;
+      --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+      --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        --motion-fast: 0ms;
+        --motion-med: 0ms;
+      }
+      * {
+        transition-duration: 0ms !important;
+        animation-duration: 0ms !important;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, p {
+      margin: 0;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    tr[tabindex]:focus-visible,
+    [role="button"]:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .muted {
+      color: var(--muted-foreground);
+    }
+
+    .not-provided {
+      color: var(--muted-foreground);
+      font-style: italic;
+    }
+
+    /* ==========================================================================
+       Top Bar (Quiet Ledger Chrome)
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--background);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--muted);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+      color: var(--foreground);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .live-clock {
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      line-height: 1.35;
+    }
+
+    .live-clock strong {
+      display: block;
+      color: var(--foreground);
+      font-weight: 500;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+    }
+
+    .avatar-btn {
+      height: var(--control-height);
+      padding: 0 12px 0 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--background);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease);
+    }
+
+    .avatar-btn:hover {
+      background: var(--muted);
+      border-color: var(--border-strong);
+    }
+
+    .avatar-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-subtle);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+    }
+
+    .avatar-meta {
+      text-align: left;
+      line-height: 1.2;
+    }
+
+    .avatar-name {
+      font-size: 12.5px;
+      font-weight: 500;
+      display: block;
+    }
+
+    .avatar-role {
+      font-size: 11px;
+      color: var(--muted-foreground);
+      display: block;
+    }
+
+    /* ==========================================================================
+       Page Shell
+       ========================================================================== */
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .page-subtitle {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--muted-foreground);
+    }
+
+    /* ==========================================================================
+       Buttons (Quiet Ledger: height 36px, radius 8px, one primary filled button)
+       ========================================================================== */
+    .btn {
+      height: var(--control-height);
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background var(--motion-fast) var(--motion-ease),
+                  border-color var(--motion-fast) var(--motion-ease),
+                  transform var(--motion-fast) var(--motion-ease);
+    }
+
+    .btn:hover {
+      background: var(--muted);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-foreground);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted-foreground);
+    }
+
+    .btn-ghost:hover {
+      background: var(--muted-2);
+      color: var(--foreground);
+      border-color: transparent;
+    }
+
+    .btn-dense {
+      height: var(--control-height-dense);
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    .icon-btn {
+      width: var(--control-height);
+      height: var(--control-height);
+      padding: 0;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--background);
+      display: inline-grid;
+      place-items: center;
+      color: var(--muted-foreground);
+    }
+
+    .icon-btn:hover {
+      background: var(--muted);
+      color: var(--foreground);
+    }
+
+    /* ==========================================================================
+       Summary Cards (4 -> 2 -> 1 columns, 1px hairline border, radius 14, no shadow)
+       ========================================================================== */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .card-interactive {
+      text-align: left;
+      width: 100%;
+      transition: background var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease);
+    }
+
+    .card-interactive:hover {
+      background: var(--muted);
+      border-color: var(--border-strong);
+    }
+
+    .card-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-figure {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-title-sm {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-breakdown {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-preview {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--foreground);
+      background: var(--muted);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       StatusDot & Tag (Quiet Ledger Semantic Badges)
+       ========================================================================== */
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .status-dot::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-valid {
+      background: var(--success-subtle);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+    .status-valid::before { background: var(--success); }
+
+    .status-expiring_soon {
+      background: var(--warning-subtle);
+      color: var(--warning);
+      border-color: var(--warning-border);
+    }
+    .status-expiring_soon::before { background: var(--warning-dot); }
+
+    .status-expired {
+      background: var(--danger-subtle);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+    .status-expired::before { background: var(--danger); }
+
+    .status-neutral,
+    .status-pending,
+    .status-under_review,
+    .status-missing,
+    .status-not_provided {
+      background: var(--muted-2);
+      color: var(--muted-foreground);
+      border-color: var(--border);
+    }
+    .status-neutral::before,
+    .status-pending::before,
+    .status-under_review::before,
+    .status-missing::before,
+    .status-not_provided::before { background: var(--muted-foreground); }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--muted-2);
+      color: var(--foreground);
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .tag-accent {
+      background: var(--accent-subtle);
+      color: var(--accent);
+    }
+
+    .tag-highlight {
+      background: var(--highlight-subtle);
+      color: var(--highlight);
+    }
+
+    .tag-sky {
+      background: var(--sky-subtle);
+      color: var(--sky);
+    }
+
+    /* ==========================================================================
+       Main Data Panel (SegmentedControl + FilterBar + Table)
+       ========================================================================== */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--muted-2);
+      padding: 3px;
+      border-radius: var(--radius-md);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      height: 30px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
+    }
+
+    .seg-btn:hover {
+      color: var(--foreground);
+    }
+
+    .seg-btn[aria-selected="true"] {
+      background: var(--background);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+    }
+
+    .seg-count {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--muted-foreground);
+    }
+
+    .filter-bar {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--muted);
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 150px;
+    }
+
+    .field-grow {
+      flex: 1 1 220px;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted-foreground);
+    }
+
+    .control {
+      height: var(--control-height);
+      padding: 0 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 13px;
+      width: 100%;
+    }
+
+    .control:hover {
+      border-color: var(--border-strong);
+    }
+
+    .count-strip {
+      padding: 8px 18px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 12px;
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 760px;
+    }
+
+    thead th {
+      padding: 10px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted-foreground);
+      border-bottom: 1px solid var(--border);
+      background: var(--background);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border-soft);
+      cursor: pointer;
+      transition: background var(--motion-fast) var(--motion-ease);
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--muted);
+    }
+
+    tbody tr[data-selected="true"] {
+      background: var(--accent-subtle);
+    }
+
+    tbody td {
+      padding: 12px 16px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .cell-main {
+      font-weight: 500;
+      color: var(--foreground);
+    }
+
+    .cell-sub {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-state h3 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      color: var(--muted-foreground);
+      max-width: 380px;
+    }
+
+    /* ==========================================================================
+       Right-Side Drawer / Sheet (Floating UI -> --shadow-elevated allowed)
+       ========================================================================== */
+    .scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: var(--scrim);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--motion-med) var(--motion-ease);
+    }
+
+    .scrim.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      width: min(520px, 100vw);
+      background: var(--background);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-elevated);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform var(--motion-med) var(--motion-ease);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted-foreground);
+      margin-bottom: 4px;
+    }
+
+    .drawer-title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted-foreground);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+
+    .kv-item {
+      min-width: 0;
+    }
+
+    .kv-full {
+      grid-column: 1 / -1;
+    }
+
+    .kv-label {
+      font-size: 11.5px;
+      color: var(--muted-foreground);
+      margin-bottom: 2px;
+    }
+
+    .kv-value {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--foreground);
+      word-break: break-word;
+    }
+
+    .subcard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .subcard {
+      width: 100%;
+      text-align: left;
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease);
+    }
+
+    .subcard:hover {
+      background: var(--muted);
+      border-color: var(--border-strong);
+    }
+
+    .subcard-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .subcard-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .subcard-meta {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .link-inline {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .link-inline:hover {
+      text-decoration: underline;
+    }
+
+    /* ==========================================================================
+       Responsive Breakpoints
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 10px 16px;
+      }
+      .live-clock {
+        display: none;
+      }
+      .page {
+        padding: 16px;
+      }
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+      .kv-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       Top Bar
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">FI</div>
+        <div class="brand-text">
+          <div class="brand-title">
+            <span>FleetIndia · RTO Agent CRM</span>
+            <span class="tag tag-accent">MH-12 Pune</span>
+          </div>
+          <span class="brand-sub">Quiet Ledger · Truck Document Tracker</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="live-clock" aria-live="polite">
+          <strong id="clock-time">--:--:--</strong>
+          <span id="clock-date">Loading date…</span>
+        </div>
+        <button
+          type="button"
+          class="avatar-btn"
+          id="open-agent-btn"
+          aria-label="Open agency profile drawer"
+        >
+          <span class="avatar-circle" aria-hidden="true">RK</span>
+          <span class="avatar-meta">
+            <span class="avatar-name">Rajesh Kulkarni</span>
+            <span class="avatar-role">Owner · Shakti RTO Services</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Main Workspace
+       ======================================================================== -->
+  <main class="page">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Compliance &amp; Renewals</h1>
+        <p class="page-subtitle">
+          Every document belongs to one vehicle. Statuses are computed live from expiry dates (30-day renewal window).
+        </p>
+      </div>
+      <div class="card-meta">
+        <span class="tag">Visual reference · Mock data</span>
+      </div>
+    </div>
+
+    <!-- 4 Summary Cards -->
+    <section class="summary-grid" aria-label="Summary metrics">
+      <!-- Card 1: Featured Client -->
+      <button
+        type="button"
+        class="card card-interactive"
+        id="featured-client-card"
+        aria-label="Open featured client details"
+      >
+        <div class="card-kicker">
+          <span>Client (needs attention)</span>
+          <span class="tag tag-highlight" id="featured-client-badge">0 urgent</span>
+        </div>
+        <div>
+          <div class="card-title-sm" id="featured-client-name">—</div>
+          <div class="card-meta" id="featured-client-meta">—</div>
+        </div>
+        <div class="card-footer-row">
+          <span class="muted" style="font-size: 12px;">Click to view trucks</span>
+          <span class="mono" style="font-size: 12px; color: var(--accent);">Inspect →</span>
+        </div>
+      </button>
+
+      <!-- Card 2: Documents Breakdown -->
+      <div class="card">
+        <div class="card-kicker">
+          <span>Documents</span>
+          <span class="mono" id="stat-docs-expiring-label">4 expiring soon</span>
+        </div>
+        <div class="card-figure" id="stat-docs-total">0</div>
+        <div class="stat-breakdown" id="stat-docs-breakdown"></div>
+      </div>
+
+      <!-- Card 3: Total Clients & Trucks -->
+      <div class="card">
+        <div class="card-kicker">
+          <span>Total clients</span>
+          <span class="tag" id="stat-multi-truck">2 multi-truck</span>
+        </div>
+        <div class="card-figure" id="stat-clients-total">6</div>
+        <div class="card-meta">
+          <span id="stat-trucks-total" class="tabular">9 trucks tracked</span>
+          <span>·</span>
+          <span id="stat-active-trucks" class="tabular">9 active</span>
+        </div>
+      </div>
+
+      <!-- Card 4: Message Prompt (the one filled primary button) -->
+      <div class="card">
+        <div class="card-kicker">
+          <span>Message prompt</span>
+          <span class="muted" id="copy-feedback" aria-live="polite"></span>
+        </div>
+        <div class="prompt-preview" id="prompt-preview"></div>
+        <div class="card-footer-row">
+          <span class="muted" style="font-size: 11.5px;">Manual copy only · No SMS sent</span>
+          <button type="button" class="btn btn-primary btn-dense" id="copy-prompt-btn">
+            Copy message
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Data Panel -->
+    <section class="panel" aria-label="CRM records">
+      <div class="panel-head">
+        <div class="segmented" role="tablist" aria-label="CRM data views">
+          <button
+            type="button"
+            class="seg-btn"
+            role="tab"
+            aria-selected="true"
+            data-tab="documents"
+          >
+            Documents <span class="seg-count" id="tab-count-documents">0</span>
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            role="tab"
+            aria-selected="false"
+            data-tab="clients"
+          >
+            Clients <span class="seg-count" id="tab-count-clients">0</span>
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            role="tab"
+            aria-selected="false"
+            data-tab="trucks"
+          >
+            Trucks <span class="seg-count" id="tab-count-trucks">0</span>
+          </button>
+        </div>
+
+        <span class="muted" style="font-size: 12px;">
+          Click any row or press <span class="mono">Enter</span> to open details
+        </span>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="field field-grow">
+          <label for="filter-search">Search</label>
+          <input
+            id="filter-search"
+            class="control"
+            type="search"
+            placeholder="Search client, truck reg no, document no, city…"
+          />
+        </div>
+
+        <div class="field" id="filter-doctype-wrap">
+          <label for="filter-doctype">Document type</label>
+          <select id="filter-doctype" class="control">
+            <option value="ALL">All types</option>
+            <option value="RC">RC</option>
+            <option value="INSURANCE">Insurance</option>
+            <option value="FITNESS_CERTIFICATE">Fitness Certificate</option>
+            <option value="PUC">PUC</option>
+            <option value="PERMIT">Permit</option>
+            <option value="ROAD_TAX">Road Tax</option>
+          </select>
+        </div>
+
+        <div class="field" id="filter-status-wrap">
+          <label for="filter-status">Status</label>
+          <select id="filter-status" class="control">
+            <option value="ALL">All statuses</option>
+            <option value="expired">Expired</option>
+            <option value="expiring_soon">Expiring soon</option>
+            <option value="valid">Valid</option>
+          </select>
+        </div>
+
+        <div class="field" id="filter-vehicle-wrap">
+          <label for="filter-vehicle">Vehicle</label>
+          <select id="filter-vehicle" class="control">
+            <option value="ALL">All trucks</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-ghost" id="reset-filters-btn">
+          Reset
+        </button>
+      </div>
+
+      <div class="count-strip">
+        <span id="result-count">Showing 0 records</span>
+        <span id="isolation-note" class="muted">Tenant isolated: AGT-MH12-001</span>
+      </div>
+
+      <div class="table-wrap" id="table-container"></div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       Right-Side Detail Drawer (Sheet)
+       ======================================================================== -->
+  <div class="scrim" id="drawer-scrim"></div>
+  <aside
+    class="drawer"
+    id="detail-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-title"
+    aria-hidden="true"
+  >
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-kicker" id="drawer-kicker">Detail</div>
+        <h2 class="drawer-title" id="drawer-title">Record</h2>
+      </div>
+      <button
+        type="button"
+        class="icon-btn"
+        id="drawer-close-btn"
+        aria-label="Close detail drawer"
+      >
+        ✕
+      </button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         Date helpers & Section 6 pure status calculation
+         ---------------------------------------------------------------------- */
+      function startOfDay(d) {
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      }
+
+      function addDays(base, days) {
+        const d = startOfDay(base);
+        d.setDate(d.getDate() + days);
+        return d;
+      }
+
+      function toISODate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatShortDate(iso) {
+        if (!iso) return "Not provided";
+        const d = new Date(iso + "T00:00:00");
+        return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+      }
+
+      function daysUntil(isoExpiry, today = new Date()) {
+        const exp = startOfDay(new Date(isoExpiry + "T00:00:00"));
+        const base = startOfDay(today);
+        return Math.round((exp.getTime() - base.getTime()) / (1000 * 60 * 60 * 24));
+      }
+
+      /** Section 6: Calculate status strictly from expiryDate */
+      function computeDocumentStatus(isoExpiry, today = new Date()) {
+        if (!isoExpiry) return "not_provided";
+        const diff = daysUntil(isoExpiry, today);
+        if (diff < 0) return "expired";
+        if (diff <= 30) return "expiring_soon";
+        return "valid";
+      }
+
+      const STATUS_LABEL = {
+        valid: "Valid",
+        expiring_soon: "Expiring soon",
+        expired: "Expired",
+        pending: "Pending",
+        under_review: "Under review",
+        missing: "Missing",
+        not_provided: "Not provided",
+      };
+
+      const DOC_TYPE_LABEL = {
+        RC: "RC (Registration)",
+        INSURANCE: "Insurance",
+        FITNESS_CERTIFICATE: "Fitness Certificate",
+        PUC: "PUC",
+        PERMIT: "Permit",
+        ROAD_TAX: "Road Tax",
+      };
+
+      /* ----------------------------------------------------------------------
+         Sample Data (6 clients, 9 trucks, 2 multi-truck, 4 expiring soon)
+         ---------------------------------------------------------------------- */
+      const today = new Date();
+
+      const AGENT = {
+        agentId: "AGT-MH12-001",
+        agencyName: "Shakti RTO & Fleet Compliance Services",
+        ownerName: "Rajesh Kulkarni",
+        phone: "+91 98220 44112",
+        email: "rajesh@shaktirto.in",
+        primaryRTO: "MH-12 (Pune)",
+        serviceArea: "Pune, Pimpri-Chinchwad, Nashik, Satara",
+        status: "valid",
+        profileCompleteness: 83,
+        documents: [
+          { documentType: "IDENTITY_PROOF", documentName: "Aadhaar Card — Rajesh Kulkarni", documentNumber: "XXXX-XXXX-8912", fileUrl: null, status: "valid", required: true },
+          { documentType: "PAN_CARD", documentName: "PAN Card — Shakti RTO Services", documentNumber: "AABCS4821K", fileUrl: null, status: "valid", required: true },
+          { documentType: "ADDRESS_PROOF", documentName: "Office Electricity Bill (Shivajinagar)", documentNumber: "MSEB-1204982", fileUrl: null, status: "valid", required: true },
+          { documentType: "BUSINESS_PROOF", documentName: "Shop Act Gumasta License", documentNumber: "PMC-SHP-2021-4491", fileUrl: null, status: "valid", required: true },
+          { documentType: "RTO_AUTHORIZATION", documentName: "RTO Authorized Agent Badge", documentNumber: "MH12-AGT-773", fileUrl: null, status: "under_review", required: true },
+          { documentType: "GST_REGISTRATION", documentName: "GSTIN Certificate", documentNumber: null, fileUrl: null, status: "missing", required: false },
+        ],
+      };
+
+      const CLIENTS = [
+        {
+          clientId: "CLT-001",
+          name: "Shree Ganesh Logistics",
+          phone: "+91 98231 11004",
+          email: "ops@ganeshlogistics.in",
+          city: "Pune",
+          address: "Plot 14, Chakan MIDC Phase II, Pune 410501",
+          pan: "AAACG9120P",
+          customerType: "business",
+          notes: "3-truck fleet operating Pune–Mumbai industrial corridor. Prefers WhatsApp reminders 15 days before expiry.",
+        },
+        {
+          clientId: "CLT-002",
+          name: "Suryavanshi Roadlines",
+          phone: "+91 97650 88219",
+          email: "fleet@suryavanshiroadlines.in",
+          city: "Pimpri-Chinchwad",
+          address: "Sector 7, Bhosari Transport Nagar, Pune 411026",
+          pan: "AABCS3309M",
+          customerType: "business",
+          notes: "2-truck fleet. Quarterly Road Tax renewals.",
+        },
+        {
+          clientId: "CLT-003",
+          name: "Mahesh Baburao Jadhav",
+          phone: "+91 94220 55301",
+          email: "mahesh.jadhav@gmail.com",
+          city: "Satara",
+          address: "At Post Wadhe, Taluka Satara 415011",
+          pan: "ADJPJ4412R",
+          customerType: "individual",
+          notes: "Single owner-driver tipper.",
+        },
+        {
+          clientId: "CLT-004",
+          name: "Deccan Cold Chain Pvt Ltd",
+          phone: "+91 98500 72341",
+          email: "compliance@deccancold.in",
+          city: "Pune",
+          address: "Gate 402, Ranjangaon Industrial Area, Pune 412220",
+          pan: "AABCD6618L",
+          customerType: "business",
+          notes: "Refrigerated pharma carrier; zero-tolerance on Permit & Fitness expiry.",
+        },
+        {
+          clientId: "CLT-005",
+          name: "Imran Shaikh Transport",
+          phone: "+91 98901 34822",
+          email: "imran.transport@yahoo.in",
+          city: "Nashik",
+          address: "Ambad Link Road, Transport Nagar, Nashik 422010",
+          pan: "BKRPS7891D",
+          customerType: "individual",
+          notes: "Onion & agri-produce haulage to JNPT.",
+        },
+        {
+          clientId: "CLT-006",
+          name: "Sahyadri Infra Carriers",
+          phone: "+91 98224 60915",
+          email: "accounts@sahyadriinfra.com",
+          city: "Pune",
+          address: "Survey 88, Hinjewadi Phase I, Pune 411057",
+          pan: "AAHCS2094E",
+          customerType: "business",
+          notes: "Construction aggregate carrier; heavy tippers.",
+        },
+      ];
+
+      const VEHICLES = [
+        { vehicleId: "VEH-001", clientId: "CLT-001", registrationNumber: "MH12TR4821", manufacturer: "Tata Motors", model: "Prima 5530.S", vehicleType: "heavy_goods_vehicle", manufacturingYear: 2022, fuelType: "Diesel", grossVehicleWeight: "55,000 kg", status: "valid", imageUrl: null },
+        { vehicleId: "VEH-002", clientId: "CLT-001", registrationNumber: "MH12TR4822", manufacturer: "Ashok Leyland", model: "AVTR 4825", vehicleType: "heavy_goods_vehicle", manufacturingYear: 2021, fuelType: "Diesel", grossVehicleWeight: "47,500 kg", status: "valid", imageUrl: null },
+        { vehicleId: "VEH-003", clientId: "CLT-001", registrationNumber: "MH12PQ9104", manufacturer: "BharatBenz", model: "3528C", vehicleType: "heavy_goods_vehicle", manufacturingYear: 2023, fuelType: "Diesel", grossVehicleWeight: "35,000 kg", status: "valid", imageUrl: null },
+        { vehicleId: "VEH-004", clientId: "CLT-002", registrationNumber: "MH14HG2210", manufacturer: "Tata Motors", model: "Signa 4225.T", vehicleType: "heavy_goods_vehicle", manufacturingYear: 2020, fuelType: "Diesel", grossVehicleWeight: "42,000 kg", status: "valid", imageUrl: null },
+        { vehicleId: "VEH-005", clientId: "CLT-002", registrationNumber: "MH14HG2211", manufacturer: "Eicher", model: "Pro 6028", vehicleType: "medium_goods_vehicle", manufacturingYear: 2021, fuelType: "Diesel", grossVehicleWeight: "28,000 kg", status: "valid", imageUrl: null },
+        { vehicleId: "VEH-006", clientId: "CLT-003", registrationNumber: "MH11AB7740", manufacturer: "Tata Motors", model: "LPT 1918", vehicleType: "medium_goods_vehicle", manufacturingYear: 2019, fuelType: "Diesel", grossVehicleWeight: "18,500 kg", status: "valid", imageUrl: null },
+        { vehicleId: "VEH-007", clientId: "CLT-004", registrationNumber: "MH12CD5509", manufacturer: "BharatBenz", model: "1923R Reefer", vehicleType: "heavy_goods_vehicle", manufacturingYear: 2023, fuelType: "Diesel", grossVehicleWeight: "19,000 kg", status: "valid", imageUrl: null },
+        { vehicleId: "VEH-008", clientId: "CLT-005", registrationNumber: "MH15DK3092", manufacturer: "Ashok Leyland", model: "Ecomet 1615", vehicleType: "medium_goods_vehicle", manufacturingYear: 2020, fuelType: "CNG", grossVehicleWeight: "16,100 kg", status: "valid", imageUrl: null },
+        { vehicleId: "VEH-009", clientId: "CLT-006", registrationNumber: "MH12XY8831", manufacturer: "Mahindra", model: "Blazo X 35", vehicleType: "heavy_goods_vehicle", manufacturingYear: 2022, fuelType: "Diesel", grossVehicleWeight: "35,000 kg", status: "valid", imageUrl: null },
+      ];
+
+      // Notice: Every document links strictly to ONE vehicleId. Exactly 4 documents expire within 30 days.
+      const DOCUMENTS = [
+        { docId: "DOC-001", vehicleId: "VEH-001", documentType: "INSURANCE", documentNumber: "NIC-MH12-992841", expiryDate: toISODate(addDays(today, 6)) },
+        { docId: "DOC-002", vehicleId: "VEH-001", documentType: "FITNESS_CERTIFICATE", documentNumber: "FC-MH12-2025-441", expiryDate: toISODate(addDays(today, -9)) },
+        { docId: "DOC-003", vehicleId: "VEH-001", documentType: "RC", documentNumber: "MH12TR4821-RC", expiryDate: toISODate(addDays(today, 420)) },
+        { docId: "DOC-004", vehicleId: "VEH-002", documentType: "PUC", documentNumber: "PUC-MH12-88412", expiryDate: toISODate(addDays(today, 14)) },
+        { docId: "DOC-005", vehicleId: "VEH-002", documentType: "PERMIT", documentNumber: "NP-MH-2023-7742", expiryDate: toISODate(addDays(today, 195)) },
+        { docId: "DOC-006", vehicleId: "VEH-003", documentType: "ROAD_TAX", documentNumber: "TAX-MH12-55910", expiryDate: toISODate(addDays(today, 82)) },
+        { docId: "DOC-007", vehicleId: "VEH-004", documentType: "INSURANCE", documentNumber: "HDFC-CV-441920", expiryDate: toISODate(addDays(today, -3)) },
+        { docId: "DOC-008", vehicleId: "VEH-004", documentType: "ROAD_TAX", documentNumber: "TAX-MH14-11294", expiryDate: toISODate(addDays(today, 22)) },
+        { docId: "DOC-009", vehicleId: "VEH-005", documentType: "FITNESS_CERTIFICATE", documentNumber: "FC-MH14-99012", expiryDate: toISODate(addDays(today, 150)) },
+        { docId: "DOC-010", vehicleId: "VEH-006", documentType: "PUC", documentNumber: "PUC-MH11-30411", expiryDate: toISODate(addDays(today, 45)) },
+        { docId: "DOC-011", vehicleId: "VEH-007", documentType: "PERMIT", documentNumber: "NP-MH-2024-8820", expiryDate: toISODate(addDays(today, 29)) },
+        { docId: "DOC-012", vehicleId: "VEH-007", documentType: "RC", documentNumber: "MH12CD5509-RC", expiryDate: toISODate(addDays(today, 610)) },
+        { docId: "DOC-013", vehicleId: "VEH-008", documentType: "INSURANCE", documentNumber: "ICICI-CV-77310", expiryDate: toISODate(addDays(today, 112)) },
+        { docId: "DOC-014", vehicleId: "VEH-009", documentType: "ROAD_TAX", documentNumber: "TAX-MH12-66402", expiryDate: toISODate(addDays(today, 31)) },
+      ];
+
+      /* ----------------------------------------------------------------------
+         Lookups & Derived Relations
+         ---------------------------------------------------------------------- */
+      const clientById = new Map(CLIENTS.map((c) => [c.clientId, c]));
+      const vehicleById = new Map(VEHICLES.map((v) => [v.vehicleId, v]));
+
+      function getVehiclesForClient(clientId) {
+        return VEHICLES.filter((v) => v.clientId === clientId);
+      }
+
+      function getDocumentsForVehicle(vehicleId) {
+        // Strict isolation: only documents whose vehicleId matches this truck
+        return DOCUMENTS.filter((d) => d.vehicleId === vehicleId);
+      }
+
+      function getWorstStatus(docs) {
+        const statuses = docs.map((d) => computeDocumentStatus(d.expiryDate, today));
+        if (statuses.includes("expired")) return "expired";
+        if (statuses.includes("expiring_soon")) return "expiring_soon";
+        if (statuses.includes("valid")) return "valid";
+        return "not_provided";
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function renderStatusBadge(status) {
+        const label = STATUS_LABEL[status] || status;
+        return `<span class="status-dot status-${escapeHtml(status)}">${escapeHtml(label)}</span>`;
+      }
+
+      function renderVal(value) {
+        if (value === null || value === undefined || value === "") {
+          return `<span class="not-provided">Not provided</span>`;
+        }
+        return escapeHtml(value);
+      }
+
+      /* ----------------------------------------------------------------------
+         State
+         ---------------------------------------------------------------------- */
+      const state = {
+        tab: "documents",
+        search: "",
+        docType: "ALL",
+        status: "ALL",
+        vehicleId: "ALL",
+        selectedKey: null,
+        drawerOpen: false,
+      };
+
+      /* ----------------------------------------------------------------------
+         Live Clock
+         ---------------------------------------------------------------------- */
+      function updateClock() {
+        const now = new Date();
+        document.getElementById("clock-time").textContent = now.toLocaleTimeString("en-IN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        document.getElementById("clock-date").textContent = now.toLocaleDateString("en-IN", {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      /* ----------------------------------------------------------------------
+         Summary Cards & Reminder Prompt
+         ---------------------------------------------------------------------- */
+      function buildReminderMessage(doc) {
+        const vehicle = vehicleById.get(doc.vehicleId);
+        const client = clientById.get(vehicle.clientId);
+        const status = computeDocumentStatus(doc.expiryDate, today);
+        const docLabel = DOC_TYPE_LABEL[doc.documentType] || doc.documentType;
+        const when = status === "expired"
+          ? `expired on ${formatShortDate(doc.expiryDate)}`
+          : `is expiring on ${formatShortDate(doc.expiryDate)}`;
+        return `Namaste ${client.name}, reminder from ${AGENT.agencyName}: ${docLabel} (${doc.documentNumber}) for truck ${vehicle.registrationNumber} ${when}. Please share RC/prev copy to process renewal.`;
+      }
+
+      function renderSummaryCards() {
+        const enrichedDocs = DOCUMENTS.map((d) => ({
+          ...d,
+          computedStatus: computeDocumentStatus(d.expiryDate, today),
+        }));
+
+        const validCount = enrichedDocs.filter((d) => d.computedStatus === "valid").length;
+        const expiringCount = enrichedDocs.filter((d) => d.computedStatus === "expiring_soon").length;
+        const expiredCount = enrichedDocs.filter((d) => d.computedStatus === "expired").length;
+
+        document.getElementById("stat-docs-total").textContent = String(DOCUMENTS.length);
+        document.getElementById("stat-docs-expiring-label").textContent = `${expiringCount} expiring soon`;
+        document.getElementById("stat-docs-breakdown").innerHTML =
+          `${renderStatusBadge("valid").replace("Valid", `${validCount} valid`)} ` +
+          `${renderStatusBadge("expiring_soon").replace("Expiring soon", `${expiringCount} expiring`)} ` +
+          `${renderStatusBadge("expired").replace("Expired", `${expiredCount} expired`)}`;
+
+        const multiTruckCount = CLIENTS.filter((c) => getVehiclesForClient(c.clientId).length > 1).length;
+        document.getElementById("stat-clients-total").textContent = String(CLIENTS.length);
+        document.getElementById("stat-multi-truck").textContent = `${multiTruckCount} multi-truck`;
+        document.getElementById("stat-trucks-total").textContent = `${VEHICLES.length} trucks tracked`;
+        document.getElementById("stat-active-trucks").textContent = `${VEHICLES.length} active`;
+
+        // Featured client: most urgent docs
+        const clientScores = CLIENTS.map((c) => {
+          const trucks = getVehiclesForClient(c.clientId);
+          const docs = trucks.flatMap((t) => getDocumentsForVehicle(t.vehicleId));
+          const urgent = docs.filter((d) => {
+            const s = computeDocumentStatus(d.expiryDate, today);
+            return s === "expired" || s === "expiring_soon";
+          }).length;
+          return { client: c, trucks, urgent };
+        }).sort((a, b) => b.urgent - a.urgent);
+
+        const featured = clientScores[0];
+        const fcBtn = document.getElementById("featured-client-card");
+        fcBtn.dataset.clientId = featured.client.clientId;
+        document.getElementById("featured-client-name").textContent = featured.client.name;
+        document.getElementById("featured-client-meta").textContent =
+          `${featured.trucks.length} trucks · ${featured.client.city} · ${featured.client.phone}`;
+        document.getElementById("featured-client-badge").textContent = `${featured.urgent} urgent`;
+
+        // Most urgent doc for reminder prompt
+        const urgentDoc = [...enrichedDocs].sort((a, b) => daysUntil(a.expiryDate, today) - daysUntil(b.expiryDate, today))[0];
+        const msg = buildReminderMessage(urgentDoc);
+        document.getElementById("prompt-preview").textContent = msg;
+        document.getElementById("copy-prompt-btn").dataset.message = msg;
+      }
+
+      /* ----------------------------------------------------------------------
+         Populate Vehicle Filter
+         ---------------------------------------------------------------------- */
+      function populateVehicleFilter() {
+        const select = document.getElementById("filter-vehicle");
+        VEHICLES.forEach((v) => {
+          const opt = document.createElement("option");
+          opt.value = v.vehicleId;
+          opt.textContent = `${v.registrationNumber} (${v.manufacturer})`;
+          select.appendChild(opt);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         Filtered Datasets & Table Rendering
+         ---------------------------------------------------------------------- */
+      function getFilteredDocuments() {
+        const q = state.search.trim().toLowerCase();
+        return DOCUMENTS.filter((doc) => {
+          const vehicle = vehicleById.get(doc.vehicleId);
+          const client = clientById.get(vehicle.clientId);
+          const status = computeDocumentStatus(doc.expiryDate, today);
+
+          if (state.docType !== "ALL" && doc.documentType !== state.docType) return false;
+          if (state.status !== "ALL" && status !== state.status) return false;
+          if (state.vehicleId !== "ALL" && doc.vehicleId !== state.vehicleId) return false;
+          if (q) {
+            const hay = [
+              DOC_TYPE_LABEL[doc.documentType],
+              doc.documentType,
+              doc.documentNumber,
+              vehicle.registrationNumber,
+              client.name,
+              client.city,
+            ]
+              .join(" ")
+              .toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        }).sort((a, b) => daysUntil(a.expiryDate, today) - daysUntil(b.expiryDate, today));
+      }
+
+      function getFilteredClients() {
+        const q = state.search.trim().toLowerCase();
+        return CLIENTS.filter((c) => {
+          const trucks = getVehiclesForClient(c.clientId);
+          const docs = trucks.flatMap((t) => getDocumentsForVehicle(t.vehicleId));
+          const worst = getWorstStatus(docs);
+          if (state.status !== "ALL" && worst !== state.status) return false;
+          if (state.vehicleId !== "ALL" && !trucks.some((t) => t.vehicleId === state.vehicleId)) return false;
+          if (q) {
+            const hay = [c.name, c.city, c.phone, c.pan, c.customerType, ...trucks.map((t) => t.registrationNumber)]
+              .join(" ")
+              .toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function getFilteredTrucks() {
+        const q = state.search.trim().toLowerCase();
+        return VEHICLES.filter((v) => {
+          const client = clientById.get(v.clientId);
+          const docs = getDocumentsForVehicle(v.vehicleId);
+          const worst = getWorstStatus(docs);
+          if (state.status !== "ALL" && worst !== state.status) return false;
+          if (state.vehicleId !== "ALL" && v.vehicleId !== state.vehicleId) return false;
+          if (q) {
+            const hay = [v.registrationNumber, v.manufacturer, v.model, v.fuelType, client.name, client.city]
+              .join(" ")
+              .toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderTable() {
+        const docs = getFilteredDocuments();
+        const clients = getFilteredClients();
+        const trucks = getFilteredTrucks();
+
+        document.getElementById("tab-count-documents").textContent = String(docs.length);
+        document.getElementById("tab-count-clients").textContent = String(clients.length);
+        document.getElementById("tab-count-trucks").textContent = String(trucks.length);
+
+        const docTypeWrap = document.getElementById("filter-doctype-wrap");
+        docTypeWrap.style.display = state.tab === "documents" ? "flex" : "none";
+
+        const container = document.getElementById("table-container");
+        const countEl = document.getElementById("result-count");
+
+        if (state.tab === "documents") {
+          countEl.textContent = `Showing ${docs.length} of ${DOCUMENTS.length} documents`;
+          if (docs.length === 0) {
+            container.innerHTML = renderEmpty("No matching documents", "Try adjusting your search query, status, or vehicle filter.");
+            return;
+          }
+          container.innerHTML = `
+            <table>
+              <thead>
+                <tr>
+                  <th>Document</th>
+                  <th>Client name</th>
+                  <th>Vehicle</th>
+                  <th>Document no.</th>
+                  <th>Issue date</th>
+                  <th>Expiry date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${docs
+                  .map((doc) => {
+                    const v = vehicleById.get(doc.vehicleId);
+                    const c = clientById.get(v.clientId);
+                    const status = computeDocumentStatus(doc.expiryDate, today);
+                    const key = `doc:${doc.docId}`;
+                    return `
+                      <tr tabindex="0" data-kind="doc" data-id="${escapeHtml(doc.docId)}" data-selected="${state.selectedKey === key}">
+                        <td><span class="cell-main">${escapeHtml(DOC_TYPE_LABEL[doc.documentType] || doc.documentType)}</span></td>
+                        <td>
+                          <div class="cell-main">${escapeHtml(c.name)}</div>
+                          <div class="cell-sub">${escapeHtml(c.city)}</div>
+                        </td>
+                        <td>
+                          <span class="mono cell-main">${escapeHtml(v.registrationNumber)}</span>
+                          <div class="cell-sub">${escapeHtml(v.manufacturer)} ${escapeHtml(v.model)}</div>
+                        </td>
+                        <td><span class="mono">${escapeHtml(doc.documentNumber)}</span></td>
+                        <td><span class="not-provided">Not provided</span></td>
+                        <td><span class="tabular">${escapeHtml(formatShortDate(doc.expiryDate))}</span></td>
+                        <td>${renderStatusBadge(status)}</td>
+                      </tr>
+                    `;
+                  })
+                  .join("")}
+              </tbody>
+            </table>
+          `;
+        } else if (state.tab === "clients") {
+          countEl.textContent = `Showing ${clients.length} of ${CLIENTS.length} clients`;
+          if (clients.length === 0) {
+            container.innerHTML = renderEmpty("No matching clients", "Try clearing your search or status filter.");
+            return;
+          }
+          container.innerHTML = `
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Type</th>
+                  <th>City</th>
+                  <th>Phone</th>
+                  <th>Trucks</th>
+                  <th>Compliance status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${clients
+                  .map((c) => {
+                    const clientTrucks = getVehiclesForClient(c.clientId);
+                    const clientDocs = clientTrucks.flatMap((t) => getDocumentsForVehicle(t.vehicleId));
+                    const worst = getWorstStatus(clientDocs);
+                    const key = `client:${c.clientId}`;
+                    return `
+                      <tr tabindex="0" data-kind="client" data-id="${escapeHtml(c.clientId)}" data-selected="${state.selectedKey === key}">
+                        <td>
+                          <div class="cell-main">${escapeHtml(c.name)}</div>
+                          <div class="cell-sub mono">${escapeHtml(c.clientId)}</div>
+                        </td>
+                        <td><span class="tag">${escapeHtml(c.customerType)}</span></td>
+                        <td>${escapeHtml(c.city)}</td>
+                        <td><span class="mono">${escapeHtml(c.phone)}</span></td>
+                        <td>
+                          <span class="tabular cell-main">${clientTrucks.length}</span>
+                          ${clientTrucks.length > 1 ? `<span class="tag tag-sky" style="margin-left:6px;">Multi-truck</span>` : ""}
+                        </td>
+                        <td>${renderStatusBadge(worst)}</td>
+                      </tr>
+                    `;
+                  })
+                  .join("")}
+              </tbody>
+            </table>
+          `;
+        } else {
+          countEl.textContent = `Showing ${trucks.length} of ${VEHICLES.length} trucks`;
+          if (trucks.length === 0) {
+            container.innerHTML = renderEmpty("No matching trucks", "Try clearing your search or status filter.");
+            return;
+          }
+          container.innerHTML = `
+            <table>
+              <thead>
+                <tr>
+                  <th>Registration no.</th>
+                  <th>Client</th>
+                  <th>Make &amp; model</th>
+                  <th>Fuel / GVW</th>
+                  <th>Truck docs</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${trucks
+                  .map((v) => {
+                    const c = clientById.get(v.clientId);
+                    const truckDocs = getDocumentsForVehicle(v.vehicleId);
+                    const worst = getWorstStatus(truckDocs);
+                    const key = `truck:${v.vehicleId}`;
+                    return `
+                      <tr tabindex="0" data-kind="truck" data-id="${escapeHtml(v.vehicleId)}" data-selected="${state.selectedKey === key}">
+                        <td>
+                          <div class="cell-main mono">${escapeHtml(v.registrationNumber)}</div>
+                          <div class="cell-sub mono">${escapeHtml(v.vehicleId)}</div>
+                        </td>
+                        <td>
+                          <div class="cell-main">${escapeHtml(c.name)}</div>
+                          <div class="cell-sub">${escapeHtml(c.city)}</div>
+                        </td>
+                        <td>
+                          <div class="cell-main">${escapeHtml(v.manufacturer)} ${escapeHtml(v.model)}</div>
+                          <div class="cell-sub">${escapeHtml(v.manufacturingYear)} · ${escapeHtml(v.vehicleType.replace(/_/g, " "))}</div>
+                        </td>
+                        <td>${escapeHtml(v.fuelType)} · <span class="tabular">${escapeHtml(v.grossVehicleWeight)}</span></td>
+                        <td><span class="tabular">${truckDocs.length} doc${truckDocs.length === 1 ? "" : "s"}</span></td>
+                        <td>${renderStatusBadge(worst)}</td>
+                      </tr>
+                    `;
+                  })
+                  .join("")}
+              </tbody>
+            </table>
+          `;
+        }
+      }
+
+      function renderEmpty(title, subtitle) {
+        return `
+          <div class="empty-state">
+            <h3>${escapeHtml(title)}</h3>
+            <p>${escapeHtml(subtitle)}</p>
+            <button type="button" class="btn" onclick="document.getElementById('reset-filters-btn').click()">Reset filters</button>
+          </div>
+        `;
+      }
+
+      /* ----------------------------------------------------------------------
+         Drawer Views (Agent / Client / Truck / Document)
+         ---------------------------------------------------------------------- */
+      function openDrawer(kind, id) {
+        const drawer = document.getElementById("detail-drawer");
+        const scrim = document.getElementById("drawer-scrim");
+        const kicker = document.getElementById("drawer-kicker");
+        const title = document.getElementById("drawer-title");
+        const body = document.getElementById("drawer-body");
+
+        state.selectedKey = id ? `${kind}:${id}` : kind;
+        state.drawerOpen = true;
+
+        if (kind === "agent") {
+          kicker.textContent = `Agency Profile · ${AGENT.agentId}`;
+          title.textContent = AGENT.agencyName;
+          const totalExpiring = DOCUMENTS.filter((d) => computeDocumentStatus(d.expiryDate, today) === "expiring_soon").length;
+          const multiTruck = CLIENTS.filter((c) => getVehiclesForClient(c.clientId).length > 1).length;
+          body.innerHTML = `
+            <div class="drawer-section">
+              <div class="drawer-section-title">Agent Metadata</div>
+              <div class="kv-grid">
+                <div class="kv-item"><div class="kv-label">Agent ID</div><div class="kv-value mono">${escapeHtml(AGENT.agentId)}</div></div>
+                <div class="kv-item"><div class="kv-label">Owner</div><div class="kv-value">${escapeHtml(AGENT.ownerName)}</div></div>
+                <div class="kv-item"><div class="kv-label">Phone</div><div class="kv-value mono">${escapeHtml(AGENT.phone)}</div></div>
+                <div class="kv-item"><div class="kv-label">Email</div><div class="kv-value">${escapeHtml(AGENT.email)}</div></div>
+                <div class="kv-item"><div class="kv-label">Primary RTO</div><div class="kv-value">${escapeHtml(AGENT.primaryRTO)}</div></div>
+                <div class="kv-item"><div class="kv-label">Status</div><div class="kv-value">${renderStatusBadge(AGENT.status)}</div></div>
+                <div class="kv-item kv-full"><div class="kv-label">Service area</div><div class="kv-value">${escapeHtml(AGENT.serviceArea)}</div></div>
+                <div class="kv-item kv-full"><div class="kv-label">Profile completeness</div><div class="kv-value tabular">${AGENT.profileCompleteness}%</div></div>
+              </div>
+            </div>
+
+            <div class="drawer-section">
+              <div class="drawer-section-title">Dashboard Statistics</div>
+              <div class="kv-grid">
+                <div class="kv-item"><div class="kv-label">Total clients</div><div class="kv-value tabular">${CLIENTS.length}</div></div>
+                <div class="kv-item"><div class="kv-label">Total trucks</div><div class="kv-value tabular">${VEHICLES.length}</div></div>
+                <div class="kv-item"><div class="kv-label">Multi-truck clients</div><div class="kv-value tabular">${multiTruck}</div></div>
+                <div class="kv-item"><div class="kv-label">Expiring soon (≤30d)</div><div class="kv-value tabular">${totalExpiring}</div></div>
+              </div>
+            </div>
+
+            <div class="drawer-section">
+              <div class="drawer-section-title">Agency Verification Documents</div>
+              <div class="subcard-list">
+                ${AGENT.documents
+                  .map(
+                    (ad) => `
+                  <div class="subcard">
+                    <div class="subcard-left">
+                      <div class="subcard-title">
+                        <span>${escapeHtml(ad.documentName)}</span>
+                        ${ad.required ? `<span class="tag">Required</span>` : `<span class="tag">Optional</span>`}
+                      </div>
+                      <div class="subcard-meta">
+                        <span class="mono">${escapeHtml(ad.documentType)}</span> · No: ${renderVal(ad.documentNumber)} · File: ${renderVal(ad.fileUrl)}
+                      </div>
+                    </div>
+                    ${renderStatusBadge(ad.status)}
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+
+            <div class="drawer-section">
+              <div class="drawer-section-title">Allowed Values &amp; Hierarchy</div>
+              <div class="kv-grid">
+                <div class="kv-item kv-full"><div class="kv-label">Hierarchy</div><div class="kv-value">Tenant → Users → Clients → Trucks → Truck Documents</div></div>
+                <div class="kv-item kv-full"><div class="kv-label">Document types</div><div class="kv-value mono" style="font-size:12px;">RC, INSURANCE, FITNESS_CERTIFICATE, PUC, PERMIT, ROAD_TAX</div></div>
+                <div class="kv-item kv-full"><div class="kv-label">Statuses</div><div class="kv-value mono" style="font-size:12px;">valid, expiring_soon, expired, pending, under_review, missing, not_provided</div></div>
+              </div>
+            </div>
+          `;
+        } else if (kind === "client") {
+          const client = clientById.get(id);
+          const trucks = getVehiclesForClient(client.clientId);
+          kicker.textContent = `Client · ${client.clientId}`;
+          title.textContent = client.name;
+          body.innerHTML = `
+            <div class="drawer-section">
+              <div class="drawer-section-title">Client Profile</div>
+              <div class="kv-grid">
+                <div class="kv-item"><div class="kv-label">Customer type</div><div class="kv-value"><span class="tag">${escapeHtml(client.customerType)}</span></div></div>
+                <div class="kv-item"><div class="kv-label">Total vehicles (derived)</div><div class="kv-value tabular">${trucks.length}</div></div>
+                <div class="kv-item"><div class="kv-label">Phone</div><div class="kv-value mono">${escapeHtml(client.phone)}</div></div>
+                <div class="kv-item"><div class="kv-label">Email</div><div class="kv-value">${renderVal(client.email)}</div></div>
+                <div class="kv-item"><div class="kv-label">City</div><div class="kv-value">${escapeHtml(client.city)}</div></div>
+                <div class="kv-item"><div class="kv-label">PAN</div><div class="kv-value mono">${renderVal(client.pan)}</div></div>
+                <div class="kv-item kv-full"><div class="kv-label">Address</div><div class="kv-value">${renderVal(client.address)}</div></div>
+                <div class="kv-item kv-full"><div class="kv-label">Notes</div><div class="kv-value">${renderVal(client.notes)}</div></div>
+              </div>
+            </div>
+
+            <div class="drawer-section">
+              <div class="drawer-section-title">Trucks Owned by ${escapeHtml(client.name)} (${trucks.length})</div>
+              <div class="subcard-list">
+                ${trucks
+                  .map((t) => {
+                    const docs = getDocumentsForVehicle(t.vehicleId);
+                    const worst = getWorstStatus(docs);
+                    return `
+                      <button type="button" class="subcard" data-jump-kind="truck" data-jump-id="${escapeHtml(t.vehicleId)}">
+                        <div class="subcard-left">
+                          <div class="subcard-title">
+                            <span class="mono">${escapeHtml(t.registrationNumber)}</span>
+                            <span class="muted" style="font-weight:400;">${escapeHtml(t.manufacturer)} ${escapeHtml(t.model)}</span>
+                          </div>
+                          <div class="subcard-meta">
+                            ${escapeHtml(t.fuelType)} · ${escapeHtml(t.grossVehicleWeight)} · ${docs.length} document${docs.length === 1 ? "" : "s"}
+                          </div>
+                        </div>
+                        ${renderStatusBadge(worst)}
+                      </button>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </div>
+          `;
+        } else if (kind === "truck") {
+          const vehicle = vehicleById.get(id);
+          const client = clientById.get(vehicle.clientId);
+          // Strict per-truck isolation: ONLY this truck's documents
+          const docs = getDocumentsForVehicle(vehicle.vehicleId);
+          kicker.textContent = `Truck · ${vehicle.vehicleId}`;
+          title.textContent = vehicle.registrationNumber;
+          body.innerHTML = `
+            <div class="drawer-section">
+              <div class="drawer-section-title">Vehicle Metadata</div>
+              <div class="kv-grid">
+                <div class="kv-item"><div class="kv-label">Owner</div><div class="kv-value"><button type="button" class="link-inline" data-jump-kind="client" data-jump-id="${escapeHtml(client.clientId)}">${escapeHtml(client.name)}</button></div></div>
+                <div class="kv-item"><div class="kv-label">Vehicle ID</div><div class="kv-value mono">${escapeHtml(vehicle.vehicleId)}</div></div>
+                <div class="kv-item"><div class="kv-label">Make &amp; model</div><div class="kv-value">${escapeHtml(vehicle.manufacturer)} ${escapeHtml(vehicle.model)}</div></div>
+                <div class="kv-item"><div class="kv-label">Vehicle type</div><div class="kv-value">${escapeHtml(vehicle.vehicleType.replace(/_/g, " "))}</div></div>
+                <div class="kv-item"><div class="kv-label">Manufacturing year</div><div class="kv-value tabular">${escapeHtml(vehicle.manufacturingYear)}</div></div>
+                <div class="kv-item"><div class="kv-label">Fuel type</div><div class="kv-value">${escapeHtml(vehicle.fuelType)}</div></div>
+                <div class="kv-item"><div class="kv-label">Gross vehicle weight</div><div class="kv-value tabular">${escapeHtml(vehicle.grossVehicleWeight)}</div></div>
+                <div class="kv-item"><div class="kv-label">Compliance status</div><div class="kv-value">${renderStatusBadge(getWorstStatus(docs))}</div></div>
+              </div>
+            </div>
+
+            <div class="drawer-section">
+              <div class="drawer-section-title">Additional RTO Fields (Not in Sample Data)</div>
+              <div class="kv-grid">
+                <div class="kv-item"><div class="kv-label">Chassis number</div><div class="kv-value"><span class="not-provided">Not provided</span></div></div>
+                <div class="kv-item"><div class="kv-label">Engine number</div><div class="kv-value"><span class="not-provided">Not provided</span></div></div>
+                <div class="kv-item"><div class="kv-label">Registration date</div><div class="kv-value"><span class="not-provided">Not provided</span></div></div>
+                <div class="kv-item"><div class="kv-label">RTO office</div><div class="kv-value"><span class="not-provided">Not provided</span></div></div>
+                <div class="kv-item"><div class="kv-label">Unladen weight</div><div class="kv-value"><span class="not-provided">Not provided</span></div></div>
+              </div>
+            </div>
+
+            <div class="drawer-section">
+              <div class="drawer-section-title">Documents for ${escapeHtml(vehicle.registrationNumber)} Only (${docs.length})</div>
+              <div class="subcard-list">
+                ${docs
+                  .map((d) => {
+                    const st = computeDocumentStatus(d.expiryDate, today);
+                    return `
+                      <button type="button" class="subcard" data-jump-kind="doc" data-jump-id="${escapeHtml(d.docId)}">
+                        <div class="subcard-left">
+                          <div class="subcard-title">${escapeHtml(DOC_TYPE_LABEL[d.documentType] || d.documentType)}</div>
+                          <div class="subcard-meta">
+                            <span class="mono">${escapeHtml(d.documentNumber)}</span> · Expires ${escapeHtml(formatShortDate(d.expiryDate))}
+                          </div>
+                        </div>
+                        ${renderStatusBadge(st)}
+                      </button>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </div>
+          `;
+        } else if (kind === "doc") {
+          const doc = DOCUMENTS.find((d) => d.docId === id);
+          const vehicle = vehicleById.get(doc.vehicleId);
+          const client = clientById.get(vehicle.clientId);
+          const status = computeDocumentStatus(doc.expiryDate, today);
+          const msg = buildReminderMessage(doc);
+          kicker.textContent = `Truck Document · ${doc.docId}`;
+          title.textContent = `${DOC_TYPE_LABEL[doc.documentType] || doc.documentType}`;
+          body.innerHTML = `
+            <div class="drawer-section">
+              <div class="drawer-section-title">Document Metadata</div>
+              <div class="kv-grid">
+                <div class="kv-item"><div class="kv-label">Status (computed)</div><div class="kv-value">${renderStatusBadge(status)}</div></div>
+                <div class="kv-item"><div class="kv-label">Expiry date</div><div class="kv-value tabular">${escapeHtml(formatShortDate(doc.expiryDate))}</div></div>
+                <div class="kv-item"><div class="kv-label">Vehicle</div><div class="kv-value"><button type="button" class="link-inline mono" data-jump-kind="truck" data-jump-id="${escapeHtml(vehicle.vehicleId)}">${escapeHtml(vehicle.registrationNumber)}</button></div></div>
+                <div class="kv-item"><div class="kv-label">Owner</div><div class="kv-value"><button type="button" class="link-inline" data-jump-kind="client" data-jump-id="${escapeHtml(client.clientId)}">${escapeHtml(client.name)}</button></div></div>
+                <div class="kv-item"><div class="kv-label">Document type</div><div class="kv-value mono">${escapeHtml(doc.documentType)}</div></div>
+                <div class="kv-item"><div class="kv-label">Document number</div><div class="kv-value mono">${escapeHtml(doc.documentNumber)}</div></div>
+              </div>
+            </div>
+
+            <div class="drawer-section">
+              <div class="drawer-section-title">Issuance &amp; File Fields (Not in Sample Data)</div>
+              <div class="kv-grid">
+                <div class="kv-item"><div class="kv-label">Issue date</div><div class="kv-value"><span class="not-provided">Not provided</span></div></div>
+                <div class="kv-item"><div class="kv-label">Issuing authority</div><div class="kv-value"><span class="not-provided">Not provided</span></div></div>
+                <div class="kv-item"><div class="kv-label">File path</div><div class="kv-value"><span class="not-provided">Not provided</span></div></div>
+                <div class="kv-item"><div class="kv-label">Upload history</div><div class="kv-value"><span class="not-provided">Not provided</span></div></div>
+              </div>
+            </div>
+
+            <div class="drawer-section">
+              <div class="drawer-section-title">Reminder Text</div>
+              <div class="prompt-preview" style="-webkit-line-clamp: unset;">${escapeHtml(msg)}</div>
+              <div>
+                <button type="button" class="btn" id="drawer-copy-btn">Copy reminder text</button>
+                <span class="muted" id="drawer-copy-status" style="margin-left:8px; font-size:12px;"></span>
+              </div>
+            </div>
+          `;
+          document.getElementById("drawer-copy-btn").addEventListener("click", () => {
+            copyText(msg, document.getElementById("drawer-copy-status"));
+          });
+        }
+
+        drawer.classList.add("open");
+        scrim.classList.add("open");
+        drawer.setAttribute("aria-hidden", "false");
+        renderTable();
+      }
+
+      function closeDrawer() {
+        state.drawerOpen = false;
+        state.selectedKey = null;
+        document.getElementById("detail-drawer").classList.remove("open");
+        document.getElementById("drawer-scrim").classList.remove("open");
+        document.getElementById("detail-drawer").setAttribute("aria-hidden", "true");
+        renderTable();
+      }
+
+      function copyText(text, statusEl) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            if (statusEl) {
+              statusEl.textContent = "Copied";
+              setTimeout(() => { statusEl.textContent = ""; }, 1800);
+            }
+          });
+        } else if (statusEl) {
+          statusEl.textContent = "Clipboard unavailable";
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         Event Wiring
+         ---------------------------------------------------------------------- */
+      document.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".seg-btn").forEach((b) => b.setAttribute("aria-selected", "false"));
+          btn.setAttribute("aria-selected", "true");
+          state.tab = btn.dataset.tab;
+          renderTable();
+        });
+      });
+
+      document.getElementById("filter-search").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        renderTable();
+      });
+
+      document.getElementById("filter-doctype").addEventListener("change", (e) => {
+        state.docType = e.target.value;
+        renderTable();
+      });
+
+      document.getElementById("filter-status").addEventListener("change", (e) => {
+        state.status = e.target.value;
+        renderTable();
+      });
+
+      document.getElementById("filter-vehicle").addEventListener("change", (e) => {
+        state.vehicleId = e.target.value;
+        renderTable();
+      });
+
+      document.getElementById("reset-filters-btn").addEventListener("click", () => {
+        state.search = "";
+        state.docType = "ALL";
+        state.status = "ALL";
+        state.vehicleId = "ALL";
+        document.getElementById("filter-search").value = "";
+        document.getElementById("filter-doctype").value = "ALL";
+        document.getElementById("filter-status").value = "ALL";
+        document.getElementById("filter-vehicle").value = "ALL";
+        renderTable();
+      });
+
+      document.getElementById("table-container").addEventListener("click", (e) => {
+        const row = e.target.closest("tr[data-kind]");
+        if (row) openDrawer(row.dataset.kind, row.dataset.id);
+      });
+
+      document.getElementById("table-container").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          const row = e.target.closest("tr[data-kind]");
+          if (row) {
+            e.preventDefault();
+            openDrawer(row.dataset.kind, row.dataset.id);
+          }
+        }
+      });
+
+      document.getElementById("drawer-body").addEventListener("click", (e) => {
+        const jump = e.target.closest("[data-jump-kind]");
+        if (jump) {
+          openDrawer(jump.dataset.jumpKind, jump.dataset.jumpId);
+        }
+      });
+
+      document.getElementById("open-agent-btn").addEventListener("click", () => openDrawer("agent"));
+      document.getElementById("featured-client-card").addEventListener("click", (e) => {
+        const clientId = e.currentTarget.dataset.clientId;
+        if (clientId) openDrawer("client", clientId);
+      });
+
+      document.getElementById("copy-prompt-btn").addEventListener("click", (e) => {
+        copyText(e.currentTarget.dataset.message || "", document.getElementById("copy-feedback"));
+      });
+
+      document.getElementById("drawer-close-btn").addEventListener("click", closeDrawer);
+      document.getElementById("drawer-scrim").addEventListener("click", closeDrawer);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.drawerOpen) closeDrawer();
+      });
+
+      /* ----------------------------------------------------------------------
+         Init
+         ---------------------------------------------------------------------- */
+      populateVehicleFilter();
+      renderSummaryCards();
+      renderTable();
+    })();
+  </script>
+</body>
+</html>

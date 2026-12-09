@@ -1,0 +1,651 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vehicles — Truck Document Tracker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'pending': '#334E68',
+        'on-pending': '#FFFFFF',
+        'pending-container': '#E2E8F0',
+        'on-pending-container': '#1E293B',
+        'light-primary': '#00152A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#102A43',
+        'light-on-primary-container': '#D1E4FF',
+        'light-secondary': '#565F6B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D8E0EF',
+        'light-on-secondary-container': '#141C26',
+        'light-tertiary': '#201100',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#3B2400',
+        'light-on-tertiary-container': '#FFDDB4',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9FB',
+        'light-on-background': '#1B1C1E',
+        'light-surface': '#FAF9FB',
+        'light-surface-dim': '#DBD9DC',
+        'light-surface-bright': '#FAF9FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F5',
+        'light-surface-container': '#EFEDF0',
+        'light-surface-container-high': '#E9E8EA',
+        'light-surface-container-highest': '#E3E2E4',
+        'light-on-surface': '#1B1C1E',
+        'light-surface-variant': '#E0E2EA',
+        'light-on-surface-variant': '#43474D',
+        'light-outline': '#74777E',
+        'light-outline-variant': '#C3C6CE',
+        'light-inverse-surface': '#2F3032',
+        'light-inverse-on-surface': '#F2F0F3',
+        'light-inverse-primary': '#B0C9E8',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B0C9E8',
+        'dark-on-primary': '#19324B',
+        'dark-primary-container': '#102A43',
+        'dark-on-primary-container': '#D1E4FF',
+        'dark-secondary': '#BEC7D5',
+        'dark-on-secondary': '#29313C',
+        'dark-secondary-container': '#3F4753',
+        'dark-on-secondary-container': '#DAE3F1',
+        'dark-tertiary': '#E8C08C',
+        'dark-on-tertiary': '#442B04',
+        'dark-tertiary-container': '#3B2400',
+        'dark-on-tertiary-container': '#FFDDB4',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121315',
+        'dark-on-background': '#E3E2E4',
+        'dark-surface': '#121315',
+        'dark-surface-dim': '#121315',
+        'dark-surface-bright': '#38393B',
+        'dark-surface-container-lowest': '#0D0E10',
+        'dark-surface-container-low': '#1B1C1E',
+        'dark-surface-container': '#1F2022',
+        'dark-surface-container-high': '#292A2C',
+        'dark-surface-container-highest': '#343537',
+        'dark-on-surface': '#E3E2E4',
+        'dark-surface-variant': '#43474D',
+        'dark-on-surface-variant': '#C3C6CE',
+        'dark-outline': '#8D9198',
+        'dark-outline-variant': '#43474D',
+        'dark-inverse-surface': '#E3E2E4',
+        'dark-inverse-on-surface': '#2F3032',
+        'dark-inverse-primary': '#49607C',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-scrim/40 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Persistent Left Sidebar -->
+    <aside id="app-sidebar" aria-label="Primary Navigation" class="fixed inset-y-0 left-0 z-40 w-[260px] shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant/70 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- App Logo & Name -->
+        <div class="h-16 px-5 flex items-center justify-between border-b border-light-outline-variant/60">
+          <a href="../overview/Overview.html" class="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+            <span class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-headline text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">TruckTracker</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">RTO &amp; Fleet CRM</span>
+            </div>
+          </a>
+          <button type="button" class="lg:hidden p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low" aria-label="Close navigation" onclick="toggleSidebar(false)">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="p-3 flex flex-col gap-1" aria-label="Main Menu">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Dashboard</span>
+          </a>
+
+          <a href="../overview/Overview.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_upcoming</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Upcoming Renewal</span>
+          </a>
+
+          <a href="../clients/Clients.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Clients</span>
+          </a>
+
+          <a href="#vehicles" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-light-primary text-light-on-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">directions_bus</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Vehicles</span>
+          </a>
+
+          <a href="../renewal-reminder/RenewalReminder.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">notification_important</span>
+              <span class="font-label text-label-lg whitespace-nowrap" data-design-text-token="label-lg">Renewal Reminder</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-6 h-5 px-1.5 rounded-full bg-light-error-container text-light-on-error-container tabular-nums">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">18</span>
+            </span>
+          </a>
+
+        </nav>
+      </div>
+
+      <!-- Bottom Agency Profile, Logged-in User, Settings & Logout -->
+      <div class="p-3 border-t border-light-outline-variant/60 flex flex-col gap-2 bg-light-surface-container-low/50">
+        <div class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant/60">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-sm bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">domain</span>
+            </span>
+            <div class="min-w-0">
+              <p class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Shree Ganesh RTO</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Pune Zone • MH-12</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-3 py-1.5 flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0 font-label text-label-md" data-design-text-token="label-md">VD</span>
+          <div class="min-w-0 flex-1">
+            <p class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Vikram Deshmukh</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Senior RTO Agent</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 pt-1">
+          <a href="#settings" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-lowest hover:text-light-on-surface border border-transparent hover:border-light-outline-variant/60 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">settings</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Settings</span>
+          </a>
+          <button type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-error-container/60 hover:text-light-on-error-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">logout</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Logout</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Consistent Top Header -->
+      <header class="sticky top-0 z-20 h-16 bg-light-surface-container-lowest border-b border-light-outline-variant/70 px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" class="lg:hidden p-2 -ml-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low" aria-label="Open navigation" onclick="toggleSidebar(true)">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex flex-col">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-light-on-surface-variant">
+              <a href="../overview/Overview.html" class="font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Dashboard</a>
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span>
+              <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Vehicles</span>
+            </nav>
+            <h1 class="font-headline text-headline-md text-light-on-surface leading-tight" data-design-text-token="headline-md">Vehicles</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="hidden md:flex items-center relative w-72">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search client, MH-12-AB-1234, doc..." aria-label="Global search" class="w-full pl-9 pr-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant/70 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </div>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications (3 urgent renewals)" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread notifications" class="absolute top-2 right-2 inline-block w-2 h-2 rounded-full bg-light-error"></span>
+          </button>
+
+          <button type="button" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded border border-light-outline-variant/70 bg-light-surface-container-lowest hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">VD</span>
+            <span class="hidden sm:inline font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Vikram D.</span>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+
+        <!-- Page Intro & Primary Action -->
+        <section aria-label="Vehicles Header" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Vehicles</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Track registered commercial trucks, owner links, and per-vehicle compliance.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="openModal(&#39;modal-add-vehicle&#39;)" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Add Vehicle</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Fleet KPI Cards (4 Cards) -->
+        
+
+        <!-- Search, Filters & Vehicles Table -->
+        <section aria-label="Vehicle Directory" class="bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg flex flex-col">
+          <!-- Filter Bar -->
+          <div class="p-4 sm:px-5 border-b border-light-outline-variant/60 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="relative flex-1 max-w-md">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="vehicle-search" type="search" oninput="filterVehicles()" placeholder="Search by registration no, owner, or model..." aria-label="Search vehicles" class="w-full pl-9 pr-3 py-2 rounded bg-light-surface-container-low border border-light-outline-variant/70 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="flex items-center gap-2">
+                <label for="filter-status" class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-md">Status:</label>
+                <select id="filter-status" onchange="filterVehicles()" class="rounded border-light-outline-variant/70 bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface py-1.5 pl-3 pr-8 focus:border-light-primary focus:ring-light-primary">
+                  <option value="all">All Statuses</option>
+                  <option value="expired">Expired</option>
+                  <option value="expiring">Expiring Soon</option>
+                  <option value="valid">Compliant</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-2">
+                <label for="filter-type" class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-md">Owner:</label>
+                <select id="filter-type" onchange="filterVehicles()" class="rounded border-light-outline-variant/70 bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface py-1.5 pl-3 pr-8 focus:border-light-primary focus:ring-light-primary">
+                  <option value="all">All Clients</option>
+                  <option value="Individual">Individual</option>
+                  <option value="Business">Business</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vehicles Table -->
+          <div class="w-full overflow-x-auto">
+            <table class="w-full min-w-[920px] text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant/60 bg-light-surface-container-low/50">
+                  <th class="py-3 px-5 font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Vehicle</th>
+                  <th class="py-3 px-4 font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Owner / Client</th>
+                  <th class="py-3 px-4 font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Docs</th>
+                  <th class="py-3 px-4 font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Next Expiry</th>
+                  <th class="py-3 px-4 font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Status</th>
+                  <th class="py-3 px-5 font-label text-label-md text-light-on-surface-variant text-right" data-design-text-token="label-md">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant/50">
+                <tr class="vehicle-row hover:bg-light-surface-container-low/40" data-reg="mh-12-ab-1234" data-owner="amit more" data-model="tata prima 5530.s" data-status="expiring" data-type="Individual">
+                  <td class="py-3.5 px-5">
+                    <a href="VehicleDetail.html?reg=MH-12-AB-1234" class="font-mono text-mono-md text-light-primary hover:underline" data-design-text-token="mono-md">MH-12-AB-1234</a>
+                    <p class="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="body-sm">Tata Prima 5530.S • 10-Wheeler</p>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <a href="../client-detail/ClientDetail.html" class="font-label text-label-md text-light-on-surface hover:text-light-primary hover:underline whitespace-nowrap" data-design-text-token="label-md">Amit More</a>
+                    <p class="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="body-sm">CL-1001 • Individual</p>
+                  </td>
+                  <td class="py-3.5 px-4 font-label text-label-md text-light-on-surface tabular-nums whitespace-nowrap" data-design-text-token="label-md">4 Docs</td>
+                  <td class="py-3.5 px-4 font-body text-body-sm text-light-on-surface tabular-nums whitespace-nowrap" data-design-text-token="body-sm">PUC • 08 Dec 2026</td>
+                  <td class="py-3.5 px-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Expires Tomorrow</span>
+                  </td>
+                  <td class="py-3.5 px-5 text-right">
+                    <a href="VehicleDetail.html?reg=MH-12-AB-1234" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md whitespace-nowrap" data-design-text-token="label-md">Open Docs</a>
+                  </td>
+                </tr>
+
+                <tr class="vehicle-row hover:bg-light-surface-container-low/40" data-reg="mh-14-gh-9012" data-owner="rajeshwar transport" data-model="bharatbenz 3528c" data-status="expired" data-type="Business">
+                  <td class="py-3.5 px-5">
+                    <a href="VehicleDetail.html?reg=MH-14-GH-9012" class="font-mono text-mono-md text-light-primary hover:underline" data-design-text-token="mono-md">MH-14-GH-9012</a>
+                    <p class="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="body-sm">BharatBenz 3528C • Tipper</p>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <a href="../client-detail/ClientDetail.html" class="font-label text-label-md text-light-on-surface hover:text-light-primary hover:underline whitespace-nowrap" data-design-text-token="label-md">Rajeshwar Transport</a>
+                    <p class="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="body-sm">CL-1002 • Business</p>
+                  </td>
+                  <td class="py-3.5 px-4 font-label text-label-md text-light-on-surface tabular-nums whitespace-nowrap" data-design-text-token="label-md">4 Docs</td>
+                  <td class="py-3.5 px-4 font-body text-body-sm text-light-on-surface tabular-nums whitespace-nowrap" data-design-text-token="body-sm">Fitness • 04 Dec 2026</td>
+                  <td class="py-3.5 px-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">1 Expired</span>
+                  </td>
+                  <td class="py-3.5 px-5 text-right">
+                    <a href="VehicleDetail.html?reg=MH-14-GH-9012" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md whitespace-nowrap" data-design-text-token="label-md">Open Docs</a>
+                  </td>
+                </tr>
+
+                <tr class="vehicle-row hover:bg-light-surface-container-low/40" data-reg="mh-04-jk-4421" data-owner="sandeep kulkarni" data-model="eicher pro 6028" data-status="expiring" data-type="Individual">
+                  <td class="py-3.5 px-5">
+                    <a href="VehicleDetail.html?reg=MH-04-JK-4421" class="font-mono text-mono-md text-light-primary hover:underline" data-design-text-token="mono-md">MH-04-JK-4421</a>
+                    <p class="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="body-sm">Eicher Pro 6028 • Closed Body</p>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <a href="../client-detail/ClientDetail.html" class="font-label text-label-md text-light-on-surface hover:text-light-primary hover:underline whitespace-nowrap" data-design-text-token="label-md">Sandeep Kulkarni</a>
+                    <p class="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="body-sm">CL-1003 • Individual</p>
+                  </td>
+                  <td class="py-3.5 px-4 font-label text-label-md text-light-on-surface tabular-nums whitespace-nowrap" data-design-text-token="label-md">5 Docs</td>
+                  <td class="py-3.5 px-4 font-body text-body-sm text-light-on-surface tabular-nums whitespace-nowrap" data-design-text-token="body-sm">Permit • 14 Dec 2026</td>
+                  <td class="py-3.5 px-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">7 Days Left</span>
+                  </td>
+                  <td class="py-3.5 px-5 text-right">
+                    <a href="VehicleDetail.html?reg=MH-04-JK-4421" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md whitespace-nowrap" data-design-text-token="label-md">Open Docs</a>
+                  </td>
+                </tr>
+
+                <tr class="vehicle-row hover:bg-light-surface-container-low/40" data-reg="mh-12-cd-5678" data-owner="amit more" data-model="ashok leyland 4220" data-status="expiring" data-type="Individual">
+                  <td class="py-3.5 px-5">
+                    <a href="VehicleDetail.html?reg=MH-12-CD-5678" class="font-mono text-mono-md text-light-primary hover:underline" data-design-text-token="mono-md">MH-12-CD-5678</a>
+                    <p class="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="body-sm">Ashok Leyland 4220 • Multi-Axle</p>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <a href="../client-detail/ClientDetail.html" class="font-label text-label-md text-light-on-surface hover:text-light-primary hover:underline whitespace-nowrap" data-design-text-token="label-md">Amit More</a>
+                    <p class="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="body-sm">CL-1001 • Individual</p>
+                  </td>
+                  <td class="py-3.5 px-4 font-label text-label-md text-light-on-surface tabular-nums whitespace-nowrap" data-design-text-token="label-md">3 Docs</td>
+                  <td class="py-3.5 px-4 font-body text-body-sm text-light-on-surface tabular-nums whitespace-nowrap" data-design-text-token="body-sm">PUC • 24 Dec 2026</td>
+                  <td class="py-3.5 px-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">17 Days Left</span>
+                  </td>
+                  <td class="py-3.5 px-5 text-right">
+                    <a href="VehicleDetail.html?reg=MH-12-CD-5678" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md whitespace-nowrap" data-design-text-token="label-md">Open Docs</a>
+                  </td>
+                </tr>
+
+                <tr class="vehicle-row hover:bg-light-surface-container-low/40" data-reg="gj-05-bx-1120" data-owner="patil logistics pvt ltd" data-model="tata prima 5530.s" data-status="valid" data-type="Business">
+                  <td class="py-3.5 px-5">
+                    <a href="VehicleDetail.html?reg=GJ-05-BX-1120" class="font-mono text-mono-md text-light-primary hover:underline" data-design-text-token="mono-md">GJ-05-BX-1120</a>
+                    <p class="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="body-sm">Tata Prima 5530.S • Tractor Trailer</p>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <a href="../client-detail/ClientDetail.html" class="font-label text-label-md text-light-on-surface hover:text-light-primary hover:underline whitespace-nowrap" data-design-text-token="label-md">Patil Logistics Pvt Ltd</a>
+                    <p class="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="body-sm">CL-1004 • Business</p>
+                  </td>
+                  <td class="py-3.5 px-4 font-label text-label-md text-light-on-surface tabular-nums whitespace-nowrap" data-design-text-token="label-md">4 Docs</td>
+                  <td class="py-3.5 px-4 font-body text-body-sm text-light-on-surface tabular-nums whitespace-nowrap" data-design-text-token="body-sm">PUC • 27 Feb 2027</td>
+                  <td class="py-3.5 px-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">All Valid</span>
+                  </td>
+                  <td class="py-3.5 px-5 text-right">
+                    <a href="VehicleDetail.html?reg=GJ-05-BX-1120" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md whitespace-nowrap" data-design-text-token="label-md">Open Docs</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="px-5 py-3.5 border-t border-light-outline-variant/60 flex items-center justify-between gap-4">
+            <p id="vehicle-count-label" class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Showing 5 of 412 vehicles</p>
+            <div class="flex items-center gap-2">
+              <button type="button" disabled class="px-3 py-1.5 rounded border border-light-outline-variant/60 bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md cursor-not-allowed" data-design-text-token="label-md">Previous</button>
+              <button type="button" class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md" data-design-text-token="label-md">Next</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Vehicle Modal -->
+  <div id="modal-add-vehicle" class="fixed inset-0 z-50 hidden items-center justify-center bg-light-scrim/40 p-4" role="dialog" aria-modal="true" aria-labelledby="modal-add-vehicle-title">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl w-full max-w-lg shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-light-outline-variant/60 flex items-center justify-between">
+        <h3 id="modal-add-vehicle-title" class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Add New Vehicle</h3>
+        <button type="button" onclick="closeModal(&#39;modal-add-vehicle&#39;)" aria-label="Close modal" class="p-1 rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form onsubmit="event.preventDefault(); closeModal(&#39;modal-add-vehicle&#39;);" class="p-6 flex flex-col gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label for="veh-reg" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Registration Number</label>
+            <input id="veh-reg" type="text" placeholder="MH-12-AB-1234" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-light-primary" required>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="veh-owner" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Client / Owner</label>
+            <select id="veh-owner" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+              <option>Amit More (CL-1001)</option>
+              <option>Rajeshwar Transport (CL-1002)</option>
+              <option>Sandeep Kulkarni (CL-1003)</option>
+              <option>Patil Logistics Pvt Ltd (CL-1004)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label for="veh-model" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Make &amp; Model</label>
+            <input id="veh-model" type="text" placeholder="Tata Prima 5530.S" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary" required>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="veh-class" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Vehicle Class</label>
+            <input id="veh-class" type="text" placeholder="10-Wheeler HGV" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+          </div>
+        </div>
+        <div class="pt-3 border-t border-light-outline-variant/60 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeModal(&#39;modal-add-vehicle&#39;)" class="px-4 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg" data-design-text-token="label-lg">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg" data-design-text-token="label-lg">Save Vehicle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Vehicle Document Inspect Dialog -->
+  <div id="modal-vehicle-detail" class="fixed inset-0 z-50 hidden items-center justify-center bg-light-scrim/40 p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="vd-reg">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl w-full max-w-2xl shadow-sm overflow-hidden my-auto">
+      <div class="px-6 py-4 border-b border-light-outline-variant/60 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="vd-reg" class="font-mono text-mono-md text-light-primary bg-light-surface-container-low px-2.5 py-0.5 rounded border border-light-outline-variant/60" data-design-text-token="mono-md">MH-12-AB-1234</span>
+          <h3 id="vd-owner" class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Amit More</h3>
+        </div>
+        <button type="button" onclick="closeModal(&#39;modal-vehicle-detail&#39;)" aria-label="Close vehicle documents" class="p-1 rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="p-6 flex flex-col gap-4">
+        <p id="vd-model" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Tata Prima 5530.S • 2021 • 10-Wheeler HGV</p>
+        <div class="border border-light-outline-variant/70 rounded-lg overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-light-surface-container-low/70 border-b border-light-outline-variant/60">
+                <th class="py-2.5 px-4 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Document</th>
+                <th class="py-2.5 px-4 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Expiry Date</th>
+                <th class="py-2.5 px-4 font-label text-label-sm text-light-on-surface-variant text-right" data-design-text-token="label-sm">Status</th>
+              </tr>
+            </thead>
+            <tbody id="vd-docs-body" class="divide-y divide-light-outline-variant/50"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="px-6 py-3.5 border-t border-light-outline-variant/60 bg-light-surface-container-low/40 flex items-center justify-between gap-3">
+        <a href="../client-detail/ClientDetail.html" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">Open Client Details Page</a>
+        <button type="button" onclick="closeModal(&#39;modal-vehicle-detail&#39;)" class="px-4 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md" data-design-text-token="label-md">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var vehicleDocsMap = {
+      'MH-12-AB-1234': {
+        owner: 'Amit More', model: 'Tata Prima 5530.S • 2021 • 10-Wheeler HGV',
+        docs: [
+          { type: 'PUC Certificate', expiry: '08 Dec 2026', badge: 'Expires Tomorrow', cls: 'bg-light-error-container text-light-on-error-container' },
+          { type: 'Insurance', expiry: '11 Dec 2026', badge: '4 Days Left', cls: 'bg-warning-container text-on-warning-container' },
+          { type: 'Fitness Certificate', expiry: '18 Feb 2027', badge: 'Valid', cls: 'bg-success-container text-on-success-container' },
+          { type: 'Registration Certificate (RC)', expiry: '14 Aug 2031', badge: 'Valid', cls: 'bg-success-container text-on-success-container' }
+        ]
+      },
+      'MH-14-GH-9012': {
+        owner: 'Rajeshwar Transport', model: 'BharatBenz 3528C • 2020 • Heavy Tipper',
+        docs: [
+          { type: 'Fitness Certificate', expiry: '04 Dec 2026', badge: 'Expired (3d ago)', cls: 'bg-light-error-container text-light-on-error-container' },
+          { type: 'Goods Carriage Permit', expiry: '08 Dec 2026', badge: 'Expires Tomorrow', cls: 'bg-light-error-container text-light-on-error-container' },
+          { type: 'PUC Certificate', expiry: '10 Mar 2027', badge: 'Valid', cls: 'bg-success-container text-on-success-container' },
+          { type: 'Registration Certificate (RC)', expiry: '02 Jun 2030', badge: 'Valid', cls: 'bg-success-container text-on-success-container' }
+        ]
+      },
+      'MH-04-JK-4421': {
+        owner: 'Sandeep Kulkarni', model: 'Eicher Pro 6028 • 2021 • Closed Body Truck',
+        docs: [
+          { type: 'Goods Carriage Permit', expiry: '14 Dec 2026', badge: '7 Days Left', cls: 'bg-warning-container text-on-warning-container' },
+          { type: 'PUC Certificate', expiry: '28 Jan 2027', badge: 'Valid', cls: 'bg-success-container text-on-success-container' },
+          { type: 'Insurance', expiry: '19 May 2027', badge: 'Valid', cls: 'bg-success-container text-on-success-container' }
+        ]
+      },
+      'MH-12-CD-5678': {
+        owner: 'Amit More', model: 'Ashok Leyland 4220 • 2022 • Multi-Axle Truck',
+        docs: [
+          { type: 'PUC Certificate', expiry: '24 Dec 2026', badge: '17 Days Left', cls: 'bg-warning-container text-on-warning-container' },
+          { type: 'Insurance', expiry: '05 Apr 2027', badge: 'Valid', cls: 'bg-success-container text-on-success-container' },
+          { type: 'Registration Certificate (RC)', expiry: '22 Nov 2032', badge: 'Valid', cls: 'bg-success-container text-on-success-container' }
+        ]
+      },
+      'GJ-05-BX-1120': {
+        owner: 'Patil Logistics Pvt Ltd', model: 'Tata Prima 5530.S • 2023 • Tractor Trailer',
+        docs: [
+          { type: 'PUC Certificate', expiry: '27 Feb 2027', badge: 'Valid', cls: 'bg-success-container text-on-success-container' },
+          { type: 'Insurance', expiry: '09 Jul 2027', badge: 'Valid', cls: 'bg-success-container text-on-success-container' },
+          { type: 'Registration Certificate (RC)', expiry: '11 Aug 2032', badge: 'Valid', cls: 'bg-success-container text-on-success-container' }
+        ]
+      }
+    };
+
+    function toggleSidebar(open) {
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+    function openModal(id) {
+      var el = document.getElementById(id);
+      if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+    }
+    function closeModal(id) {
+      var el = document.getElementById(id);
+      if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+    }
+    function openVehicleModal(reg) {
+      var v = vehicleDocsMap[reg] || vehicleDocsMap['MH-12-AB-1234'];
+      document.getElementById('vd-reg').textContent = reg;
+      document.getElementById('vd-owner').textContent = v.owner;
+      document.getElementById('vd-model').textContent = v.model;
+      document.getElementById('vd-docs-body').innerHTML = v.docs.map(function(d) {
+        return '<tr><td class="py-2.5 px-4 font-label text-label-md text-light-on-surface" data-design-text-token="label-md">' + d.type + '</td>' +
+          '<td class="py-2.5 px-4 font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">' + d.expiry + '</td>' +
+          '<td class="py-2.5 px-4 text-right"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-sm whitespace-nowrap ' + d.cls + '" data-design-text-token="label-sm">' + d.badge + '</span></td></tr>';
+      }).join('');
+      openModal('modal-vehicle-detail');
+    }
+    function filterVehicles() {
+      var q = (document.getElementById('vehicle-search').value || '').toLowerCase();
+      var st = document.getElementById('filter-status').value;
+      var tp = document.getElementById('filter-type').value;
+      var rows = document.querySelectorAll('.vehicle-row');
+      var shown = 0;
+      rows.forEach(function(r) {
+        var reg = r.getAttribute('data-reg') || '';
+        var owner = r.getAttribute('data-owner') || '';
+        var model = r.getAttribute('data-model') || '';
+        var rowSt = r.getAttribute('data-status') || '';
+        var rowTp = r.getAttribute('data-type') || '';
+        var matchQ = !q || reg.indexOf(q) !== -1 || owner.indexOf(q) !== -1 || model.indexOf(q) !== -1;
+        var matchSt = st === 'all' || rowSt === st;
+        var matchTp = tp === 'all' || rowTp === tp;
+        if (matchQ && matchSt && matchTp) {
+          r.classList.remove('hidden');
+          shown++;
+        } else {
+          r.classList.add('hidden');
+        }
+      });
+      document.getElementById('vehicle-count-label').textContent = 'Showing ' + shown + ' of 412 vehicles';
+    }
+  </script>
+
+
+</body></html>

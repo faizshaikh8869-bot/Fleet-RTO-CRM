@@ -1,26 +1,310 @@
 @import "tailwindcss";
 
+/* =============================================================================
+ * FleetIndia — Quiet Ledger Design System Tokens
+ * ============================================================================= */
 :root {
+  /* Canvas / ink */
   --background: #ffffff;
+  --surface: #ffffff;
   --foreground: #171717;
+  --muted: #fafafa;
+  --muted-2: #f4f4f5;
+  --muted-foreground: #737373;
+  --border: #e5e5e5;
+  --border-soft: #efefef;
+  --border-strong: #d4d4d4;
+  --input: #e5e5e5;
+
+  /* Accent — Develop Blue (primary action colour) */
+  --accent: #0a72ef;
+  --accent-hover: #0857c2;
+  --accent-foreground: #ffffff;
+  --accent-subtle: #e6f0fe;
+
+  /* Status */
+  --danger: #ff5b4f;
+  --danger-subtle: #fff1f0;
+  --danger-border: #ffd6d2;
+  --warning: #b45309;
+  --warning-subtle: #fffbeb;
+  --warning-border: #fde68a;
+  --warning-dot: #f59e0b;
+  --success: #15803d;
+  --success-subtle: #f0fdf4;
+  --success-border: #bbf7d0;
+  --sky: #0369a1;
+  --sky-subtle: #f0f9ff;
+
+  /* Needs attention — Preview Pink */
+  --highlight: #de1d8d;
+  --highlight-subtle: #fdf0f8;
+  --highlight-border: #f9c9e5;
+
+  /* AI — violet */
+  --ai: #6d4aff;
+  --ai-subtle: #f1edff;
+
+  /* Rail / focus / scrim */
+  --rail: #ffffff;
+  --rail-elevated: #fafafa;
+  --rail-foreground: #171717;
+  --rail-muted: #737373;
+  --ring: hsla(212, 100%, 48%, 1);
+  --scrim: rgba(10, 10, 10, 0.3);
+
+  /* Radius — Quiet Ledger: 8 controls, 14 cards, pill chips */
+  --radius-xs: 4px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 14px;
+  --radius-pill: 9999px;
+  --control-height: 36px;
+  --control-height-dense: 28px;
+
+  /* Motion */
+  --motion-fast: 120ms;
+  --motion-med: 180ms;
+  --motion-slow: 280ms;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Elevation — hairline cards; shadow only for floating UI */
+  --shadow-border: none;
+  --shadow-border-elevated: 0px 8px 24px rgba(0, 0, 0, 0.08);
+
+  /* Typography stacks */
+  --font-sans: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui,
+    sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (prefers-reduced-motion: reduce) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --motion-fast: 0ms;
+    --motion-med: 0ms;
+    --motion-slow: 0ms;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  /* Map Quiet Ledger tokens into Tailwind utilities */
+  --color-success: var(--success);
+  --color-on-success: #ffffff;
+  --color-success-container: var(--success-subtle);
+  --color-on-success-container: var(--success);
+
+  --color-warning: var(--warning);
+  --color-on-warning: #ffffff;
+  --color-warning-container: var(--warning-subtle);
+  --color-on-warning-container: var(--warning);
+
+  --color-pending: var(--sky);
+  --color-on-pending: #ffffff;
+  --color-pending-container: var(--sky-subtle);
+  --color-on-pending-container: var(--sky);
+
+  --color-light-primary: var(--accent);
+  --color-light-on-primary: var(--accent-foreground);
+  --color-light-primary-container: var(--accent-hover);
+  --color-light-on-primary-container: var(--accent-subtle);
+
+  --color-light-secondary: var(--muted-foreground);
+  --color-light-on-secondary: #ffffff;
+  --color-light-secondary-container: var(--muted-2);
+  --color-light-on-secondary-container: var(--foreground);
+
+  --color-light-error: var(--danger);
+  --color-light-on-error: #ffffff;
+  --color-light-error-container: var(--danger-subtle);
+  --color-on-error-container: var(--danger);
+  --color-light-on-error-container: var(--danger);
+
+  --color-light-background: var(--background);
+  --color-light-on-background: var(--foreground);
+  --color-light-surface: var(--background);
+  --color-light-surface-container-lowest: var(--surface);
+  --color-light-surface-container-low: var(--muted);
+  --color-light-surface-container: var(--muted-2);
+  --color-light-surface-container-high: var(--muted-2);
+  --color-light-surface-container-highest: var(--border);
+  --color-light-on-surface: var(--foreground);
+  --color-light-surface-variant: var(--muted-2);
+  --color-light-on-surface-variant: var(--muted-foreground);
+  --color-light-outline: var(--border-strong);
+  --color-light-outline-variant: var(--border);
+  --color-light-scrim: #0a0a0a;
+
+  /* Border Radii */
+  --radius: var(--radius-md);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-xl);
+  --radius-xl: var(--radius-xl);
+
+  /* Typography */
+  --font-display: var(--font-sans);
+  --font-headline: var(--font-sans);
+  --font-title: var(--font-sans);
+  --font-body: var(--font-sans);
+  --font-label: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  /* Quiet Ledger Type Scale */
+  --text-display-md: 28px;
+  --text-display-md--line-height: 36px;
+  --text-display-md--letter-spacing: -0.02em;
+  --text-display-md--font-weight: 700;
+
+  --text-headline-lg: 24px;
+  --text-headline-lg--line-height: 32px;
+  --text-headline-lg--letter-spacing: -0.02em;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-md: 18px;
+  --text-headline-md--line-height: 26px;
+  --text-headline-md--letter-spacing: -0.015em;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-md: 14px;
+  --text-title-md--line-height: 20px;
+  --text-title-md--letter-spacing: -0.01em;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 14px;
+  --text-body-lg--line-height: 20px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 13.5px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 12.5px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-lg: 13.5px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 500;
+
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--font-weight: 500;
+
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.04em;
+  --text-label-sm--font-weight: 600;
+
+  --text-mono-md: 12.5px;
+  --text-mono-md--line-height: 18px;
+  --text-mono-md--font-weight: 500;
+
+  --transition-duration-state-change: var(--motion-fast);
+  --transition-duration-surface-enter: var(--motion-med);
+  --transition-duration-surface-exit: var(--motion-fast);
+  --ease-state-change: var(--motion-ease);
+  --ease-surface-enter: var(--motion-ease);
+  --ease-surface-exit: var(--motion-ease);
+}
+
+/* Base layer: hairlines, tabular numbers, light-only Quiet Ledger canvas */
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: var(--border);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    line-height: 20px;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Quiet Ledger Cards: 1px hairline border, 14px radius, zero shadow on page cards */
+.crm-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+}
+
+.crm-card-interactive {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  transition: border-color var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease);
+}
+
+.crm-card-interactive:hover {
+  border-color: var(--border-strong);
+  background-color: var(--muted);
+}
+
+/* Quiet Ledger Motion Keyframes */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes content-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-rise {
+  animation: rise var(--motion-med) var(--motion-ease) both;
+}
+
+.animate-popover {
+  animation: popover-in var(--motion-fast) var(--motion-ease) both;
+}
+
+.material-symbols-outlined,
+.material-symbols-rounded,
+.material-symbols-sharp,
+.material-icons {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
 }

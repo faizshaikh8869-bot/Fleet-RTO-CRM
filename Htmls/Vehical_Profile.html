@@ -1,0 +1,843 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vehicle Profile — Truck Document Tracker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'pending': '#334E68',
+        'on-pending': '#FFFFFF',
+        'pending-container': '#E2E8F0',
+        'on-pending-container': '#1E293B',
+        'light-primary': '#00152A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#102A43',
+        'light-on-primary-container': '#D1E4FF',
+        'light-secondary': '#565F6B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D8E0EF',
+        'light-on-secondary-container': '#141C26',
+        'light-tertiary': '#201100',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#3B2400',
+        'light-on-tertiary-container': '#FFDDB4',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9FB',
+        'light-on-background': '#1B1C1E',
+        'light-surface': '#FAF9FB',
+        'light-surface-dim': '#DBD9DC',
+        'light-surface-bright': '#FAF9FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F5',
+        'light-surface-container': '#EFEDF0',
+        'light-surface-container-high': '#E9E8EA',
+        'light-surface-container-highest': '#E3E2E4',
+        'light-on-surface': '#1B1C1E',
+        'light-surface-variant': '#E0E2EA',
+        'light-on-surface-variant': '#43474D',
+        'light-outline': '#74777E',
+        'light-outline-variant': '#C3C6CE',
+        'light-inverse-surface': '#2F3032',
+        'light-inverse-on-surface': '#F2F0F3',
+        'light-inverse-primary': '#B0C9E8',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B0C9E8',
+        'dark-on-primary': '#19324B',
+        'dark-primary-container': '#102A43',
+        'dark-on-primary-container': '#D1E4FF',
+        'dark-secondary': '#BEC7D5',
+        'dark-on-secondary': '#29313C',
+        'dark-secondary-container': '#3F4753',
+        'dark-on-secondary-container': '#DAE3F1',
+        'dark-tertiary': '#E8C08C',
+        'dark-on-tertiary': '#442B04',
+        'dark-tertiary-container': '#3B2400',
+        'dark-on-tertiary-container': '#FFDDB4',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121315',
+        'dark-on-background': '#E3E2E4',
+        'dark-surface': '#121315',
+        'dark-surface-dim': '#121315',
+        'dark-surface-bright': '#38393B',
+        'dark-surface-container-lowest': '#0D0E10',
+        'dark-surface-container-low': '#1B1C1E',
+        'dark-surface-container': '#1F2022',
+        'dark-surface-container-high': '#292A2C',
+        'dark-surface-container-highest': '#343537',
+        'dark-on-surface': '#E3E2E4',
+        'dark-surface-variant': '#43474D',
+        'dark-on-surface-variant': '#C3C6CE',
+        'dark-outline': '#8D9198',
+        'dark-outline-variant': '#43474D',
+        'dark-inverse-surface': '#E3E2E4',
+        'dark-inverse-on-surface': '#2F3032',
+        'dark-inverse-primary': '#49607C',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-scrim/40 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Persistent Left Sidebar -->
+    <aside id="app-sidebar" aria-label="Primary Navigation" class="fixed inset-y-0 left-0 z-40 w-[260px] shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant/70 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-16 px-5 flex items-center justify-between border-b border-light-outline-variant/60">
+          <a href="../overview/Overview.html" class="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+            <span class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-headline text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">TruckTracker</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">RTO &amp; Fleet CRM</span>
+            </div>
+          </a>
+          <button type="button" class="lg:hidden p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low" aria-label="Close navigation" onclick="toggleSidebar(false)">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <nav class="p-3 flex flex-col gap-1" aria-label="Main Menu">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Dashboard</span>
+          </a>
+
+          <a href="../overview/Overview.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_upcoming</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Upcoming Renewal</span>
+          </a>
+
+          <a href="../clients/Clients.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Clients</span>
+          </a>
+
+          <a href="Vehicles.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-light-primary text-light-on-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">directions_bus</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Vehicles</span>
+          </a>
+
+          <a href="../renewal-reminder/RenewalReminder.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">notification_important</span>
+              <span class="font-label text-label-lg whitespace-nowrap" data-design-text-token="label-lg">Renewal Reminder</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-6 h-5 px-1.5 rounded-full bg-light-error-container text-light-on-error-container tabular-nums">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">18</span>
+            </span>
+          </a>
+
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-light-outline-variant/60 flex flex-col gap-2 bg-light-surface-container-low/50">
+        <div class="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant/60">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-sm bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">domain</span>
+            </span>
+            <div class="min-w-0">
+              <p class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Shree Ganesh RTO</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Pune Zone • MH-12</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-3 py-1.5 flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0 font-label text-label-md" data-design-text-token="label-md">VD</span>
+          <div class="min-w-0 flex-1">
+            <p class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Vikram Deshmukh</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Senior RTO Agent</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 pt-1">
+          <a href="#settings" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-lowest hover:text-light-on-surface border border-transparent hover:border-light-outline-variant/60 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">settings</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Settings</span>
+          </a>
+          <button type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-error-container/60 hover:text-light-on-error-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">logout</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Logout</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Contextual Top Header -->
+      <header class="sticky top-0 z-20 h-16 bg-light-surface-container-lowest border-b border-light-outline-variant/70 px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" class="lg:hidden p-2 -ml-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low" aria-label="Open navigation" onclick="toggleSidebar(true)">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+          <a href="Vehicles.html" aria-label="Back to Vehicles" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant/70 bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          </a>
+          <div class="flex flex-col min-w-0">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-light-on-surface-variant">
+              <a href="../overview/Overview.html" class="hidden sm:inline font-label text-label-sm hover:text-light-on-surface" data-design-text-token="label-sm">Dashboard</a>
+              <span class="hidden sm:inline material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span>
+              <a href="Vehicles.html" class="font-label text-label-sm hover:text-light-on-surface whitespace-nowrap" data-design-text-token="label-sm">Vehicles</a>
+              <span class="material-symbols-outlined text-[14px] shrink-0" aria-hidden="true">chevron_right</span>
+              <span id="hdr-veh-reg" class="font-mono text-mono-md text-light-on-surface whitespace-nowrap" data-design-text-token="mono-md">MH-12-AB-1234</span>
+            </nav>
+            <h1 class="font-headline text-headline-md text-light-on-surface leading-tight truncate" data-design-text-token="headline-md">Vehicle Profile</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="hidden md:flex items-center relative w-72">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search client, MH-12-AB-1234, doc..." aria-label="Global search" class="w-full pl-9 pr-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant/70 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </div>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications (3 urgent renewals)" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread notifications" class="absolute top-2 right-2 inline-block w-2 h-2 rounded-full bg-light-error"></span>
+          </button>
+
+          <button type="button" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded border border-light-outline-variant/70 bg-light-surface-container-lowest hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">VD</span>
+            <span class="hidden sm:inline font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Vikram D.</span>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+
+        <!-- Top Vehicle Bar & Switcher -->
+        <section aria-label="Vehicle Header" class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <span id="veh-reg-pill" class="font-mono text-mono-md text-light-primary bg-light-surface-container-lowest px-3 py-1 rounded border border-light-outline-variant/70" data-design-text-token="mono-md">MH-12-AB-1234</span>
+            <h2 id="veh-title" class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Tata Prima 5530.S</h2>
+            <span id="veh-status-pill" class="px-2.5 py-0.5 rounded-full font-label text-label-sm whitespace-nowrap bg-warning-container text-on-warning-container" data-design-text-token="label-sm">2 Expiring Soon</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <label for="veh-switcher" class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-md">Switch Truck:</label>
+              <select id="veh-switcher" onchange="selectVehicleProfile(this.value)" class="min-w-0 rounded border-light-outline-variant/70 bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface py-1.5 pl-3 pr-8 focus:border-light-primary focus:ring-light-primary">
+                <option value="MH-12-AB-1234">MH-12-AB-1234 (Amit More)</option>
+                <option value="MH-12-CD-5678">MH-12-CD-5678 (Amit More)</option>
+                <option value="MH-14-GH-9012">MH-14-GH-9012 (Rajeshwar Transport)</option>
+              </select>
+            </div>
+            <a href="../document-detail/DocumentDetail.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">autorenew</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Renew Next Due</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Vehicle Hero Profile: Truck Image + Owner & Technical Specs -->
+        <section aria-label="Vehicle Photo and Specifications" class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+
+          <!-- Left (5 cols): Vehicle Photograph Card -->
+          <article class="xl:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg p-4 flex flex-col justify-between gap-3">
+            <div class="relative overflow-hidden rounded-lg border border-light-outline-variant/60 bg-light-surface-container-low">
+              
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <div>
+                <p class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Verified Fleet Photo</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Captured during Pune RTO inspection</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-light-surface-container-low border border-light-outline-variant/60 font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">MH-12</span>
+            </div>
+          </article>
+
+          <!-- Right (7 cols): Owner Link + RTO Technical Specifications -->
+          <article class="xl:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg p-5 flex flex-col justify-between gap-5">
+            <!-- Owner / Client Strip -->
+            <div class="p-4 rounded-lg bg-light-surface-container-low/70 border border-light-outline-variant/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-10 h-10 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">AM</span>
+                <div class="min-w-0">
+                  <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Registered Owner / Client</p>
+                  <p id="veh-owner-name" class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Amit More (CL-1001)</p>
+                  <p id="veh-owner-contact" class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">+91 98230 11452 • Nigdi, Pune</p>
+                </div>
+              </div>
+              <a href="../client-detail/ClientDetail.html" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low font-label text-label-md text-light-primary shrink-0 whitespace-nowrap" data-design-text-token="label-md">
+                <span>Open Client Profile</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+
+            <!-- RTO Specifications Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div class="p-3 rounded bg-light-surface-container-low/50 border border-light-outline-variant/50">
+                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Chassis Number</p>
+                <p id="spec-chassis" class="font-mono text-mono-md text-light-on-surface mt-1 truncate" data-design-text-token="mono-md">MAT448021M3P10492</p>
+              </div>
+              <div class="p-3 rounded bg-light-surface-container-low/50 border border-light-outline-variant/50">
+                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Engine Number</p>
+                <p id="spec-engine" class="font-mono text-mono-md text-light-on-surface mt-1 truncate" data-design-text-token="mono-md">B67250A21104821</p>
+              </div>
+              <div class="p-3 rounded bg-light-surface-container-low/50 border border-light-outline-variant/50">
+                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Vehicle Class</p>
+                <p id="spec-class" class="font-body text-body-sm text-light-on-surface mt-1" data-design-text-token="body-sm">10-Wheeler HGV</p>
+              </div>
+              <div class="p-3 rounded bg-light-surface-container-low/50 border border-light-outline-variant/50">
+                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">GVW / Capacity</p>
+                <p id="spec-gvw" class="font-body text-body-sm text-light-on-surface tabular-nums mt-1" data-design-text-token="body-sm">55,000 kg</p>
+              </div>
+              <div class="p-3 rounded bg-light-surface-container-low/50 border border-light-outline-variant/50">
+                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Registering RTO</p>
+                <p id="spec-rto" class="font-body text-body-sm text-light-on-surface mt-1" data-design-text-token="body-sm">Pune RTO (MH-12)</p>
+              </div>
+              <div class="p-3 rounded bg-light-surface-container-low/50 border border-light-outline-variant/50">
+                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Fuel &amp; Emission</p>
+                <p id="spec-fuel" class="font-body text-body-sm text-light-on-surface mt-1" data-design-text-token="body-sm">Diesel • BS-VI</p>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Isolated Vehicle Documents + Activity Log -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+          <!-- Vehicle Documents Card Grid (8 cols) -->
+          <section aria-label="Vehicle Documents" class="xl:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg flex flex-col">
+            <div class="p-4 sm:px-5 border-b border-light-outline-variant/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Vehicle Documents</h3>
+                  <span id="vp-docs-count" class="px-2 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant/60 font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">4 Docs</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Click any document card to view its scan, validity, and full details</p>
+              </div>
+              <button type="button" onclick="openAddDocModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-md">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                <span>Add Document</span>
+              </button>
+            </div>
+
+            <!-- Card Grid -->
+            <div id="vp-docs-grid" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Populated by renderVehicleDocs() -->
+            </div>
+          </section>
+
+          <!-- RTO History & Notes (4 cols) -->
+          <section aria-label="RTO Activity Log" class="xl:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg p-5 flex flex-col gap-4">
+            <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">RTO &amp; Renewal Log</h3>
+            <ul class="flex flex-col gap-3.5">
+              <li class="flex items-start gap-3">
+                <span class="w-2 h-2 rounded-full bg-light-error mt-2 shrink-0" aria-hidden="true"></span>
+                <div>
+                  <p class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">PUC 1-Day Alert Queued</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">07 Dec 2026 • System reminder</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-2 h-2 rounded-full bg-success mt-2 shrink-0" aria-hidden="true"></span>
+                <div>
+                  <p class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Fitness Certificate Renewed</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">18 Feb 2025 • Valid for 2 years</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-2 h-2 rounded-full bg-light-primary mt-2 shrink-0" aria-hidden="true"></span>
+                <div>
+                  <p class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Truck Registered in CRM</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">14 Aug 2021 • Added by Vikram D.</p>
+                </div>
+              </li>
+            </ul>
+          </section>
+
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Document Detail Modal (Image + Full Details + Validity + Remove) -->
+  <div id="doc-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-light-scrim/50" role="dialog" aria-modal="true" aria-labelledby="modal-doc-title">
+    <div class="w-full max-w-2xl bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-xl shadow-xl overflow-hidden flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-light-outline-variant/60 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-lg bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span>
+          </span>
+          <div class="min-w-0">
+            <h3 id="modal-doc-title" class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">PUC Certificate</h3>
+            <p id="modal-doc-veh" class="font-mono text-mono-md text-light-on-surface-variant" data-design-text-token="mono-md">MH-12-AB-1234</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="modal-doc-badge" class="px-2.5 py-0.5 rounded-full font-label text-label-sm whitespace-nowrap bg-warning-container text-on-warning-container" data-design-text-token="label-sm">Expires Tomorrow</span>
+          <button type="button" onclick="closeDocModal()" class="p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low" aria-label="Close document modal">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+        <!-- Document Scan Image -->
+        <div class="md:col-span-5 flex flex-col gap-2">
+          <div class="rounded-lg border border-light-outline-variant/70 bg-light-surface-container-low overflow-hidden">
+            <img id="modal-doc-img" src="https://lh3.googleusercontent.com/aida/ALJJyrC3oKDD427sx3Z9fYwO7cMjInzNw5cQwNnUxnNG4YoyqKzoNO1AggGq9OFvKE0zMOPRkVz21syXscFH2sv3ZLzQlWnd1yulUrEf_DqsExS3iNz8N0Y66UAu91mSrHPNIspduMGn5irG1oFshWhtSs_OlJKGIhz8vrt0c3heav_3ZOXDiHTJtyc8qrVoPE_LeLj273lXyqkEkbQH1v3A-OPsoo5RAeX6JB_N6MffJ-o1VufS3zIUA-HfLb6NMg" alt="Scanned RTO vehicle document preview" class="w-full h-56 object-cover">
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant text-center" data-design-text-token="body-sm">Verified Scanned Copy</p>
+        </div>
+
+        <!-- Document Details & Validity -->
+        <div class="md:col-span-7 flex flex-col gap-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded bg-light-surface-container-low/60 border border-light-outline-variant/50">
+              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Document Number</p>
+              <p id="modal-doc-no" class="font-mono text-mono-md text-light-on-surface mt-1 truncate" data-design-text-token="mono-md">PUC-MH12-99210</p>
+            </div>
+            <div class="p-3 rounded bg-light-surface-container-low/60 border border-light-outline-variant/50">
+              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Issued Date</p>
+              <p id="modal-doc-issued" class="font-body text-body-sm text-light-on-surface tabular-nums mt-1" data-design-text-token="body-sm">09 Dec 2025</p>
+            </div>
+            <div class="p-3 rounded bg-light-surface-container-low/60 border border-light-outline-variant/50">
+              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Valid Until (Validity)</p>
+              <p id="modal-doc-expiry" class="font-label text-label-md text-light-on-surface tabular-nums mt-1" data-design-text-token="label-md">08 Dec 2026</p>
+            </div>
+            <div class="p-3 rounded bg-light-surface-container-low/60 border border-light-outline-variant/50">
+              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Validity Period</p>
+              <p id="modal-doc-validity" class="font-body text-body-sm text-light-on-surface mt-1" data-design-text-token="body-sm">1 Year</p>
+            </div>
+          </div>
+
+          <div class="p-3 rounded bg-light-surface-container-low/60 border border-light-outline-variant/50">
+            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Issuing Authority</p>
+            <p id="modal-doc-authority" class="font-body text-body-sm text-light-on-surface mt-1" data-design-text-token="body-sm">MahaPUC Center, Pune (MH-12)</p>
+          </div>
+
+          <div class="p-3 rounded bg-light-surface-container-low/60 border border-light-outline-variant/50">
+            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Verification &amp; Notes</p>
+            <p id="modal-doc-notes" class="font-body text-body-sm text-light-on-surface mt-1" data-design-text-token="body-sm">Digitally verified against Vahan 4.0 portal.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 border-t border-light-outline-variant/60 bg-light-surface-container-low/40 flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="removeActiveModalDoc()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-light-error/40 bg-light-error-container/40 text-light-on-error-container hover:bg-light-error-container font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+          <span>Remove Document</span>
+        </button>
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="closeDocModal()" class="px-4 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Close</button>
+          <a href="../document-detail/DocumentDetail.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">autorenew</span>
+            <span>Renew Document</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Document Modal -->
+  <div id="add-doc-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-light-scrim/50" role="dialog" aria-modal="true" aria-labelledby="add-doc-modal-title">
+    <form onsubmit="submitNewDoc(event)" class="w-full max-w-lg bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-xl shadow-xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 border-b border-light-outline-variant/60 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+          </span>
+          <h3 id="add-doc-modal-title" class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Add Vehicle Document</h3>
+        </div>
+        <button type="button" onclick="closeAddDocModal()" class="p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low" aria-label="Close add document modal">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="p-5 flex flex-col gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="new-doc-type" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Document Type</label>
+            <select id="new-doc-type" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+              <option>PUC Certificate</option>
+              <option>Insurance</option>
+              <option>Fitness Certificate</option>
+              <option>Goods Carriage Permit</option>
+              <option>Road Tax</option>
+              <option>Registration Certificate (RC)</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="new-doc-no" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Document Number</label>
+            <input id="new-doc-no" type="text" placeholder="e.g. RT-MH12-77412" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-light-primary" required>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="new-doc-issued" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Issued Date</label>
+            <input id="new-doc-issued" type="date" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary" required>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="new-doc-expiry" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Valid Until (Expiry)</label>
+            <input id="new-doc-expiry" type="date" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary" required>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="new-doc-authority" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Issuing Authority</label>
+          <input id="new-doc-authority" type="text" placeholder="e.g. Pune RTO (MH-12)" class="rounded border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary" required>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="new-doc-file" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Upload Document Image / Scan</label>
+          <input id="new-doc-file" type="file" accept="image/*,.pdf" class="rounded border border-light-outline-variant bg-light-surface-container-low/40 p-2 font-body text-body-sm text-light-on-surface">
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-light-outline-variant/60 bg-light-surface-container-low/40 flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closeAddDocModal()" class="px-4 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Cancel</button>
+        <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+          <span>Save Document</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script data-stitch-original-script="a2399965db69afb0===../../images/rto_document_scan.jpg|||a2399965db69afb0===../../images/rto_document_scan.jpg|||a2399965db69afb0===../../images/rto_document_scan.jpg|||a2399965db69afb0===../../images/rto_document_scan.jpg|||a2399965db69afb0===../../images/rto_document_scan.jpg|||a2399965db69afb0===../../images/rto_document_scan.jpg|||a2399965db69afb0===../../images/rto_document_scan.jpg|||a2399965db69afb0===../../images/rto_document_scan.jpg|||a2399965db69afb0===../../images/rto_document_scan.jpg|||a2399965db69afb0===../../images/rto_document_scan.jpg|||a2399965db69afb0===../../images/rto_document_scan.jpg|||a2399965db69afb0===../../images/rto_document_scan.jpg|||a2399965db69afb0===../../images/rto_document_scan.jpg">
+    var currentReg = 'MH-12-AB-1234';
+    var activeDocIndex = -1;
+
+    var vehicleProfiles = {
+      'MH-12-AB-1234': {
+        model: 'Tata Prima 5530.S',
+        status: '2 Expiring Soon',
+        statusCls: 'bg-warning-container text-on-warning-container',
+        owner: 'Amit More (CL-1001)',
+        contact: '+91 98230 11452 • Nigdi, Pune',
+        chassis: 'MAT448021M3P10492',
+        engine: 'B67250A21104821',
+        vclass: '10-Wheeler HGV',
+        gvw: '55,000 kg',
+        rto: 'Pune RTO (MH-12)',
+        fuel: 'Diesel • BS-VI',
+        docs: [
+          { type: 'PUC Certificate', icon: 'eco', no: 'PUC-MH12-99210', issued: '09 Dec 2025', expiry: '08 Dec 2026', validity: '1 Year', authority: 'MahaPUC Center, Pune (MH-12)', notes: 'Emission test passed. 1-day renewal alert active.', badge: 'Expires Tomorrow', cls: 'bg-light-error-container text-light-on-error-container', img: 'https://lh3.googleusercontent.com/aida/ALJJyrC3oKDD427sx3Z9fYwO7cMjInzNw5cQwNnUxnNG4YoyqKzoNO1AggGq9OFvKE0zMOPRkVz21syXscFH2sv3ZLzQlWnd1yulUrEf_DqsExS3iNz8N0Y66UAu91mSrHPNIspduMGn5irG1oFshWhtSs_OlJKGIhz8vrt0c3heav_3ZOXDiHTJtyc8qrVoPE_LeLj273lXyqkEkbQH1v3A-OPsoo5RAeX6JB_N6MffJ-o1VufS3zIUA-HfLb6NMg' },
+          { type: 'Insurance', icon: 'shield', no: 'ICICI-CV-448120', issued: '12 Dec 2025', expiry: '11 Dec 2026', validity: '1 Year', authority: 'ICICI Lombard General Insurance', notes: 'Comprehensive commercial vehicle policy with zero depreciation.', badge: '4 Days Left', cls: 'bg-warning-container text-on-warning-container', img: 'https://lh3.googleusercontent.com/aida/ALJJyrC3oKDD427sx3Z9fYwO7cMjInzNw5cQwNnUxnNG4YoyqKzoNO1AggGq9OFvKE0zMOPRkVz21syXscFH2sv3ZLzQlWnd1yulUrEf_DqsExS3iNz8N0Y66UAu91mSrHPNIspduMGn5irG1oFshWhtSs_OlJKGIhz8vrt0c3heav_3ZOXDiHTJtyc8qrVoPE_LeLj273lXyqkEkbQH1v3A-OPsoo5RAeX6JB_N6MffJ-o1VufS3zIUA-HfLb6NMg' },
+          { type: 'Fitness Certificate', icon: 'verified', no: 'FC-MH12-2025-881', issued: '18 Feb 2025', expiry: '18 Feb 2027', validity: '2 Years', authority: 'Pune RTO Inspection Track (MH-12)', notes: 'Form 38 fitness inspection verified by RTO inspector.', badge: 'Valid', cls: 'bg-success-container text-on-success-container', img: 'https://lh3.googleusercontent.com/aida/ALJJyrC3oKDD427sx3Z9fYwO7cMjInzNw5cQwNnUxnNG4YoyqKzoNO1AggGq9OFvKE0zMOPRkVz21syXscFH2sv3ZLzQlWnd1yulUrEf_DqsExS3iNz8N0Y66UAu91mSrHPNIspduMGn5irG1oFshWhtSs_OlJKGIhz8vrt0c3heav_3ZOXDiHTJtyc8qrVoPE_LeLj273lXyqkEkbQH1v3A-OPsoo5RAeX6JB_N6MffJ-o1VufS3zIUA-HfLb6NMg' },
+          { type: 'Registration Certificate (RC)', icon: 'badge', no: 'MH12AB1234-RC', issued: '14 Aug 2016', expiry: '14 Aug 2031', validity: '15 Years', authority: 'Pune RTO (MH-12)', notes: 'Smart card RC verified against Vahan 4.0 database.', badge: 'Valid', cls: 'bg-success-container text-on-success-container', img: 'https://lh3.googleusercontent.com/aida/ALJJyrC3oKDD427sx3Z9fYwO7cMjInzNw5cQwNnUxnNG4YoyqKzoNO1AggGq9OFvKE0zMOPRkVz21syXscFH2sv3ZLzQlWnd1yulUrEf_DqsExS3iNz8N0Y66UAu91mSrHPNIspduMGn5irG1oFshWhtSs_OlJKGIhz8vrt0c3heav_3ZOXDiHTJtyc8qrVoPE_LeLj273lXyqkEkbQH1v3A-OPsoo5RAeX6JB_N6MffJ-o1VufS3zIUA-HfLb6NMg' }
+        ]
+      },
+      'MH-12-CD-5678': {
+        model: 'Ashok Leyland 4220',
+        status: '1 Expiring Soon',
+        statusCls: 'bg-warning-container text-on-warning-container',
+        owner: 'Amit More (CL-1001)',
+        contact: '+91 98230 11452 • Nigdi, Pune',
+        chassis: 'MB1A3DYC6NPG88214',
+        engine: 'NHPZ118402',
+        vclass: 'Multi-Axle Truck',
+        gvw: '42,000 kg',
+        rto: 'Pune RTO (MH-12)',
+        fuel: 'Diesel • BS-VI',
+        docs: [
+          { type: 'PUC Certificate', icon: 'eco', no: 'PUC-MH12-77419', issued: '25 Dec 2025', expiry: '24 Dec 2026', validity: '1 Year', authority: 'MahaPUC Center, Nigdi', notes: 'Diesel smoke density within BS-VI limits.', badge: '17 Days Left', cls: 'bg-warning-container text-on-warning-container', img: 'https://lh3.googleusercontent.com/aida/ALJJyrC3oKDD427sx3Z9fYwO7cMjInzNw5cQwNnUxnNG4YoyqKzoNO1AggGq9OFvKE0zMOPRkVz21syXscFH2sv3ZLzQlWnd1yulUrEf_DqsExS3iNz8N0Y66UAu91mSrHPNIspduMGn5irG1oFshWhtSs_OlJKGIhz8vrt0c3heav_3ZOXDiHTJtyc8qrVoPE_LeLj273lXyqkEkbQH1v3A-OPsoo5RAeX6JB_N6MffJ-o1VufS3zIUA-HfLb6NMg' },
+          { type: 'Insurance', icon: 'shield', no: 'HDFC-CV-992014', issued: '06 Apr 2026', expiry: '05 Apr 2027', validity: '1 Year', authority: 'HDFC ERGO General Insurance', notes: 'Third-party + Own Damage commercial cover.', badge: 'Valid', cls: 'bg-success-container text-on-success-container', img: 'https://lh3.googleusercontent.com/aida/ALJJyrC3oKDD427sx3Z9fYwO7cMjInzNw5cQwNnUxnNG4YoyqKzoNO1AggGq9OFvKE0zMOPRkVz21syXscFH2sv3ZLzQlWnd1yulUrEf_DqsExS3iNz8N0Y66UAu91mSrHPNIspduMGn5irG1oFshWhtSs_OlJKGIhz8vrt0c3heav_3ZOXDiHTJtyc8qrVoPE_LeLj273lXyqkEkbQH1v3A-OPsoo5RAeX6JB_N6MffJ-o1VufS3zIUA-HfLb6NMg' },
+          { type: 'Registration Certificate (RC)', icon: 'badge', no: 'MH12CD5678-RC', issued: '22 Nov 2017', expiry: '22 Nov 2032', validity: '15 Years', authority: 'Pune RTO (MH-12)', notes: 'Hypothecation cleared and updated.', badge: 'Valid', cls: 'bg-success-container text-on-success-container', img: 'https://lh3.googleusercontent.com/aida/ALJJyrC3oKDD427sx3Z9fYwO7cMjInzNw5cQwNnUxnNG4YoyqKzoNO1AggGq9OFvKE0zMOPRkVz21syXscFH2sv3ZLzQlWnd1yulUrEf_DqsExS3iNz8N0Y66UAu91mSrHPNIspduMGn5irG1oFshWhtSs_OlJKGIhz8vrt0c3heav_3ZOXDiHTJtyc8qrVoPE_LeLj273lXyqkEkbQH1v3A-OPsoo5RAeX6JB_N6MffJ-o1VufS3zIUA-HfLb6NMg' }
+        ]
+      },
+      'MH-14-GH-9012': {
+        model: 'BharatBenz 3528C',
+        status: '1 Expired',
+        statusCls: 'bg-light-error-container text-light-on-error-container',
+        owner: 'Rajeshwar Transport (CL-1002)',
+        contact: '+91 98500 77412 • Pimpri-Chinchwad',
+        chassis: 'MEC2451CGLP091284',
+        engine: 'OM9261140291',
+        vclass: 'Heavy Tipper',
+        gvw: '35,000 kg',
+        rto: 'Pimpri-Chinchwad (MH-14)',
+        fuel: 'Diesel • BS-VI',
+        docs: [
+          { type: 'Fitness Certificate', icon: 'verified', no: 'FC-MH14-10982', issued: '05 Dec 2024', expiry: '04 Dec 2026', validity: '2 Years', authority: 'Pimpri-Chinchwad RTO (MH-14)', notes: 'Expired 3 days ago; inspection slot pending.', badge: 'Expired (3d ago)', cls: 'bg-light-error-container text-light-on-error-container', img: 'https://lh3.googleusercontent.com/aida/ALJJyrC3oKDD427sx3Z9fYwO7cMjInzNw5cQwNnUxnNG4YoyqKzoNO1AggGq9OFvKE0zMOPRkVz21syXscFH2sv3ZLzQlWnd1yulUrEf_DqsExS3iNz8N0Y66UAu91mSrHPNIspduMGn5irG1oFshWhtSs_OlJKGIhz8vrt0c3heav_3ZOXDiHTJtyc8qrVoPE_LeLj273lXyqkEkbQH1v3A-OPsoo5RAeX6JB_N6MffJ-o1VufS3zIUA-HfLb6NMg' },
+          { type: 'Goods Carriage Permit', icon: 'local_shipping', no: 'GCP-MH14-5521', issued: '09 Dec 2021', expiry: '08 Dec 2026', validity: '5 Years', authority: 'State Transport Authority, Maharashtra', notes: 'National goods permit renewal ready for filing.', badge: 'Expires Tomorrow', cls: 'bg-light-error-container text-light-on-error-container', img: 'https://lh3.googleusercontent.com/aida/ALJJyrC3oKDD427sx3Z9fYwO7cMjInzNw5cQwNnUxnNG4YoyqKzoNO1AggGq9OFvKE0zMOPRkVz21syXscFH2sv3ZLzQlWnd1yulUrEf_DqsExS3iNz8N0Y66UAu91mSrHPNIspduMGn5irG1oFshWhtSs_OlJKGIhz8vrt0c3heav_3ZOXDiHTJtyc8qrVoPE_LeLj273lXyqkEkbQH1v3A-OPsoo5RAeX6JB_N6MffJ-o1VufS3zIUA-HfLb6NMg' },
+          { type: 'PUC Certificate', icon: 'eco', no: 'PUC-MH14-66201', issued: '11 Mar 2026', expiry: '10 Mar 2027', validity: '1 Year', authority: 'PCMC Authorized PUC', notes: 'Verified emission certificate.', badge: 'Valid', cls: 'bg-success-container text-on-success-container', img: 'https://lh3.googleusercontent.com/aida/ALJJyrC3oKDD427sx3Z9fYwO7cMjInzNw5cQwNnUxnNG4YoyqKzoNO1AggGq9OFvKE0zMOPRkVz21syXscFH2sv3ZLzQlWnd1yulUrEf_DqsExS3iNz8N0Y66UAu91mSrHPNIspduMGn5irG1oFshWhtSs_OlJKGIhz8vrt0c3heav_3ZOXDiHTJtyc8qrVoPE_LeLj273lXyqkEkbQH1v3A-OPsoo5RAeX6JB_N6MffJ-o1VufS3zIUA-HfLb6NMg' },
+          { type: 'Registration Certificate (RC)', icon: 'badge', no: 'MH14GH9012-RC', issued: '02 Jun 2015', expiry: '02 Jun 2030', validity: '15 Years', authority: 'Pimpri-Chinchwad RTO (MH-14)', notes: 'Original RC verified.', badge: 'Valid', cls: 'bg-success-container text-on-success-container', img: 'https://lh3.googleusercontent.com/aida/ALJJyrC3oKDD427sx3Z9fYwO7cMjInzNw5cQwNnUxnNG4YoyqKzoNO1AggGq9OFvKE0zMOPRkVz21syXscFH2sv3ZLzQlWnd1yulUrEf_DqsExS3iNz8N0Y66UAu91mSrHPNIspduMGn5irG1oFshWhtSs_OlJKGIhz8vrt0c3heav_3ZOXDiHTJtyc8qrVoPE_LeLj273lXyqkEkbQH1v3A-OPsoo5RAeX6JB_N6MffJ-o1VufS3zIUA-HfLb6NMg' }
+        ]
+      }
+    };
+
+    function toggleSidebar(open) {
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function renderVehicleDocs() {
+      var v = vehicleProfiles[currentReg];
+      if (!v) return;
+      document.getElementById('vp-docs-count').textContent = v.docs.length + (v.docs.length === 1 ? ' Doc' : ' Docs');
+      var grid = document.getElementById('vp-docs-grid');
+      if (v.docs.length === 0) {
+        grid.innerHTML = '<div class="sm:col-span-2 p-8 rounded-lg border border-dashed border-light-outline-variant text-center flex flex-col items-center gap-2">' +
+          '<span class="material-symbols-outlined text-[28px] text-light-on-surface-variant" aria-hidden="true">folder_off</span>' +
+          '<p class="font-label text-label-md text-light-on-surface">No documents attached to this vehicle</p>' +
+          '<p class="font-body text-body-sm text-light-on-surface-variant">Use Add Document above to upload RC, Insurance, PUC, or Fitness certificates.</p>' +
+        '</div>';
+        return;
+      }
+
+      grid.innerHTML = v.docs.map(function(d, idx) {
+        return '<article onclick="openDocModal(' + idx + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openDocModal(' + idx + ');}" tabindex="0" role="button" class="group rounded-lg border border-light-outline-variant/70 bg-light-surface-container-low/40 hover:bg-light-surface-container-low hover:border-light-primary/60 p-4 flex flex-col justify-between gap-3 cursor-pointer transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="w-9 h-9 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 text-light-primary flex items-center justify-center shrink-0">' +
+              '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">' + (d.icon || 'description') + '</span>' +
+            '</span>' +
+            '<span class="px-2.5 py-0.5 rounded-full font-label text-label-sm whitespace-nowrap shrink-0 ' + d.cls + '" data-design-text-token="label-sm">' + d.badge + '</span>' +
+          '</div>' +
+          '<div class="min-w-0">' +
+            '<h4 class="font-headline text-title-sm text-light-on-surface group-hover:text-light-primary" data-design-text-token="title-sm">' + d.type + '</h4>' +
+            '<p class="font-mono text-mono-md text-light-on-surface-variant mt-0.5" data-design-text-token="mono-md">' + d.no + '</p>' +
+          '</div>' +
+          '<div class="flex items-center justify-between gap-2 pt-2.5 border-t border-light-outline-variant/50">' +
+            '<div>' +
+              '<p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Valid Until</p>' +
+              '<p class="font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">' + d.expiry + '</p>' +
+            '</div>' +
+            '<div class="flex items-center gap-2">' +
+              '<span class="inline-flex items-center gap-1 font-label text-label-sm text-light-primary whitespace-nowrap" data-design-text-token="label-sm">' +
+                '<span>View Scan</span>' +
+                '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>' +
+              '</span>' +
+              '<button type="button" onclick="event.stopPropagation(); removeVehicleDoc(' + idx + ')" aria-label="Remove ' + d.type + '" class="p-1.5 rounded text-light-on-surface-variant hover:bg-light-error-container/70 hover:text-light-on-error-container transition-colors">' +
+                '<span class="material-symbols-outlined text-[17px]" aria-hidden="true">delete</span>' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+
+    function selectVehicleProfile(reg) {
+      currentReg = reg;
+      var v = vehicleProfiles[reg];
+      if (!v) return;
+      document.getElementById('hdr-veh-reg').textContent = reg;
+      document.getElementById('veh-reg-pill').textContent = reg;
+      document.getElementById('veh-title').textContent = v.model;
+      var st = document.getElementById('veh-status-pill');
+      st.textContent = v.status;
+      st.className = 'px-2.5 py-0.5 rounded-full font-label text-label-sm whitespace-nowrap ' + v.statusCls;
+      document.getElementById('veh-owner-name').textContent = v.owner;
+      document.getElementById('veh-owner-contact').textContent = v.contact;
+      document.getElementById('spec-chassis').textContent = v.chassis;
+      document.getElementById('spec-engine').textContent = v.engine;
+      document.getElementById('spec-class').textContent = v.vclass;
+      document.getElementById('spec-gvw').textContent = v.gvw;
+      document.getElementById('spec-rto').textContent = v.rto;
+      document.getElementById('spec-fuel').textContent = v.fuel;
+      renderVehicleDocs();
+    }
+
+    function openDocModal(idx) {
+      var v = vehicleProfiles[currentReg];
+      if (!v || !v.docs[idx]) return;
+      activeDocIndex = idx;
+      var d = v.docs[idx];
+      document.getElementById('modal-doc-title').textContent = d.type;
+      document.getElementById('modal-doc-veh').textContent = currentReg;
+      var badge = document.getElementById('modal-doc-badge');
+      badge.textContent = d.badge;
+      badge.className = 'px-2.5 py-0.5 rounded-full font-label text-label-sm whitespace-nowrap ' + d.cls;
+      document.getElementById('modal-doc-img').src = d.img || 'https://lh3.googleusercontent.com/aida/ALJJyrC3oKDD427sx3Z9fYwO7cMjInzNw5cQwNnUxnNG4YoyqKzoNO1AggGq9OFvKE0zMOPRkVz21syXscFH2sv3ZLzQlWnd1yulUrEf_DqsExS3iNz8N0Y66UAu91mSrHPNIspduMGn5irG1oFshWhtSs_OlJKGIhz8vrt0c3heav_3ZOXDiHTJtyc8qrVoPE_LeLj273lXyqkEkbQH1v3A-OPsoo5RAeX6JB_N6MffJ-o1VufS3zIUA-HfLb6NMg';
+      document.getElementById('modal-doc-no').textContent = d.no;
+      document.getElementById('modal-doc-issued').textContent = d.issued || '—';
+      document.getElementById('modal-doc-expiry').textContent = d.expiry;
+      document.getElementById('modal-doc-validity').textContent = d.validity || '1 Year';
+      document.getElementById('modal-doc-authority').textContent = d.authority || 'Pune RTO (MH-12)';
+      document.getElementById('modal-doc-notes').textContent = d.notes || 'Digitally verified RTO record.';
+      var modal = document.getElementById('doc-detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDocModal() {
+      var modal = document.getElementById('doc-detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeDocIndex = -1;
+    }
+
+    function removeVehicleDoc(idx) {
+      var v = vehicleProfiles[currentReg];
+      if (!v) return;
+      v.docs.splice(idx, 1);
+      renderVehicleDocs();
+    }
+
+    function removeActiveModalDoc() {
+      if (activeDocIndex >= 0) {
+        removeVehicleDoc(activeDocIndex);
+      }
+      closeDocModal();
+    }
+
+    function openAddDocModal() {
+      var modal = document.getElementById('add-doc-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddDocModal() {
+      var modal = document.getElementById('add-doc-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitNewDoc(e) {
+      e.preventDefault();
+      var v = vehicleProfiles[currentReg];
+      if (!v) return;
+      var type = document.getElementById('new-doc-type').value;
+      var no = document.getElementById('new-doc-no').value.trim();
+      var issuedRaw = document.getElementById('new-doc-issued').value;
+      var expiryRaw = document.getElementById('new-doc-expiry').value;
+      var authority = document.getElementById('new-doc-authority').value.trim();
+      var fileInput = document.getElementById('new-doc-file');
+      var imgUrl = 'https://lh3.googleusercontent.com/aida/ALJJyrC3oKDD427sx3Z9fYwO7cMjInzNw5cQwNnUxnNG4YoyqKzoNO1AggGq9OFvKE0zMOPRkVz21syXscFH2sv3ZLzQlWnd1yulUrEf_DqsExS3iNz8N0Y66UAu91mSrHPNIspduMGn5irG1oFshWhtSs_OlJKGIhz8vrt0c3heav_3ZOXDiHTJtyc8qrVoPE_LeLj273lXyqkEkbQH1v3A-OPsoo5RAeX6JB_N6MffJ-o1VufS3zIUA-HfLb6NMg';
+      if (fileInput.files && fileInput.files[0] && fileInput.files[0].type.indexOf('image/') === 0) {
+        imgUrl = URL.createObjectURL(fileInput.files[0]);
+      }
+
+      var fmtDate = function(iso) {
+        if (!iso) return '—';
+        var dt = new Date(iso + 'T00:00:00');
+        return dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      };
+
+      v.docs.unshift({
+        type: type,
+        icon: 'description',
+        no: no || 'DOC-NEW-001',
+        issued: fmtDate(issuedRaw),
+        expiry: fmtDate(expiryRaw),
+        validity: 'Custom Validity',
+        authority: authority || 'Pune RTO (MH-12)',
+        notes: 'Newly uploaded to vehicle profile.',
+        badge: 'Valid',
+        cls: 'bg-success-container text-on-success-container',
+        img: imgUrl
+      });
+
+      e.target.reset();
+      closeAddDocModal();
+      renderVehicleDocs();
+    }
+
+    var urlParams = new URLSearchParams(window.location.search);
+    var initialReg = urlParams.get('reg');
+    if (initialReg && vehicleProfiles[initialReg]) {
+      var switcher = document.getElementById('veh-switcher');
+      if (switcher) switcher.value = initialReg;
+      selectVehicleProfile(initialReg);
+    } else {
+      selectVehicleProfile('MH-12-AB-1234');
+    }
+  </script>
+
+</body></html>

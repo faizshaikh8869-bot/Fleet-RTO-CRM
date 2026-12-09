@@ -1,0 +1,231 @@
+// Multi-Tenant RTO Agent CRM — Prisma 7 Schema
+// Runtime and migration database URLs are configured in prisma.config.ts (never hardcode secrets here).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  STAFF
+}
+
+enum CustomerType {
+  INDIVIDUAL
+  BUSINESS
+}
+
+enum AgentDocumentType {
+  IDENTITY_PROOF
+  PAN_CARD
+  ADDRESS_PROOF
+  BUSINESS_PROOF
+  RTO_AUTHORIZATION
+  GST_REGISTRATION
+}
+
+enum VehicleDocumentType {
+  RC
+  INSURANCE
+  FITNESS_CERTIFICATE
+  PUC
+  PERMIT
+  ROAD_TAX
+}
+
+enum RecordStatus {
+  valid
+  expiring_soon
+  expired
+  pending
+  under_review
+  missing
+  not_provided
+}
+
+enum ReminderStatus {
+  SCHEDULED
+  SENT
+  FAILED
+  CANCELLED
+}
+
+model Tenant {
+  id                  String       @id @default(cuid())
+  agentId             String       @unique
+  agencyName          String
+  ownerName           String
+  phone               String
+  email               String
+  primaryRTO          String
+  serviceArea         String
+  status              RecordStatus @default(pending)
+  profileCompleteness Int          @default(0)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  users            User[]
+  agentDocuments   AgentDocument[]
+  clients          Client[]
+  vehicles         Vehicle[]
+  vehicleDocuments VehicleDocument[]
+  reminderRules    ReminderRule[]
+  reminders        Reminder[]
+}
+
+model User {
+  id         String   @id @default(cuid())
+  tenantId   String
+  authUserId String   @unique
+  name       String
+  email      String
+  phone      String?
+  role       UserRole @default(STAFF)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
+}
+
+model AgentDocument {
+  id             String            @id @default(cuid())
+  tenantId       String
+  documentType   AgentDocumentType
+  documentName   String
+  documentNumber String?
+  filePath       String?
+  status         RecordStatus      @default(pending)
+  required       Boolean           @default(true)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, documentType])
+  @@index([tenantId])
+}
+
+model Client {
+  id           String       @id @default(cuid())
+  tenantId     String
+  clientId     String
+  name         String
+  phone        String
+  email        String?
+  city         String
+  address      String?
+  pan          String?
+  customerType CustomerType @default(INDIVIDUAL)
+  notes        String?
+  // Note: totalVehicles is derived from the `vehicles` relation, never stored.
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  vehicles Vehicle[]
+
+  @@unique([tenantId, clientId])
+  @@index([tenantId])
+  @@index([tenantId, name])
+}
+
+model Vehicle {
+  id                 String       @id @default(cuid())
+  tenantId           String
+  clientId           String
+  vehicleId          String
+  registrationNumber String
+  manufacturer       String
+  model              String
+  vehicleType        String
+  manufacturingYear  Int
+  fuelType           String
+  grossVehicleWeight String
+  status             RecordStatus @default(valid)
+  imageUrl           String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  tenant    Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  client    Client            @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  documents VehicleDocument[]
+
+  @@unique([tenantId, vehicleId])
+  @@unique([tenantId, registrationNumber])
+  @@index([tenantId])
+  @@index([tenantId, clientId])
+}
+
+model VehicleDocument {
+  id               String              @id @default(cuid())
+  tenantId         String
+  vehicleId        String
+  documentType     VehicleDocumentType
+  documentNumber   String
+  issueDate        DateTime?
+  expiryDate       DateTime
+  issuingAuthority String?
+  filePath         String?
+  // Note: Runtime status is ALWAYS computed from expiryDate; stored status is fallback metadata only.
+  status           RecordStatus        @default(valid)
+  isCurrent        Boolean             @default(true)
+  replacedById     String?             @unique
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  tenant     Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  vehicle    Vehicle           @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  replacedBy VehicleDocument?  @relation("DocumentRenewalHistory", fields: [replacedById], references: [id], onDelete: SetNull)
+  replaces   VehicleDocument?  @relation("DocumentRenewalHistory")
+  reminders  Reminder[]
+
+  @@index([tenantId])
+  @@index([tenantId, vehicleId])
+  @@index([tenantId, expiryDate])
+  @@index([tenantId, documentType])
+}
+
+model ReminderRule {
+  id               String   @id @default(cuid())
+  tenantId         String
+  name             String
+  daysBeforeExpiry Int
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  reminders Reminder[]
+
+  @@unique([tenantId, daysBeforeExpiry])
+  @@index([tenantId])
+}
+
+model Reminder {
+  id                String         @id @default(cuid())
+  tenantId          String
+  ruleId            String
+  vehicleDocumentId String
+  scheduledFor      DateTime
+  status            ReminderStatus @default(SCHEDULED)
+  errorMessage      String?
+  sentAt            DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  rule            ReminderRule    @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  vehicleDocument VehicleDocument @relation(fields: [vehicleDocumentId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([tenantId, status, scheduledFor])
+  @@index([tenantId, vehicleDocumentId])
+}
