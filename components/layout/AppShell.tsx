@@ -42,7 +42,7 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen flex bg-light-surface">
+    <div className="min-h-screen flex bg-[var(--background)] overflow-x-hidden">
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -57,7 +57,7 @@ export function AppShell({
           searchQuery={searchQuery}
           onSearchChange={onSearchChange}
         />
-        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+        <main className="flex-1 min-w-0 p-3.5 sm:p-6 max-w-[1440px] w-full mx-auto flex flex-col gap-5 sm:gap-6">
           {children}
         </main>
       </div>

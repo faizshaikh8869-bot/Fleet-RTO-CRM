@@ -86,8 +86,8 @@ export function VehicleProfileView({
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 w-full lg:w-auto">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 min-w-0 w-full sm:w-auto">
             <label
               htmlFor="veh-switcher"
               className="font-label text-label-md text-light-on-surface-variant whitespace-nowrap"
@@ -98,7 +98,7 @@ export function VehicleProfileView({
               id="veh-switcher"
               value={vehicle.registrationNorm}
               onChange={(e) => router.push(`/vehicles/${e.target.value}`)}
-              className="min-w-0 rounded border border-light-outline-variant/70 bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface py-1.5 pl-3 pr-8 focus:border-light-primary focus:ring-light-primary"
+              className="w-full sm:w-auto min-w-0 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] font-body text-body-sm text-[var(--foreground)] h-9 pl-3 pr-8 focus:border-[var(--accent)] focus:ring-[var(--accent)]"
             >
               {allVehicles.map((v) => (
                 <option key={v.id} value={v.registrationNorm}>
@@ -110,7 +110,7 @@ export function VehicleProfileView({
           {nextDueDoc && (
             <Link
               href={`/documents/${nextDueDoc.id}`}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change whitespace-nowrap"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-9 px-4 rounded-[8px] bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-colors duration-state-change ease-state-change whitespace-nowrap"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 autorenew
@@ -188,7 +188,7 @@ export function VehicleProfileView({
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
             <div className="p-3 rounded bg-light-surface-container-low/50 border border-light-outline-variant/50">
               <p className="font-label text-label-sm text-light-on-surface-variant">
                 Chassis Number

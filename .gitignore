@@ -24,6 +24,10 @@
 .DS_Store
 *.pem
 
+# local reference assets (design bundle + exported HTML mockups)
+/FleetIndia-QuietLedger-full/
+/Htmls/
+
 # debug
 npm-debug.log*
 yarn-debug.log*

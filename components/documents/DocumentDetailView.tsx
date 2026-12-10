@@ -108,8 +108,8 @@ export function DocumentDetailView({
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 w-full lg:w-auto">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 min-w-0 w-full sm:w-auto">
             <label
               htmlFor="doc-switcher"
               className="font-label text-label-md text-light-on-surface-variant whitespace-nowrap"
@@ -120,7 +120,7 @@ export function DocumentDetailView({
               id="doc-switcher"
               value={doc.id}
               onChange={(e) => router.push(`/documents/${e.target.value}`)}
-              className="min-w-0 rounded border border-light-outline-variant/70 bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface py-1.5 pl-3 pr-8 focus:border-light-primary focus:ring-light-primary"
+              className="w-full sm:w-auto min-w-0 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] font-body text-body-sm text-[var(--foreground)] h-9 pl-3 pr-8 focus:border-[var(--accent)] focus:ring-[var(--accent)]"
             >
               {allDocs.slice(0, 8).map((item) => (
                 <option key={item.doc.id} value={item.doc.id}>

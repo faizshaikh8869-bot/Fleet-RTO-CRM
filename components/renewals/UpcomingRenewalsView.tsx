@@ -161,12 +161,12 @@ export function UpcomingRenewalsView({ cards }: UpcomingRenewalsViewProps) {
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
           <select
             aria-label="Filter by priority"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="h-9 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] font-label text-label-md text-[var(--muted-foreground)] pl-3 pr-7 focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
+            className="flex-1 sm:flex-none h-9 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] font-label text-label-md text-[var(--muted-foreground)] pl-3 pr-7 focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
           >
             <option value="all">Filter: All Priorities</option>
             <option value="Critical">Critical Only</option>
@@ -192,14 +192,14 @@ export function UpcomingRenewalsView({ cards }: UpcomingRenewalsViewProps) {
       {/* 4-Column Renewals Kanban Board */}
       <section
         aria-label="Document Expiry Board"
-        className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 xl:gap-4 items-start"
       >
         {EXPIRY_COLUMNS.map((col) => {
           const colCards = filteredCards.filter((c) => c.bucket === col.bucket);
           return (
             <div
               key={col.bucket}
-              className="bg-light-surface-container-low/75 border border-light-outline-variant/50 rounded-xl p-3 flex flex-col gap-3"
+              className="min-w-0 bg-[var(--muted)] border border-[var(--border)] rounded-[14px] p-2.5 xl:p-3 flex flex-col gap-3"
             >
               <header className="px-1 py-1 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -308,7 +308,7 @@ export function UpcomingRenewalsView({ cards }: UpcomingRenewalsViewProps) {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 xl:gap-4 items-start">
           {WORKFLOW_COLUMNS.map((wcol) => {
             const stageCards = filteredCards.filter(
               (c) => c.workflowStage === wcol.stage
@@ -316,7 +316,7 @@ export function UpcomingRenewalsView({ cards }: UpcomingRenewalsViewProps) {
             return (
               <div
                 key={wcol.stage}
-                className="bg-light-surface-container-low/75 border border-light-outline-variant/50 rounded-xl p-3 flex flex-col gap-2.5"
+                className="min-w-0 bg-[var(--muted)] border border-[var(--border)] rounded-[14px] p-2.5 xl:p-3 flex flex-col gap-2.5"
               >
                 <header className="px-1 py-1 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">

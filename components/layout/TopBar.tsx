@@ -30,6 +30,7 @@ export function TopBar({
   const router = useRouter();
   const [localSearch, setLocalSearch] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
   const effectiveSearch = searchQuery ?? localSearch;
@@ -107,62 +108,74 @@ export function TopBar({
   ];
 
   return (
-    <header className="sticky top-0 z-20 h-16 bg-light-surface-container-lowest border-b border-light-outline-variant/70 px-4 sm:px-6 flex items-center justify-between gap-4">
-      <div className="flex items-center gap-3 min-w-0">
-        <button
-          type="button"
-          className="lg:hidden p-2 -ml-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"
-          aria-label="Open navigation"
-          onClick={onOpenSidebar}
-        >
-          <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
-            menu
-          </span>
-        </button>
-        <div className="flex flex-col min-w-0">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex items-center gap-1.5 text-light-on-surface-variant"
+    <header className="sticky top-0 z-20 bg-[var(--surface)] border-b border-[var(--border)]">
+      <div className="h-16 px-3.5 sm:px-6 flex items-center justify-between gap-3 sm:gap-4">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <button
+            type="button"
+            className="lg:hidden p-2 -ml-1.5 rounded-[8px] text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
+            aria-label="Open navigation"
+            onClick={onOpenSidebar}
           >
-            {crumbs.map((crumb, idx) => {
-              const isLast = idx === crumbs.length - 1;
-              return (
-                <span key={`${crumb.label}-${idx}`} className="inline-flex items-center gap-1.5">
-                  {idx > 0 && (
-                    <span
-                      className="material-symbols-outlined text-[14px]"
-                      aria-hidden="true"
-                    >
-                      chevron_right
-                    </span>
-                  )}
-                  {crumb.href && !isLast ? (
-                    <Link
-                      href={crumb.href}
-                      className="font-label text-label-sm hover:text-light-on-surface hover:underline"
-                    >
-                      {crumb.label}
-                    </Link>
-                  ) : (
-                    <span
-                      className={`font-label text-label-sm ${
-                        isLast ? "text-light-on-surface" : ""
-                      }`}
-                    >
-                      {crumb.label}
-                    </span>
-                  )}
-                </span>
-              );
-            })}
-          </nav>
-          <h1 className="font-headline text-headline-md text-light-on-surface leading-tight truncate">
-            {title}
-          </h1>
+            <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+              menu
+            </span>
+          </button>
+          <div className="flex flex-col min-w-0">
+            <nav
+              aria-label="Breadcrumb"
+              className="hidden sm:flex items-center gap-1.5 text-[var(--muted-foreground)]"
+            >
+              {crumbs.map((crumb, idx) => {
+                const isLast = idx === crumbs.length - 1;
+                return (
+                  <span key={`${crumb.label}-${idx}`} className="inline-flex items-center gap-1.5 truncate">
+                    {idx > 0 && (
+                      <span
+                        className="material-symbols-outlined text-[14px]"
+                        aria-hidden="true"
+                      >
+                        chevron_right
+                      </span>
+                    )}
+                    {crumb.href && !isLast ? (
+                      <Link
+                        href={crumb.href}
+                        className="font-label text-label-sm hover:text-[var(--foreground)] hover:underline truncate"
+                      >
+                        {crumb.label}
+                      </Link>
+                    ) : (
+                      <span
+                        className={`font-label text-label-sm truncate ${
+                          isLast ? "text-[var(--foreground)]" : ""
+                        }`}
+                      >
+                        {crumb.label}
+                      </span>
+                    )}
+                  </span>
+                );
+              })}
+            </nav>
+            <h1 className="font-headline text-headline-md text-[var(--foreground)] leading-tight truncate">
+              {title}
+            </h1>
+          </div>
         </div>
-      </div>
 
-      <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Mobile Search Toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileSearchOpen((o) => !o)}
+            aria-label="Toggle search"
+            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-[8px] bg-[var(--surface)] text-[var(--muted-foreground)] border border-[var(--border)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+          >
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              {mobileSearchOpen ? "close" : "search"}
+            </span>
+          </button>
         {/* Global Search with Quick Jump */}
         <div className="hidden md:flex items-center relative w-72">
           <span
@@ -254,11 +267,11 @@ export function TopBar({
 
           {profileMenuOpen && (
             <div className="animate-popover absolute right-0 mt-1.5 w-56 bg-[var(--surface)] border border-[var(--border)] rounded-[14px] shadow-[var(--shadow-border-elevated)] overflow-hidden z-40">
-              <div className="px-3.5 py-2.5 border-b border-light-outline-variant/60 bg-light-surface-container-low/50">
-                <p className="font-label text-label-md text-light-on-surface truncate">
+              <div className="px-3.5 py-2.5 border-b border-[var(--border)] bg-[var(--muted)]">
+                <p className="font-label text-label-md text-[var(--foreground)] truncate">
                   {CURRENT_USER.name}
                 </p>
-                <p className="font-body text-body-sm text-light-on-surface-variant truncate">
+                <p className="font-body text-body-sm text-[var(--muted-foreground)] truncate">
                   {CURRENT_USER.email}
                 </p>
               </div>
@@ -268,7 +281,7 @@ export function TopBar({
                   setProfileMenuOpen(false);
                   onOpenSettings();
                 }}
-                className="w-full px-3.5 py-2 text-left flex items-center gap-2 font-body text-body-sm text-light-on-surface hover:bg-light-surface-container-low"
+                className="w-full px-3.5 py-2 text-left flex items-center gap-2 font-body text-body-sm text-[var(--foreground)] hover:bg-[var(--muted)]"
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   settings
@@ -278,7 +291,7 @@ export function TopBar({
               <Link
                 href="/login"
                 onMouseDown={() => router.push("/login")}
-                className="w-full px-3.5 py-2 text-left flex items-center gap-2 font-body text-body-sm text-light-error hover:bg-light-error-container/40 border-t border-light-outline-variant/50"
+                className="w-full px-3.5 py-2 text-left flex items-center gap-2 font-body text-body-sm text-[var(--danger)] hover:bg-[var(--danger-subtle)] border-t border-[var(--border-soft)]"
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   logout
@@ -289,6 +302,62 @@ export function TopBar({
           )}
         </div>
       </div>
+      </div>
+
+      {/* Collapsible Mobile Search Bar */}
+      {mobileSearchOpen && (
+        <div className="md:hidden px-3.5 pb-3 border-t border-[var(--border-soft)] pt-2.5 bg-[var(--surface)]">
+          <div className="relative">
+            <span
+              className="material-symbols-outlined text-[18px] text-[var(--muted-foreground)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            >
+              search
+            </span>
+            <input
+              type="search"
+              value={effectiveSearch}
+              onChange={(e) => handleSearchInput(e.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
+              placeholder="Search client, MH-12-AB-1234, doc..."
+              aria-label="Mobile global search"
+              className="w-full h-9 pl-9 pr-3 rounded-[8px] bg-[var(--muted)] border border-[var(--border)] font-body text-body-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:bg-[var(--surface)] focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] focus:outline-none"
+            />
+            {searchFocused && quickResults.length > 0 && (
+              <div className="animate-popover absolute top-full left-0 right-0 mt-1.5 bg-[var(--surface)] border border-[var(--border)] rounded-[14px] shadow-[var(--shadow-border-elevated)] overflow-hidden z-40">
+                {quickResults.map((item) => (
+                  <button
+                    key={`mob-${item.id}`}
+                    type="button"
+                    onMouseDown={() => {
+                      setLocalSearch("");
+                      setMobileSearchOpen(false);
+                      router.push(item.href);
+                    }}
+                    className="w-full px-3 py-2.5 text-left flex items-center gap-2.5 hover:bg-[var(--muted)] border-b border-[var(--border-soft)] last:border-b-0"
+                  >
+                    <span
+                      className="material-symbols-outlined text-[16px] text-[var(--accent)] shrink-0"
+                      aria-hidden="true"
+                    >
+                      {item.icon}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-label text-label-md text-[var(--foreground)] truncate">
+                        {item.label}
+                      </p>
+                      <p className="font-body text-body-sm text-[var(--muted-foreground)] truncate">
+                        {item.sub}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </header>
   );
 }

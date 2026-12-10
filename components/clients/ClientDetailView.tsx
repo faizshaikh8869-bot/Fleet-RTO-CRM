@@ -95,8 +95,8 @@ export function ClientDetailView({ client, allClients }: ClientDetailViewProps) 
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 w-full lg:w-auto">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 min-w-0 w-full sm:w-auto">
             <label
               htmlFor="client-switcher"
               className="font-label text-label-md text-light-on-surface-variant whitespace-nowrap"
@@ -107,7 +107,7 @@ export function ClientDetailView({ client, allClients }: ClientDetailViewProps) 
               id="client-switcher"
               value={client.id}
               onChange={(e) => router.push(`/clients/${e.target.value}`)}
-              className="min-w-0 rounded border border-light-outline-variant/70 bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface py-1.5 pl-3 pr-8 focus:border-light-primary focus:ring-light-primary"
+              className="w-full sm:w-auto min-w-0 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] font-body text-body-sm text-[var(--foreground)] h-9 pl-3 pr-8 focus:border-[var(--accent)] focus:ring-[var(--accent)]"
             >
               {allClients.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -120,7 +120,7 @@ export function ClientDetailView({ client, allClients }: ClientDetailViewProps) 
           <button
             type="button"
             onClick={() => setAddVehicleOpen(true)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-9 px-4 rounded-[8px] bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-colors duration-state-change ease-state-change"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               add
