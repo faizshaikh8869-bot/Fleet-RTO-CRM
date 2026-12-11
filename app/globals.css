@@ -22,6 +22,11 @@
   --accent-foreground: #ffffff;
   --accent-subtle: #e6f0fe;
 
+  /* Primary — Reference Design Blue */
+  --primary: #2456E6;
+  --primary-hover: #1d46c2;
+  --primary-foreground: #ffffff;
+
   /* Status */
   --danger: #ff5b4f;
   --danger-subtle: #fff1f0;
@@ -77,6 +82,70 @@
   --font-sans: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui,
     sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  /* Indian number plates — physical material colours, not UI status colours */
+  --plate-commercial: #f5c518;
+  --plate-private: #ffffff;
+  --plate-ink: #111111;
+  --plate-border: #111111;
+  --plate-strip: #1d4ed8;
+  --plate-strip-ink: #ffffff;
+
+  color-scheme: light;
+}
+
+/* Optional dark theme. Applied only through the theme toggle so the rest of
+ * the light-first Quiet Ledger workspace is untouched by OS preference. */
+.dark {
+  --background: #0b0c0e;
+  --surface: #121417;
+  --foreground: #f4f4f5;
+  --muted: #17191c;
+  --muted-2: #1d2025;
+  --muted-foreground: #a1a1aa;
+  --border: #2a2d33;
+  --border-soft: #22252a;
+  --border-strong: #3f434a;
+  --input: #2a2d33;
+
+  --accent: #4b9bff;
+  --accent-hover: #6bb0ff;
+  --accent-foreground: #06121f;
+  --accent-subtle: #10233a;
+
+  --primary: #4b9bff;
+  --primary-hover: #6bb0ff;
+  --primary-foreground: #06121f;
+
+  --danger: #ff8178;
+  --danger-subtle: #2b1615;
+  --danger-border: #4a2421;
+  --warning: #fbbf5c;
+  --warning-subtle: #2a1f0f;
+  --warning-border: #4b3a1c;
+  --warning-dot: #f5a524;
+  --success: #5cd68a;
+  --success-subtle: #0f2418;
+  --success-border: #1d4b32;
+  --sky: #7dd3fc;
+  --sky-subtle: #0d2433;
+  --highlight: #f472b6;
+  --highlight-subtle: #2a1320;
+  --highlight-border: #4a1f35;
+  --ai: #a78bfa;
+  --ai-subtle: #1e1733;
+
+  --rail: #121417;
+  --rail-elevated: #17191c;
+  --rail-foreground: #f4f4f5;
+  --rail-muted: #a1a1aa;
+  --ring: #4b9bff;
+  --scrim: rgba(0, 0, 0, 0.66);
+  --shadow-border-elevated: 0px 12px 32px rgba(0, 0, 0, 0.55);
+
+  --plate-private: #e8e8e8;
+
+  color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -232,6 +301,41 @@
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
+}
+
+/* Alert System Cards: white background */
+.alert-card {
+  background-color: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+}
+
+.alert-card-interactive {
+  background-color: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  transition: border-color var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease);
+}
+
+.alert-card-interactive:hover {
+  border-color: var(--border-strong);
+  background-color: #fafafa;
+}
+
+.dark .alert-card {
+  background-color: #1a1b1f;
+  border-color: #2e3035;
+}
+
+.dark .alert-card-interactive {
+  background-color: #1a1b1f;
+  border-color: #2e3035;
+}
+
+.dark .alert-card-interactive:hover {
+  background-color: #1f2025;
+  border-color: #4b5563;
 }
 
 .crm-card-interactive {

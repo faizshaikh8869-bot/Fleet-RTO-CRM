@@ -104,6 +104,24 @@ export interface Client {
   vehicles: Vehicle[];
 }
 
+export type AlertChannel = "sms" | "whatsapp" | "email";
+
+export interface DocumentAlert {
+  id: string;
+  documentName: string; // Insurance, PUC, Fitness, Permit, Road tax
+  documentNumber?: string;
+  clientName: string; // person or company
+  vehicleNumber: string;
+  vehicleType: string;
+  isCommercial: boolean; // yellow plate if true, white if false
+  expiryDate: string; // ISO date
+  mobile?: string;
+  email?: string;
+  lastAlert?: { channel: AlertChannel; sentAt: string };
+  workflowStage?: WorkflowStage;
+  workflowSubtitle?: string;
+}
+
 export interface RenewalKanbanCard {
   id: string;
   bucket: UrgencyBucket;

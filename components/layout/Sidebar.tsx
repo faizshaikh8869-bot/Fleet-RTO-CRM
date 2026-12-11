@@ -19,8 +19,13 @@ const NAV_ITEMS = [
   },
   {
     href: "/upcoming-renewals",
-    label: "Upcoming Renewal",
-    icon: "event_upcoming",
+    label: "Alert System",
+    icon: "notifications_active",
+  },
+  {
+    href: "/alerts",
+    label: "Document Alerts",
+    icon: "campaign",
   },
   {
     href: "/clients",

@@ -3,6 +3,7 @@ import type {
   Client,
   DashboardLedgerItem,
   DashboardServiceMetric,
+  DocumentAlert,
   ReminderQueueItem,
   RenewalKanbanCard,
   RtoWorkingDay,
@@ -991,3 +992,109 @@ export const REMINDER_PROMPT_TEMPLATES: Record<string, string> = {
   custom:
     "Namaste {client_name}, please confirm renewal for {vehicle_no} ({document}) expiring {expiry}.",
 };
+
+// Mock DocumentAlerts covering: expiring soon, expired, missing email, missing
+// mobile, failed send, and a private white plate.
+export const MOCK_DOCUMENT_ALERTS: DocumentAlert[] = [
+  {
+    id: "alert-1",
+    documentName: "PUC",
+    documentNumber: "PUC-MH12-99210",
+    clientName: "Amit More",
+    vehicleNumber: "MH-12-AB-1234",
+    vehicleType: "Tata Prima 5530.S (10-Wheeler)",
+    isCommercial: true,
+    expiryDate: "2026-12-10", // Expires today (2026-12-10 in Asia/Kolkata)
+    mobile: "+91 98230 11452",
+    email: "amit.more@gmail.com",
+    lastAlert: { channel: "whatsapp", sentAt: "2026-12-09T09:30:00+05:30" },
+    workflowStage: "Not started",
+    workflowSubtitle: "Awaiting emission test slip",
+  },
+  {
+    id: "alert-2",
+    documentName: "Fitness",
+    documentNumber: "FC-MH14-10982",
+    clientName: "Rajeshwar Transport",
+    vehicleNumber: "MH-14-GH-9012",
+    vehicleType: "BharatBenz 3528C (Tipper)",
+    isCommercial: true,
+    expiryDate: "2026-12-07", // Expired 3 days ago
+    mobile: "+91 98500 77412",
+    email: "ops@rajeshwar.in",
+    lastAlert: { channel: "sms", sentAt: "2026-12-06T11:15:00+05:30" },
+    workflowStage: "On Progress",
+    workflowSubtitle: "Vahan fee challan submitted",
+  },
+  {
+    id: "alert-3",
+    documentName: "Insurance",
+    documentNumber: "ICICI-CV-448120",
+    clientName: "Suresh Patil",
+    vehicleNumber: "MH-12-XY-4410",
+    vehicleType: "Ashok Leyland 4220",
+    isCommercial: true,
+    expiryDate: "2026-12-15", // Expiring in 5 days, missing email
+    mobile: "+91 98901 33412",
+    email: undefined,
+    workflowStage: "On Review",
+    workflowSubtitle: "Policy quote shared with owner",
+  },
+  {
+    id: "alert-4",
+    documentName: "Permit",
+    documentNumber: "GCP-MH04-7712",
+    clientName: "Sandeep Kulkarni",
+    vehicleNumber: "MH-04-JK-4421",
+    vehicleType: "Eicher Pro 6028",
+    isCommercial: true,
+    expiryDate: "2026-12-18", // Expiring in 8 days (SMS/WhatsApp mock failure demo)
+    mobile: "+91 97654 22890",
+    email: "sandeep.k@yahoo.in",
+    workflowStage: "On Progress",
+    workflowSubtitle: "Test failed send & retry on SMS",
+  },
+  {
+    id: "alert-5",
+    documentName: "Road tax",
+    documentNumber: "TAX-MH12-88201",
+    clientName: "Patil Logistics Pvt Ltd",
+    vehicleNumber: "GJ-05-BT-7789",
+    vehicleType: "Volvo FM 420 Tractor",
+    isCommercial: true,
+    expiryDate: "2026-12-24", // Expiring in 14 days
+    mobile: "+91 99220 55104",
+    email: "dispatch@patillogistics.in",
+    lastAlert: { channel: "email", sentAt: "2026-12-08T16:45:00+05:30" },
+    workflowStage: "Not started",
+    workflowSubtitle: "Quarterly tax due",
+  },
+  {
+    id: "alert-6",
+    documentName: "Insurance",
+    documentNumber: "HDFC-PVT-11092",
+    clientName: "Vikram Deshmukh",
+    vehicleNumber: "MH-12-PQ-4091",
+    vehicleType: "Toyota Innova Crysta (Private)",
+    isCommercial: false, // White plate
+    expiryDate: "2027-01-25", // Over 30 days
+    mobile: "+91 98220 44100",
+    email: "vikram@shreeganeshrto.in",
+    workflowStage: "Completed",
+    workflowSubtitle: "Policy renewed & sent",
+  },
+  {
+    id: "alert-7",
+    documentName: "Fitness",
+    documentNumber: "FC-MH15-22104",
+    clientName: "Nashik Goods Carriers",
+    vehicleNumber: "MH-15-CD-2210",
+    vehicleType: "Tata LPT 4925 (Truck)",
+    isCommercial: true,
+    expiryDate: "2026-12-28", // Expiring in 18 days, email only (no mobile)
+    email: "accounts@nashikgoods.in",
+    lastAlert: { channel: "email", sentAt: "2026-12-09T10:20:00+05:30" },
+    workflowStage: "On Review",
+    workflowSubtitle: "Awaiting fitness inspection slot",
+  },
+];

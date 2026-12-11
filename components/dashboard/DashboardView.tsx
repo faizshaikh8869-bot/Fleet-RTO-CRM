@@ -4,26 +4,64 @@ import Link from "next/link";
 import { AppShell } from "@/components/layout/AppShell";
 import { KpiCard } from "@/components/ui/KpiCard";
 import { StatusDot } from "@/components/ui/quiet-ledger";
-import type {
-  DashboardLedgerItem,
-  DashboardServiceMetric,
-  RtoWorkingDay,
-  ScheduledVisit,
-} from "@/lib/types";
+import { NumberPlate } from "@/components/alerts/NumberPlate";
+import { MOCK_DOCUMENT_ALERTS, MOCK_VEHICLES } from "@/lib/mock-data";
+import type { RtoWorkingDay } from "@/lib/types";
+import { formatAlertDate, getAlertExpiryStatus } from "@/lib/utils/alert-date";
 
 interface DashboardViewProps {
-  services: DashboardServiceMetric[];
   workingDays: RtoWorkingDay[];
-  visits: ScheduledVisit[];
-  ledger: DashboardLedgerItem[];
 }
 
-export function DashboardView({
-  services,
-  workingDays,
-  visits,
-  ledger,
-}: DashboardViewProps) {
+const DOC_CATEGORIES = [
+  {
+    id: "cat-1",
+    name: "Fitness Certificate & Passing",
+    compliant: 388,
+    total: 412,
+    dueSoon: 6,
+    percent: 94,
+    barClass: "bg-[var(--success)]",
+  },
+  {
+    id: "cat-2",
+    name: "Commercial Vehicle Insurance",
+    compliant: 396,
+    total: 412,
+    dueSoon: 4,
+    percent: 96,
+    barClass: "bg-[var(--accent)]",
+  },
+  {
+    id: "cat-3",
+    name: "Goods & National Permits",
+    compliant: 374,
+    total: 390,
+    dueSoon: 3,
+    percent: 95,
+    barClass: "bg-[var(--sky)]",
+  },
+  {
+    id: "cat-4",
+    name: "Road Tax & RC Records",
+    compliant: 405,
+    total: 412,
+    dueSoon: 2,
+    percent: 98,
+    barClass: "bg-[var(--accent)]",
+  },
+  {
+    id: "cat-5",
+    name: "PUC & Emission Certificates",
+    compliant: 380,
+    total: 412,
+    dueSoon: 3,
+    percent: 92,
+    barClass: "bg-[var(--warning-dot)]",
+  },
+];
+
+export function DashboardView({ workingDays }: DashboardViewProps) {
   return (
     <AppShell title="Dashboard">
       {/* Page Intro & Quick Actions */}
@@ -32,36 +70,36 @@ export function DashboardView({
         className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
       >
         <div className="flex flex-col gap-0.5">
-          <h2 className="font-headline text-headline-lg text-light-on-surface">
-            RTO Business &amp; Monthly Operations
+          <h2 className="font-headline text-headline-lg text-[var(--foreground)]">
+            Fleet Documents &amp; Compliance Overview
           </h2>
-          <p className="font-body text-body-md text-light-on-surface-variant text-balance">
-            Track net agent profit, monthly work done, pending client payments,
-            and RTO working days for December 2026.
+          <p className="font-body text-body-md text-[var(--muted-foreground)] text-balance">
+            Track vehicle numbers, vehicle models, active RTO documents, and
+            upcoming expiry alerts across your agency.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/upcoming-renewals"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change"
+            className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-[8px] bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-colors duration-state-change ease-state-change"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              event_upcoming
+              notifications_active
             </span>
-            <span className="font-label text-label-lg">Upcoming Renewals</span>
+            <span className="font-label text-label-lg">Alert System</span>
           </Link>
           <Link
             href="/renewal-reminders"
-            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change"
+            className="inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] hover:bg-[var(--muted)] transition-colors duration-state-change"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               send
             </span>
-            <span className="font-label text-label-lg">Send Reminders</span>
+            <span className="font-label text-label-lg">Renewal Reminders</span>
           </Link>
           <Link
             href="/clients/new"
-            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change"
+            className="inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] hover:bg-[var(--muted)] transition-colors duration-state-change"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               person_add
@@ -71,152 +109,154 @@ export function DashboardView({
         </div>
       </section>
 
-      {/* Top KPI Summary Cards (4 Cards) */}
+      {/* Top KPI Summary Cards (Vehicle & Document Compliance Focus — no Profit/Loss) */}
       <section
-        aria-label="Key Performance Metrics"
+        aria-label="Key Compliance Metrics"
         className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch"
       >
         <KpiCard
-          label="Net Profit (Dec)"
-          icon="payments"
-          iconBoxClassName="bg-success-container text-on-success-container"
-          value="₹1,48,500"
+          label="Registered Vehicles"
+          icon="local_shipping"
+          iconBoxClassName="bg-[var(--accent-subtle)] text-[var(--accent)]"
+          value={String(MOCK_VEHICLES.length)}
           badge={
-            <span className="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums whitespace-nowrap shrink-0">
-              +22% vs Nov
+            <span className="px-2 py-0.5 rounded-full bg-[var(--success-subtle)] text-[var(--success)] font-label text-label-sm tabular-nums whitespace-nowrap shrink-0">
+              All Active
             </span>
           }
-          subtitle="After ₹3,84,000 RTO govt. fees & challans"
+          subtitle="Commercial & private trucks tracked"
         />
 
         <KpiCard
-          label="Client Billing (Dec)"
-          icon="account_balance_wallet"
-          value="₹5,32,500"
+          label="Expiring Within 30d"
+          icon="schedule"
+          iconBoxClassName="bg-[var(--warning-subtle)] text-[var(--warning)]"
+          value="18"
           badge={
-            <span className="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums whitespace-nowrap shrink-0">
-              ₹64.5k due
+            <span className="px-2 py-0.5 rounded-full bg-[var(--warning-subtle)] text-[var(--warning)] font-label text-label-sm tabular-nums whitespace-nowrap shrink-0">
+              4 due today
             </span>
           }
-          subtitle="₹4,68,000 collected across 142 filings"
+          subtitle="Insurance, PUC, Fitness & Permits"
         />
 
         <KpiCard
-          label="Work Done (Dec)"
-          icon="task_alt"
-          value="142"
+          label="Expired Documents"
+          icon="error"
+          iconBoxClassName="bg-[var(--danger-subtle)] text-[var(--danger)]"
+          value="3"
+          valueClassName="text-[var(--danger)]"
           badge={
-            <span className="font-label text-label-sm text-success tabular-nums whitespace-nowrap shrink-0">
-              88.8% of 160
+            <span className="px-2 py-0.5 rounded-full bg-[var(--danger-subtle)] text-[var(--danger)] font-label text-label-sm whitespace-nowrap shrink-0">
+              Action needed
             </span>
           }
-          subtitle="18 renewals & passing tasks in queue"
+          subtitle="Immediate owner follow-up required"
         />
 
         <KpiCard
-          label="RTO Working Days"
-          icon="calendar_month"
-          iconBoxClassName="bg-pending-container text-on-pending-container"
-          value="18 / 22"
+          label="Alerts Sent Today"
+          icon="mark_chat_read"
+          iconBoxClassName="bg-[var(--success-subtle)] text-[var(--success)]"
+          value="14"
           badge={
-            <span className="px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm tabular-nums whitespace-nowrap shrink-0">
-              6 visits today
+            <span className="px-2 py-0.5 rounded-full bg-[var(--sky-subtle)] text-[var(--sky)] font-label text-label-sm whitespace-nowrap shrink-0">
+              SMS · WA · Email
             </span>
           }
-          subtitle="Mon–Sat open (2nd & 4th Sat closed)"
+          subtitle="Automated & manual owner alerts"
         />
       </section>
 
-      {/* Middle Grid */}
+      {/* Middle Grid: Document Compliance by Category + RTO Working Days & Vehicle Queue */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Monthly Profit & Work Done by RTO Service */}
+        {/* Left: Document Compliance by Type */}
         <section
-          aria-label="Monthly Profit and Work Done by RTO Service"
-          className="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg p-5 flex flex-col gap-5"
+          aria-label="Document Compliance by Type"
+          className="lg:col-span-7 bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 flex flex-col gap-5"
         >
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="font-headline text-title-md text-light-on-surface">
-                Monthly Profit &amp; Work Done by Service
+              <h3 className="font-headline text-title-md text-[var(--foreground)]">
+                Vehicle Document Compliance by Type
               </h3>
-              <p className="font-body text-body-sm text-light-on-surface-variant">
-                Net agent commission after RTO government fees (01–08 Dec 2026)
+              <p className="font-body text-body-sm text-[var(--muted-foreground)]">
+                Active vs. expiring certificates across all tracked vehicles
               </p>
             </div>
             <Link
               href="/upcoming-renewals"
-              className="font-label text-label-md text-light-primary hover:underline whitespace-nowrap shrink-0"
+              className="font-label text-label-md text-[var(--accent)] hover:underline whitespace-nowrap shrink-0"
             >
-              View Queue →
+              Open Alert System →
             </Link>
           </div>
 
           <div className="flex flex-col gap-4">
-            {services.map((srv) => (
-              <div key={srv.id} className="flex flex-col gap-1.5">
+            {DOC_CATEGORIES.map((cat) => (
+              <div key={cat.id} className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-label text-label-md text-light-on-surface">
-                    {srv.name}
+                  <span className="font-label text-label-md text-[var(--foreground)]">
+                    {cat.name}{" "}
+                    <span className="text-[var(--muted-foreground)] font-normal tabular-nums">
+                      ({cat.compliant}/{cat.total})
+                    </span>
                   </span>
-                  <span className="font-label text-label-sm text-success tabular-nums whitespace-nowrap shrink-0">
-                    {srv.profitFormatted}
+                  <span className="font-label text-label-sm text-[var(--warning)] tabular-nums whitespace-nowrap shrink-0">
+                    {cat.dueSoon} expiring soon
                   </span>
                 </div>
-                <div className="w-full h-2.5 rounded-full bg-light-surface-container-low overflow-hidden">
+                <div className="w-full h-2 rounded-full bg-[var(--muted-2)] overflow-hidden">
                   <div
-                    className={`h-full rounded-full ${srv.barColorClass}`}
-                    style={{ width: `${srv.progressPercent}%` }}
+                    className={`h-full rounded-full ${cat.barClass}`}
+                    style={{ width: `${cat.percent}%` }}
                   />
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="pt-3 border-t border-light-outline-variant/60 flex flex-wrap items-center justify-between gap-3">
+          <div className="pt-3 border-t border-[var(--border-soft)] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="font-body text-body-sm text-light-on-surface-variant">
-                Total Monthly Net Margin:
+              <span className="font-body text-body-sm text-[var(--muted-foreground)]">
+                Overall Fleet Compliance:
               </span>
-              <span className="font-headline text-title-md text-success tabular-nums">
-                ₹1,48,500
+              <span className="font-headline text-title-md text-[var(--success)] tabular-nums">
+                95.1%
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="font-body text-body-sm text-light-on-surface-variant">
-                Avg. Profit / Filing:
-              </span>
-              <span className="font-label text-label-lg text-light-on-surface tabular-nums">
-                ₹1,046
-              </span>
-            </div>
+            <Link
+              href="/vehicles"
+              className="font-label text-label-md text-[var(--accent)] hover:underline"
+            >
+              Browse All Vehicles →
+            </Link>
           </div>
         </section>
 
-        {/* Right: RTO Working Days & Client Renewal Visits */}
+        {/* Right: RTO Working Days & Upcoming Vehicle Document Deadlines */}
         <section
-          aria-label="RTO Working Days and Client Renewal Visits"
-          className="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg p-5 flex flex-col gap-4"
+          aria-label="RTO Working Days and Upcoming Vehicle Deadlines"
+          className="lg:col-span-5 bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 flex flex-col gap-4"
         >
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="font-headline text-title-md text-light-on-surface">
-                RTO Working Days &amp; Client Visits
+              <h3 className="font-headline text-title-md text-[var(--foreground)]">
+                RTO Working Days &amp; Queue
               </h3>
-              <p className="font-body text-body-sm text-light-on-surface-variant">
+              <p className="font-body text-body-sm text-[var(--muted-foreground)]">
                 Dec 2026 • Pune RTO (MH-12) &amp; PCMC (MH-14)
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap shrink-0">
-              Open Today
-            </span>
+            <StatusDot tone="ok">Open Today</StatusDot>
           </div>
 
-          <div className="p-3 rounded-lg bg-light-surface-container-low/70 border border-light-outline-variant/60 flex flex-col gap-2.5">
-            <div className="flex items-center justify-between text-light-on-surface-variant">
+          <div className="p-3 rounded-[10px] bg-[var(--muted)] border border-[var(--border)] flex flex-col gap-2.5">
+            <div className="flex items-center justify-between text-[var(--muted-foreground)]">
               <span className="font-label text-label-sm">
                 This Week (07–13 Dec)
               </span>
-              <span className="font-label text-label-sm text-light-on-surface-variant">
+              <span className="font-label text-label-sm">
                 2nd Sat (12 Dec) Closed
               </span>
             </div>
@@ -226,7 +266,7 @@ export function DashboardView({
                   return (
                     <div
                       key={d.date}
-                      className="py-2 px-1 rounded bg-light-primary text-light-on-primary flex flex-col items-center gap-0.5"
+                      className="py-2 px-1 rounded-[8px] bg-[var(--accent)] text-white flex flex-col items-center gap-0.5"
                     >
                       <span className="font-label text-label-sm">{d.day}</span>
                       <span className="font-label text-label-md tabular-nums">
@@ -242,15 +282,15 @@ export function DashboardView({
                   return (
                     <div
                       key={d.date}
-                      className="py-2 px-1 rounded bg-light-error-container/50 border border-light-outline-variant/40 flex flex-col items-center gap-0.5"
+                      className="py-2 px-1 rounded-[8px] bg-[var(--danger-subtle)] border border-[var(--danger-border)] flex flex-col items-center gap-0.5"
                     >
-                      <span className="font-label text-label-sm text-light-on-error-container">
+                      <span className="font-label text-label-sm text-[var(--danger)]">
                         {d.day}
                       </span>
-                      <span className="font-label text-label-md text-light-on-error-container tabular-nums">
+                      <span className="font-label text-label-md text-[var(--danger)] tabular-nums">
                         {d.date}
                       </span>
-                      <span className="font-label text-label-sm text-light-on-error-container">
+                      <span className="font-label text-label-sm text-[var(--danger)]">
                         Off
                       </span>
                     </div>
@@ -259,15 +299,15 @@ export function DashboardView({
                 return (
                   <div
                     key={d.date}
-                    className="py-2 px-1 rounded bg-light-surface-container-lowest border border-light-outline-variant/50 flex flex-col items-center gap-0.5"
+                    className="py-2 px-1 rounded-[8px] bg-[var(--surface)] border border-[var(--border)] flex flex-col items-center gap-0.5"
                   >
-                    <span className="font-label text-label-sm text-light-on-surface-variant">
+                    <span className="font-label text-label-sm text-[var(--muted-foreground)]">
                       {d.day}
                     </span>
-                    <span className="font-label text-label-md text-light-on-surface tabular-nums">
+                    <span className="font-label text-label-md text-[var(--foreground)] tabular-nums">
                       {d.date}
                     </span>
-                    <span className="font-label text-label-sm text-light-primary tabular-nums">
+                    <span className="font-label text-label-sm text-[var(--accent)] tabular-nums">
                       {d.visitsCount}
                     </span>
                   </div>
@@ -277,139 +317,157 @@ export function DashboardView({
           </div>
 
           <div className="flex flex-col gap-2.5">
-            <p className="font-label text-label-md text-light-on-surface">
-              Upcoming Client Renewal Visits (Today &amp; Tomorrow)
+            <p className="font-label text-label-md text-[var(--foreground)]">
+              Priority Vehicle Documents
             </p>
-            {visits.map((visit) => (
-              <div
-                key={visit.id}
-                className="p-3 rounded-lg bg-light-surface-container-low/70 border border-light-outline-variant/50 flex items-center justify-between gap-3"
-              >
-                <div className="min-w-0">
-                  <p className="font-label text-label-md text-light-on-surface truncate">
-                    {visit.clientName} •{" "}
-                    <span className="font-mono text-mono-md">
-                      {visit.vehicleReg}
-                    </span>
-                  </p>
-                  <p className="font-body text-body-sm text-light-on-surface-variant truncate">
-                    {visit.description}
-                  </p>
-                </div>
-                <span
-                  className={`px-2 py-0.5 rounded font-label text-label-sm whitespace-nowrap shrink-0 ${
-                    visit.isToday
-                      ? "bg-light-primary-container text-light-on-primary-container"
-                      : "bg-warning-container text-on-warning-container"
-                  }`}
+            {MOCK_DOCUMENT_ALERTS.slice(0, 3).map((item) => {
+              const st = getAlertExpiryStatus(item.expiryDate);
+              return (
+                <Link
+                  key={item.id}
+                  href="/upcoming-renewals"
+                  className="p-3 rounded-[10px] bg-[var(--muted)] border border-[var(--border)] hover:border-[var(--border-strong)] flex items-center justify-between gap-3 transition-colors"
                 >
-                  {visit.timeLabel}
-                </span>
-              </div>
-            ))}
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-label text-label-md text-[var(--foreground)]">
+                        {item.documentName}
+                      </span>
+                      <span className="font-mono text-mono-md text-[var(--accent)]">
+                        {item.vehicleNumber}
+                      </span>
+                    </div>
+                    <p className="font-body text-body-sm text-[var(--muted-foreground)] truncate mt-0.5">
+                      {item.vehicleType} • {item.clientName}
+                    </p>
+                  </div>
+                  <StatusDot
+                    tone={
+                      st.tone === "danger"
+                        ? "late"
+                        : st.tone === "warning"
+                        ? "pending"
+                        : "ok"
+                    }
+                  >
+                    {st.label}
+                  </StatusDot>
+                </Link>
+              );
+            })}
           </div>
         </section>
       </div>
 
-      {/* Monthly Completed Work & Profit Ledger Table */}
+      {/* Primary Data Table: Vehicle Documents, Vehicle Number & Vehicle Name */}
       <section
-        aria-label="Monthly Completed Work and Profit Ledger"
-        className="bg-light-surface-container-lowest border border-light-outline-variant/70 rounded-lg flex flex-col"
+        aria-label="Vehicle Documents and Expiry Ledger"
+        className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] flex flex-col min-w-0"
       >
-        <div className="px-5 py-4 border-b border-light-outline-variant/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div className="px-5 py-4 border-b border-[var(--border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h3 className="font-headline text-title-md text-light-on-surface">
-              Monthly Work &amp; Profit Ledger
+            <h3 className="font-headline text-title-md text-[var(--foreground)]">
+              Vehicle Documents &amp; Expiry Ledger
             </h3>
-            <p className="font-body text-body-sm text-light-on-surface-variant">
-              Recent RTO filings showing government fee, client billing, and net
-              agent profit
+            <p className="font-body text-body-sm text-[var(--muted-foreground)]">
+              Prioritized by vehicle number, vehicle model, document type, and
+              expiry status
             </p>
           </div>
           <Link
-            href="/clients"
-            className="font-label text-label-md text-light-primary hover:underline"
+            href="/upcoming-renewals"
+            className="font-label text-label-md text-[var(--accent)] hover:underline"
           >
-            View All Clients →
+            Send Alerts in Alert System →
           </Link>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full min-w-[780px] text-left border-collapse">
             <thead>
-              <tr className="border-b border-light-outline-variant/60 bg-light-surface-container-low/50">
-                <th className="px-4 py-3 font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
-                  Work Done
+              <tr className="border-b border-[var(--border)] bg-[var(--muted)]">
+                <th className="px-4 py-3 font-label text-label-sm uppercase tracking-wider text-[var(--muted-foreground)] whitespace-nowrap">
+                  Vehicle Number
                 </th>
-                <th className="px-4 py-3 font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
-                  Vehicle &amp; Client
+                <th className="px-4 py-3 font-label text-label-sm uppercase tracking-wider text-[var(--muted-foreground)] whitespace-nowrap">
+                  Vehicle Name
                 </th>
-                <th className="px-4 py-3 font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
-                  Filing Date
+                <th className="px-4 py-3 font-label text-label-sm uppercase tracking-wider text-[var(--muted-foreground)] whitespace-nowrap">
+                  Vehicle Document
                 </th>
-                <th className="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap">
-                  Govt. Fee
+                <th className="px-4 py-3 font-label text-label-sm uppercase tracking-wider text-[var(--muted-foreground)] whitespace-nowrap">
+                  Owner / Client
                 </th>
-                <th className="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap">
-                  Billed
+                <th className="px-4 py-3 font-label text-label-sm uppercase tracking-wider text-[var(--muted-foreground)] whitespace-nowrap">
+                  Expiry Date
                 </th>
-                <th className="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap">
-                  Profit
+                <th className="px-4 py-3 font-label text-label-sm uppercase tracking-wider text-[var(--muted-foreground)] whitespace-nowrap">
+                  Status
                 </th>
-                <th className="px-4 py-3 font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
-                  Payment
-                </th>
-                <th className="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap">
+                <th className="px-4 py-3 font-label text-label-sm uppercase tracking-wider text-[var(--muted-foreground)] text-right whitespace-nowrap">
                   Action
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-light-outline-variant/50">
-              {ledger.map((row) => (
-                <tr
-                  key={row.id}
-                  className="hover:bg-light-surface-container-low/40 transition-colors"
-                >
-                  <td className="px-4 py-3.5 font-label text-label-md text-light-on-surface whitespace-nowrap">
-                    {row.workDone}
-                  </td>
-                  <td className="px-4 py-3.5">
-                    <div className="font-mono text-mono-md text-light-on-surface whitespace-nowrap">
-                      {row.vehicleReg}
-                    </div>
-                    <div className="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">
+            <tbody className="divide-y divide-[var(--border-soft)]">
+              {MOCK_DOCUMENT_ALERTS.map((row) => {
+                const st = getAlertExpiryStatus(row.expiryDate);
+                return (
+                  <tr
+                    key={row.id}
+                    className="hover:bg-[var(--muted)] transition-colors"
+                  >
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <Link
+                        href={`/vehicles/${row.vehicleNumber.replace(/[^a-zA-Z0-9]/g, "")}`}
+                      >
+                        <NumberPlate
+                          vehicleNumber={row.vehicleNumber}
+                          isCommercial={row.isCommercial}
+                        />
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3.5 font-label text-label-md text-[var(--foreground)] whitespace-nowrap">
+                      {row.vehicleType}
+                    </td>
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <div className="font-label text-label-md text-[var(--foreground)]">
+                        {row.documentName}
+                      </div>
+                      <div className="font-mono text-mono-md text-[var(--muted-foreground)]">
+                        {row.documentNumber ?? "—"}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3.5 font-body text-body-md text-[var(--muted-foreground)] whitespace-nowrap">
                       {row.clientName}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3.5 font-body text-body-md text-light-on-surface-variant tabular-nums whitespace-nowrap">
-                    {row.filingDate}
-                  </td>
-                  <td className="px-4 py-3.5 font-body text-body-md text-light-on-surface-variant text-right tabular-nums whitespace-nowrap">
-                    {row.govtFee}
-                  </td>
-                  <td className="px-4 py-3.5 font-label text-label-md text-light-on-surface text-right tabular-nums whitespace-nowrap">
-                    {row.billed}
-                  </td>
-                  <td className="px-4 py-3.5 font-label text-label-md text-success text-right tabular-nums whitespace-nowrap">
-                    {row.profit}
-                  </td>
-                  <td className="px-4 py-3.5 whitespace-nowrap">
-                    <StatusDot
-                      tone={row.paymentStatus === "Paid" ? "paid" : "pending"}
-                    >
-                      {row.paymentLabel}
-                    </StatusDot>
-                  </td>
-                  <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                    <Link
-                      href={`/documents/${row.docId}`}
-                      className="font-label text-label-md text-light-primary hover:underline"
-                    >
-                      View
-                    </Link>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    <td className="px-4 py-3.5 font-body text-body-md text-[var(--foreground)] tabular-nums whitespace-nowrap">
+                      {formatAlertDate(row.expiryDate)}
+                    </td>
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <StatusDot
+                        tone={
+                          st.tone === "danger"
+                            ? "late"
+                            : st.tone === "warning"
+                            ? "pending"
+                            : "ok"
+                        }
+                      >
+                        {st.label}
+                      </StatusDot>
+                    </td>
+                    <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                      <Link
+                        href={`/documents/${row.documentNumber ?? row.id}`}
+                        className="font-label text-label-md text-[var(--accent)] hover:underline"
+                      >
+                        View
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

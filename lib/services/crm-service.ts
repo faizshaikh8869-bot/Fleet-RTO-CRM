@@ -6,13 +6,16 @@ import {
   DASHBOARD_VISITS,
   DASHBOARD_WORKING_DAYS,
   MOCK_CLIENTS,
+  MOCK_DOCUMENT_ALERTS,
   MOCK_REMINDER_QUEUE,
   MOCK_RENEWAL_CARDS,
   MOCK_VEHICLES,
 } from "../mock-data";
 import type {
+  AlertChannel,
   Client,
   ClientDocument,
+  DocumentAlert,
   ReminderQueueItem,
   RenewalKanbanCard,
   Vehicle,
@@ -95,6 +98,44 @@ export async function getAllDocumentsFlat() {
 
 export async function getRenewalBoardCards(): Promise<RenewalKanbanCard[]> {
   return MOCK_RENEWAL_CARDS;
+}
+
+export async function getDocumentAlerts(): Promise<DocumentAlert[]> {
+  return MOCK_DOCUMENT_ALERTS;
+}
+
+/**
+ * Sends one document alert through the server-side dispatch boundary.
+ * Provider credentials and DLT / WhatsApp template IDs stay on the server.
+ */
+export async function sendAlert(
+  alertId: string,
+  channel: AlertChannel,
+  customMessage?: string
+): Promise<void> {
+  let response: Response;
+
+  try {
+    response = await fetch("/api/alerts/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ alertId, channel, message: customMessage }),
+      cache: "no-store",
+    });
+  } catch {
+    throw new Error(
+      "Network error: the alert could not reach the server. Check your connection and retry."
+    );
+  }
+
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => null)) as {
+      error?: string;
+    } | null;
+    throw new Error(
+      payload?.error ?? "The alert could not be sent. Please try again."
+    );
+  }
 }
 
 export async function getReminderQueue(): Promise<ReminderQueueItem[]> {

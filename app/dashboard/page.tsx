@@ -3,5 +3,5 @@ import { getDashboardData } from "@/lib/services/crm-service";
 
 export default async function DashboardPage() {
   const data = await getDashboardData();
-  return <DashboardView {...data} />;
+  return <DashboardView workingDays={data.workingDays} />;
 }

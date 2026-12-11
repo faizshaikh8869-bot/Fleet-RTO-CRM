@@ -1,7 +1,7 @@
 import { UpcomingRenewalsView } from "@/components/renewals/UpcomingRenewalsView";
-import { getRenewalBoardCards } from "@/lib/services/crm-service";
+import { getDocumentAlerts } from "@/lib/services/crm-service";
 
 export default async function UpcomingRenewalsPage() {
-  const cards = await getRenewalBoardCards();
-  return <UpcomingRenewalsView cards={cards} />;
+  const alerts = await getDocumentAlerts();
+  return <UpcomingRenewalsView initialAlerts={alerts} />;
 }
