@@ -16,6 +16,7 @@ describe('Phase 2: Users and Tenant Isolation', () => {
   let tenantAId: string;
   let tenantBId: string;
   let staffUserId: string;
+  let ownerAUserId: string;
 
   beforeAll(async () => {
     agentA = request.agent(app);
@@ -69,6 +70,7 @@ describe('Phase 2: Users and Tenant Isolation', () => {
     expect(res.body.data.length).toBe(1); // just the owner
     expect(res.body.data[0].email).toBe(emailFor('owner-a').toLowerCase());
     expect(res.body.data[0].role).toBe('owner');
+    ownerAUserId = res.body.data[0].id;
   });
 
   it('POST /users creates staff user (owner only)', async () => {
@@ -191,5 +193,64 @@ describe('Phase 2: Users and Tenant Isolation', () => {
       .send({ email: emailFor('owner-a'), password: 'WrongPass' });
     expect(res.status).toBe(401);
     expect(res.body.error.code).toBe('INVALID_CREDENTIALS');
+  });
+
+  it('Deactivated user cookie stops working', async () => {
+    // Create a staff user and log in as them with a fresh agent
+    const csrfRes1 = await agentA.get(`${BASE}/auth/csrf-token`);
+    await agentA
+      .post(`${BASE}/users`)
+      .set('X-CSRF-Token', csrfRes1.body.csrfToken)
+      .send({
+        email: emailFor('staff-e'),
+        password: 'StaffPass123',
+        role: 'staff',
+      });
+
+    const staffAgent = request.agent(app);
+    await staffAgent.post(`${BASE}/auth/login`).send({
+      email: emailFor('staff-e'),
+      password: 'StaffPass123',
+    });
+
+    // Staff can access /users while active
+    let res = await staffAgent.get(`${BASE}/users`);
+    expect(res.status).toBe(200);
+
+    // Owner deactivates the staff user
+    const csrfRes2 = await agentA.get(`${BASE}/auth/csrf-token`);
+    const staffUserResult = await agentA.get(`${BASE}/users`);
+    const staffE = staffUserResult.body.data.find(
+      (u: any) => u.email === emailFor('staff-e').toLowerCase()
+    );
+    await agentA
+      .patch(`${BASE}/users/${staffE.id}`)
+      .set('X-CSRF-Token', csrfRes2.body.csrfToken)
+      .send({ is_active: false });
+
+    // Staff's old cookie should now be rejected
+    res = await staffAgent.get(`${BASE}/users`);
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('UNAUTHORIZED');
+  });
+
+  it('Last owner cannot be demoted', async () => {
+    const csrfRes = await agentA.get(`${BASE}/auth/csrf-token`);
+    const res = await agentA
+      .patch(`${BASE}/users/${ownerAUserId}`)
+      .set('X-CSRF-Token', csrfRes.body.csrfToken)
+      .send({ role: 'staff' });
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('LAST_OWNER');
+  });
+
+  it('Last owner cannot be deactivated', async () => {
+    const csrfRes = await agentA.get(`${BASE}/auth/csrf-token`);
+    const res = await agentA
+      .patch(`${BASE}/users/${ownerAUserId}`)
+      .set('X-CSRF-Token', csrfRes.body.csrfToken)
+      .send({ is_active: false });
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('LAST_OWNER');
   });
 });

@@ -224,4 +224,39 @@ describe('Phase 1: Migrations and Schema', () => {
       expect(privileges).toContain('DELETE');
     }
   });
+
+  it('should grant USAGE on schema public to app roles', async () => {
+    const roles = ['app_api', 'app_auth', 'app_worker'];
+    for (const role of roles) {
+      const result = await query(
+        `SELECT has_schema_privilege($1, 'public', 'USAGE') AS has_usage`,
+        [role]
+      );
+      expect(result.rows[0].has_usage).toBe(true);
+    }
+  });
+
+  it('should have force RLS on all tenant tables', async () => {
+    const tables = [
+      'users',
+      'clients',
+      'trucks',
+      'vehicle_owners',
+      'truck_documents',
+      'renewals',
+      'reminder_rules',
+      'reminders',
+      'reminder_batches',
+      'tenants',
+      'document_types',
+    ];
+
+    for (const table of tables) {
+      const result = await query(
+        `SELECT c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.relname = $1 AND n.nspname = 'public'`,
+        [table]
+      );
+      expect(result.rows[0].relforcerowsecurity).toBe(true);
+    }
+  });
 });

@@ -74,6 +74,28 @@ router.patch('/:id', requireRole('owner'), csrfMiddleware, async (req: AuthReque
   const { role, is_active } = parsed.data;
   const userId = req.params.id;
 
+  // Prevent demoting or deactivating the last active owner in the tenant
+  const ownerCountResult = await req.db!(
+    `SELECT COUNT(*)::int AS cnt FROM users WHERE tenant_id = $1 AND role = 'owner' AND is_active = true`,
+    [req.tenantId]
+  );
+  const activeOwnerCount = ownerCountResult.rows[0].cnt;
+
+  const targetUserResult = await req.db!(
+    `SELECT role, is_active FROM users WHERE tenant_id = $1 AND id = $2`,
+    [req.tenantId, userId]
+  );
+
+  if (targetUserResult.rows.length > 0) {
+    const targetUser = targetUserResult.rows[0];
+    const isLastOwner = targetUser.role === 'owner' && activeOwnerCount <= 1;
+    const willBeDemoted = role === 'staff';
+    const willBeDeactivated = is_active === false;
+    if (isLastOwner && (willBeDemoted || willBeDeactivated)) {
+      return res.status(400).json({ error: { code: 'LAST_OWNER', message: 'Cannot demote or deactivate the last owner' } });
+    }
+  }
+
   const updates: string[] = [];
   const values: any[] = [];
   let paramIndex = 1;

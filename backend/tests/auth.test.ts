@@ -67,6 +67,14 @@ describe('Phase 2: Auth', () => {
     expect(res.body.error.code).toBe('INVALID_CREDENTIALS');
   });
 
+  it('POST /auth/login rejects unknown email with same message', async () => {
+    const res = await agent
+      .post(`${BASE}/auth/login`)
+      .send({ email: 'nonexistent-user@example.com', password: 'AnyPassword123' });
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('INVALID_CREDENTIALS');
+  });
+
   it('POST /auth/login succeeds with correct password', async () => {
     const res = await agent
       .post(`${BASE}/auth/login`)
@@ -90,5 +98,12 @@ describe('Phase 2: Auth', () => {
 
     const res2 = await agent.get(`${BASE}/auth/me`);
     expect(res2.status).toBe(401);
+  });
+
+  it('GET /auth/me with no cookie returns 401', async () => {
+    const freshAgent = request.agent(app);
+    const res = await freshAgent.get(`${BASE}/auth/me`);
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('UNAUTHORIZED');
   });
 });
