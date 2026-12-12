@@ -1,16 +1,41 @@
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
+
 import pg from 'pg';
 const { Pool } = pg;
 
-const pool = new Pool({
-  host: process.env.DB_HOST || 'localhost',
-  port: parseInt(process.env.DB_PORT || '5432'),
-  database: process.env.DB_NAME || 'fleet_rto',
-  user: process.env.DB_USER || 'postgres',
-  password: process.env.DB_PASSWORD || 'postgres',
-  max: 20,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
-});
+function parseDatabaseUrl(url: string): pg.PoolConfig {
+  const match = url.match(/^postgresql:\/\/([^:]+):([^@]+)@([^:]+):(\d+)\/(.+)$/);
+  if (!match) {
+    throw new Error(`Invalid DATABASE_URL format: ${url}`);
+  }
+  const [, user, password, host, port, database] = match;
+  return {
+    host,
+    port: parseInt(port, 10),
+    database,
+    user,
+    password,
+    max: 20,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10000,
+  };
+}
+
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) {
+  throw new Error(
+    'DATABASE_URL is not set. Set it to your Supabase PostgreSQL connection string ' +
+    '(postgresql://user:password@host:5432/postgres).'
+  );
+}
+const pool = new Pool(parseDatabaseUrl(databaseUrl));
 
 pool.on('error', (err) => {
   console.error('Unexpected database pool error:', err);
@@ -26,6 +51,24 @@ export async function query<T = any>(text: string, params?: any[]): Promise<pg.Q
   return result;
 }
 
+// Run SQL inside a transaction with app.tenant_id set, so RLS policies apply.
+// The role resets at COMMIT/ROLLBACK so it never leaks to the next pooled connection.
+export async function queryWithTenant(tenantId: string, text: string, params?: any[]): Promise<pg.QueryResult<any>> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(`SELECT set_config('app.tenant_id', $1, true)`, [tenantId]);
+    const result = await client.query(text, params);
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 export async function getClient(): Promise<pg.PoolClient> {
   return pool.connect();
 }
@@ -34,4 +77,5 @@ export async function closePool(): Promise<void> {
   await pool.end();
 }
 
+export { pool };
 export default pool;

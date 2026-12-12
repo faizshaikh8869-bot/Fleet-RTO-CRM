@@ -1,10 +1,14 @@
-import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { query, closePool } from '../src/db/pool.js';
+import dotenv from 'dotenv';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+
+import fs from 'fs';
+import { query, closePool } from '../src/db/pool.js';
 
 async function runSeeds() {
   const seedsDir = path.resolve(__dirname, '../../supabase/seeds');
@@ -35,4 +39,3 @@ runSeeds().catch((err) => {
   console.error('Seed failed:', err);
   process.exit(1);
 });
-

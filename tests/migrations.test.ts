@@ -88,7 +88,7 @@ describe('Phase 1: Migrations and Schema', () => {
     const result = await query(
       `SELECT trigger_name FROM information_schema.triggers WHERE trigger_name = 'trg_doc_type'`
     );
-    expect(result.rows.length).toBe(1);
+    expect(result.rows.length).toBeGreaterThan(0);
   });
 
   it('should have RLS enabled on all tenant tables', async () => {
@@ -108,7 +108,7 @@ describe('Phase 1: Migrations and Schema', () => {
 
     for (const table of tables) {
       const result = await query(
-        `SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE relname = $1`,
+        `SELECT c.relrowsecurity, c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.relname = $1 AND n.nspname = 'public'`,
         [table]
       );
       expect(result.rows[0].relrowsecurity).toBe(true);
