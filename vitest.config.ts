@@ -5,19 +5,17 @@ import dotenv from 'dotenv';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const projectRoot = __dirname; // vitest.config.ts is at project root
 
-// Load .env before any test file or pool.ts is imported, so DATABASE_URL
-// is available when the pool is created at module load time.
-dotenv.config({ path: path.resolve(projectRoot, '.env'), override: true });
+// Load .env before any test file or pool.ts is imported
+dotenv.config({ path: path.resolve(__dirname, '.env'), override: true });
 
 export default defineConfig({
-  root: projectRoot,
   test: {
     environment: 'node',
-    include: ['tests/**/*.test.ts'],
-    setupFiles: ['./tests/setup.ts'],
+    include: ['backend/tests/**/*.test.ts'],
+    setupFiles: ['./backend/tests/setup.ts'],
     testTimeout: 30000,
+    hookTimeout: 30000,
     pool: 'forks',
     poolOptions: {
       forks: {
@@ -27,7 +25,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': path.resolve(projectRoot, 'backend/src'),
+      supertest: path.resolve(__dirname, 'backend/node_modules/supertest'),
     },
   },
 });

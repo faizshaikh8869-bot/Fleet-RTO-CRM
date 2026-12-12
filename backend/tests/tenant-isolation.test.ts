@@ -1,6 +1,6 @@
 
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
-import { query, closePool, pool } from '../backend/src/db/pool.js';
+import { query, closePool, pool } from '../src/db/pool.js';
 import {
   createTestTenant,
   createTestUser,

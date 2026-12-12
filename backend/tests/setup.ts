@@ -7,9 +7,9 @@ import { vi } from 'vitest';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-dotenv.config({ path: path.resolve(__dirname, '../.env'), override: true });
+dotenv.config({ path: path.resolve(__dirname, '../../.env'), override: true });
 
-import { query, closePool, pool } from '../backend/src/db/pool.js';
+import { query, closePool, pool } from '../src/db/pool.js';
 
 // Global test timeout
 vi.setConfig({ testTimeout: 30000 });
@@ -42,7 +42,7 @@ export async function queryAsTenant(tenantId: string, text: string, params?: any
 // Safety check: refuse to run unless DATABASE_URL points to the test project host.
 let DATABASE_URL = process.env.DATABASE_URL || '';
 if (!DATABASE_URL) {
-  const envPath = path.resolve(__dirname, '../.env');
+  const envPath = path.resolve(__dirname, '../../.env');
   if (fs.existsSync(envPath)) {
     const envContent = fs.readFileSync(envPath, 'utf-8');
     const match = envContent.match(/^DATABASE_URL=(.+)$/m);

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { query, closePool } from '../backend/src/db/pool.js';
+import { query, closePool } from '../src/db/pool.js';
 
 describe('Phase 1: Migrations and Schema', () => {
   beforeAll(async () => {
