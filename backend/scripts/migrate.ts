@@ -9,8 +9,10 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 import fs from 'fs';
 import { query, closePool } from '../src/db/pool.js';
+import { assertAllowedTestDb } from './db-guard.js';
 
 async function runMigrations() {
+  assertAllowedTestDb();
   const migrationsDir = path.resolve(__dirname, '../../supabase/migrations');
   const files = fs.readdirSync(migrationsDir)
     .filter(f => f.endsWith('.sql'))

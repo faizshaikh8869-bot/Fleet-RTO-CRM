@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { ApiError, login, registerAgency } from "@/lib/services/crm-service";
 
 type AuthMode = "signin" | "signup";
 
@@ -16,18 +17,24 @@ export function AuthView({ initialMode = "signin" }: AuthViewProps) {
   const [showSignupPassword, setShowSignupPassword] = useState(false);
   const [otpMode, setOtpMode] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
-  const [otpPhone, setOtpPhone] = useState("+91 98230 11452");
+  const [otpPhone, setOtpPhone] = useState("");
   const [otpCode, setOtpCode] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  const [signinEmail, setSigninEmail] = useState("vikram@shreeganeshrto.in");
-  const [signinPassword, setSigninPassword] = useState("RtoAgent@2026");
+  const [signinEmail, setSigninEmail] = useState("");
+  const [signinPassword, setSigninPassword] = useState("");
+  const [signupEmail, setSignupEmail] = useState("");
+  const [signupPassword, setSignupPassword] = useState("");
+  const [signupAgency, setSignupAgency] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   function switchTab(nextMode: AuthMode) {
     setMode(nextMode);
     setOtpMode(false);
     setOtpSent(false);
     setFeedback(null);
+    setErrorMessage(null);
   }
 
   function handleSendOtp(e: FormEvent) {
@@ -38,23 +45,37 @@ export function AuthView({ initialMode = "signin" }: AuthViewProps) {
 
   function handleVerifyOtp(e: FormEvent) {
     e.preventDefault();
-    setFeedback("OTP verified! Opening Shree Ganesh RTO dashboard...");
-    setTimeout(() => {
-      router.push("/dashboard");
-    }, 500);
+    setErrorMessage("Mobile OTP sign-in is not available yet. Use email and password.");
   }
 
   async function handleSubmit(e: FormEvent, submitMode: AuthMode) {
     e.preventDefault();
-    // TODO: Wire up Supabase Auth / /api/auth/login or /api/auth/signup
-    setFeedback(
-      submitMode === "signin"
-        ? "Signed in as Vikram Deshmukh. Opening agency dashboard..."
-        : "Agency workspace created! Redirecting to TruckTracker Dashboard..."
-    );
-    setTimeout(() => {
+    setBusy(true);
+    setFeedback(null);
+    setErrorMessage(null);
+    try {
+      if (submitMode === "signin") {
+        await login(signinEmail, signinPassword);
+      } else {
+        await registerAgency({
+          email: signupEmail,
+          password: signupPassword,
+          tenantName: signupAgency,
+          role: "owner",
+        });
+        await login(signupEmail, signupPassword);
+      }
       router.push("/dashboard");
-    }, 600);
+      router.refresh();
+    } catch (err) {
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : "Could not sign in. Check your details and try again.";
+      setErrorMessage(message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -134,8 +155,7 @@ export function AuthView({ initialMode = "signin" }: AuthViewProps) {
                   Multi-Zone RTO Ready
                 </span>
                 <span className="font-body text-body-sm text-neutral-400">
-                  Built for MH-12 Pune, MH-14 Pimpri-Chinchwad, and pan-India
-                  transport agencies.
+                  Built for RTO agencies across India.
                 </span>
               </div>
             </li>
@@ -144,10 +164,7 @@ export function AuthView({ initialMode = "signin" }: AuthViewProps) {
 
         <div className="pt-6 border-t border-white/15 flex items-center justify-between gap-4">
           <span className="font-label text-label-md text-neutral-400">
-            Trusted by 240+ commercial RTO agencies
-          </span>
-          <span className="font-mono text-mono-md text-neutral-400 tabular-nums">
-            v2.4
+            RTO Alert System
           </span>
         </div>
       </aside>
@@ -172,9 +189,9 @@ export function AuthView({ initialMode = "signin" }: AuthViewProps) {
                 </span>
               </div>
             </div>
-            <span className="font-mono text-mono-md text-light-on-surface-variant">
-              MH-12
-            </span>
+          <span className="font-mono text-mono-md text-light-on-surface-variant">
+            Pan-India
+          </span>
           </div>
 
           {/* Auth Card */}
@@ -213,6 +230,17 @@ export function AuthView({ initialMode = "signin" }: AuthViewProps) {
               </button>
             </div>
 
+            {errorMessage && (
+              <div
+                className="rounded-lg px-3.5 py-2.5 bg-light-error-container text-light-on-error-container flex items-center gap-2.5"
+                role="alert"
+              >
+                <span className="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">
+                  error
+                </span>
+                <span className="font-body text-body-sm">{errorMessage}</span>
+              </div>
+            )}
             {feedback && (
               <div
                 className="rounded-lg px-3.5 py-2.5 bg-success-container text-on-success-container flex items-center gap-2.5"
@@ -395,9 +423,10 @@ export function AuthView({ initialMode = "signin" }: AuthViewProps) {
 
                   <button
                     type="submit"
-                    className="w-full h-11 px-4 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg flex items-center justify-center gap-2 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2"
+                    disabled={busy}
+                    className="w-full h-11 px-4 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg flex items-center justify-center gap-2 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 disabled:opacity-60"
                   >
-                    <span>Sign In to Dashboard</span>
+                    <span>{busy ? "Signing in…" : "Sign In to Dashboard"}</span>
                     <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                       arrow_forward
                     </span>
@@ -462,7 +491,7 @@ export function AuthView({ initialMode = "signin" }: AuthViewProps) {
                         id="signup-name"
                         type="text"
                         required
-                        placeholder="Vikram Deshmukh"
+                        placeholder="Your name"
                         className="w-full h-10 px-3 rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/60 focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
                       />
                     </div>
@@ -477,7 +506,7 @@ export function AuthView({ initialMode = "signin" }: AuthViewProps) {
                         id="signup-phone"
                         type="tel"
                         required
-                        placeholder="+91 98230 11452"
+                        placeholder="Phone number"
                         className="w-full h-10 px-3 rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/60 tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
                       />
                     </div>
@@ -495,7 +524,9 @@ export function AuthView({ initialMode = "signin" }: AuthViewProps) {
                         id="signup-agency"
                         type="text"
                         required
-                        placeholder="Shree Ganesh RTO"
+                        value={signupAgency}
+                        onChange={(e) => setSignupAgency(e.target.value)}
+                        placeholder="Agency name"
                         className="w-full h-10 px-3 rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/60 focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
                       />
                     </div>
@@ -510,7 +541,7 @@ export function AuthView({ initialMode = "signin" }: AuthViewProps) {
                         id="signup-rto"
                         type="text"
                         required
-                        placeholder="MH-12"
+                        placeholder="RTO code"
                         className="w-full h-10 px-3 rounded border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface placeholder:text-light-on-surface-variant/60 uppercase focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
                       />
                     </div>
@@ -524,10 +555,12 @@ export function AuthView({ initialMode = "signin" }: AuthViewProps) {
                       Work Email
                     </label>
                     <input
-                      id="signup-email"
-                      type="email"
-                      required
-                      placeholder="vikram@shreeganeshrto.in"
+                        id="signup-email"
+                        type="email"
+                        required
+                        value={signupEmail}
+                        onChange={(e) => setSignupEmail(e.target.value)}
+                        placeholder="vikram@shreeganeshrto.in"
                       className="w-full h-10 px-3 rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/60 focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
                     />
                   </div>
@@ -545,6 +578,8 @@ export function AuthView({ initialMode = "signin" }: AuthViewProps) {
                         type={showSignupPassword ? "text" : "password"}
                         required
                         minLength={8}
+                        value={signupPassword}
+                        onChange={(e) => setSignupPassword(e.target.value)}
                         placeholder="Minimum 8 characters"
                         className="w-full h-10 pl-3 pr-10 rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/60 focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
                       />
@@ -575,9 +610,10 @@ export function AuthView({ initialMode = "signin" }: AuthViewProps) {
 
                   <button
                     type="submit"
-                    className="w-full h-11 px-4 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg flex items-center justify-center gap-2 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2"
+                    disabled={busy}
+                    className="w-full h-11 px-4 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg flex items-center justify-center gap-2 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 disabled:opacity-60"
                   >
-                    <span>Create Agency Account</span>
+                    <span>{busy ? "Creating account…" : "Create Agency Account"}</span>
                     <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                       arrow_forward
                     </span>

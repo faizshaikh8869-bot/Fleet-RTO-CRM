@@ -61,7 +61,7 @@ export function ClientDetailView({ client, allClients }: ClientDetailViewProps) 
     <AppShell
       title={client.name}
       breadcrumbs={[
-        { label: "Shree Ganesh RTO", href: "/dashboard" },
+        { label: "Dashboard", href: "/dashboard" },
         { label: "Clients", href: "/clients" },
         { label: client.name },
       ]}
@@ -464,7 +464,7 @@ export function ClientDetailView({ client, allClients }: ClientDetailViewProps) 
             <input
               id="cv-reg"
               type="text"
-              placeholder="MH-12-AB-9999"
+              placeholder="Registration number"
               required
               className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
             />
@@ -479,7 +479,7 @@ export function ClientDetailView({ client, allClients }: ClientDetailViewProps) 
             <input
               id="cv-model"
               type="text"
-              placeholder="Tata Prima 5530.S"
+              placeholder="Make and model"
               required
               className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
             />

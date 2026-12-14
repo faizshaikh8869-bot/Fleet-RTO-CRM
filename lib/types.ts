@@ -90,7 +90,7 @@ export interface Vehicle {
 
 export interface Client {
   id: string;
-  code: string; // e.g. CL-1001
+  code: string; // client code
   name: string;
   type: CustomerType;
   city: string;
@@ -115,6 +115,7 @@ export interface DocumentAlert {
   vehicleType: string;
   isCommercial: boolean; // yellow plate if true, white if false
   expiryDate: string; // ISO date
+  daysLeft?: number; // from backend; never recompute in browser
   mobile?: string;
   email?: string;
   lastAlert?: { channel: AlertChannel; sentAt: string };

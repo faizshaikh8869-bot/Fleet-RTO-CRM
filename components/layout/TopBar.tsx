@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CURRENT_TENANT, CURRENT_USER, MOCK_CLIENTS } from "@/lib/mock-data";
+import { getClients } from "@/lib/services/crm-service";
+import type { Client } from "@/lib/types";
 
 export interface BreadcrumbItem {
   label: string;
@@ -17,6 +18,9 @@ interface TopBarProps {
   onOpenSettings: () => void;
   searchQuery?: string;
   onSearchChange?: (val: string) => void;
+  userInitials?: string;
+  userName?: string;
+  userRoleLabel?: string;
 }
 
 export function TopBar({
@@ -26,12 +30,26 @@ export function TopBar({
   onOpenSettings,
   searchQuery,
   onSearchChange,
+  userInitials = "•",
+  userName = "",
+  userRoleLabel = "",
 }: TopBarProps) {
   const router = useRouter();
   const [localSearch, setLocalSearch] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [clients, setClients] = useState<Client[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getClients().then((c) => {
+      if (!cancelled) setClients(c);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const effectiveSearch = searchQuery ?? localSearch;
 
@@ -55,7 +73,7 @@ export function TopBar({
       icon: string;
     }[] = [];
 
-    for (const c of MOCK_CLIENTS) {
+    for (const c of clients) {
       if (
         c.name.toLowerCase().includes(q) ||
         c.code.toLowerCase().includes(q) ||
@@ -100,10 +118,10 @@ export function TopBar({
       }
     }
     return matches.slice(0, 6);
-  }, [effectiveSearch, onSearchChange]);
+  }, [effectiveSearch, onSearchChange, clients]);
 
   const crumbs = breadcrumbs ?? [
-    { label: CURRENT_TENANT.name, href: "/dashboard" },
+    { label: "Dashboard", href: "/dashboard" },
     { label: title },
   ];
 
@@ -190,7 +208,7 @@ export function TopBar({
             onChange={(e) => handleSearchInput(e.target.value)}
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
-            placeholder="Search client, MH-12-AB-1234, doc..."
+            placeholder="Search client, vehicle number, doc..."
             aria-label="Global search"
             className="w-full pl-9 pr-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant/70 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
           />
@@ -229,7 +247,7 @@ export function TopBar({
 
         <Link
           href="/renewal-reminders"
-          aria-label="Notifications (3 urgent renewals)"
+          aria-label="Notifications"
           className="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
         >
           <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
@@ -252,10 +270,10 @@ export function TopBar({
             className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded border border-light-outline-variant/70 bg-light-surface-container-lowest hover:bg-light-surface-container-low transition-colors duration-state-change"
           >
             <span className="w-7 h-7 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-sm">
-              {CURRENT_USER.initials}
+              {userInitials}
             </span>
             <span className="hidden sm:inline font-label text-label-md text-light-on-surface">
-              Vikram D.
+              {userName || "Account"}
             </span>
             <span
               className="material-symbols-outlined text-[16px] text-light-on-surface-variant"
@@ -269,10 +287,10 @@ export function TopBar({
             <div className="animate-popover absolute right-0 mt-1.5 w-56 bg-[var(--surface)] border border-[var(--border)] rounded-[14px] shadow-[var(--shadow-border-elevated)] overflow-hidden z-40">
               <div className="px-3.5 py-2.5 border-b border-[var(--border)] bg-[var(--muted)]">
                 <p className="font-label text-label-md text-[var(--foreground)] truncate">
-                  {CURRENT_USER.name}
+                  {userName || "Signed-in user"}
                 </p>
                 <p className="font-body text-body-sm text-[var(--muted-foreground)] truncate">
-                  {CURRENT_USER.email}
+                  {userRoleLabel || "Agency account"}
                 </p>
               </div>
               <button
@@ -320,7 +338,7 @@ export function TopBar({
               onChange={(e) => handleSearchInput(e.target.value)}
               onFocus={() => setSearchFocused(true)}
               onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
-              placeholder="Search client, MH-12-AB-1234, doc..."
+              placeholder="Search client, vehicle number, doc..."
               aria-label="Mobile global search"
               className="w-full h-9 pl-9 pr-3 rounded-[8px] bg-[var(--muted)] border border-[var(--border)] font-body text-body-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:bg-[var(--surface)] focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] focus:outline-none"
             />

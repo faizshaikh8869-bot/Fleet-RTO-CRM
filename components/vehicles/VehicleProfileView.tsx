@@ -58,7 +58,7 @@ export function VehicleProfileView({
     <AppShell
       title={vehicle.registrationNo}
       breadcrumbs={[
-        { label: "Shree Ganesh RTO", href: "/dashboard" },
+        { label: "Dashboard", href: "/dashboard" },
         { label: "Vehicles", href: "/vehicles" },
         { label: vehicle.registrationNo },
       ]}
@@ -136,7 +136,7 @@ export function VehicleProfileView({
               {vehicle.registrationNo}
             </p>
             <p className="font-body text-body-sm">
-              {vehicle.shortModel} • {vehicle.year}
+              {vehicle.shortModel}{vehicle.year ? ` • ${vehicle.year}` : ""}
             </p>
           </div>
           <div className="flex items-center justify-between gap-2 pt-1">
@@ -566,7 +566,7 @@ export function VehicleProfileView({
               name="docNo"
               type="text"
               required
-              placeholder="e.g. PUC-MH12-10482"
+              placeholder="Document number"
               className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
             />
           </div>

@@ -8,24 +8,9 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 import { query, closePool } from '../src/db/pool.js';
+import { assertAllowedTestDb } from './db-guard.js';
 
-const DATABASE_URL = process.env.DATABASE_URL;
-if (!DATABASE_URL) {
-  throw new Error('DATABASE_URL is not set.');
-}
-
-const match = DATABASE_URL.match(/^postgresql:\/\/[^:]+:[^@]+@([^:]+):(\d+)\/(.+)$/);
-if (!match) {
-  throw new Error(`Invalid DATABASE_URL format: ${DATABASE_URL}`);
-}
-const [host] = match;
-console.log(`Target database host: ${host}`);
-
-if (!host.includes('oawxsrrmredklksdqorc')) {
-  throw new Error(
-    `Refusing to run: DATABASE_URL host does not contain oawxsrrmredklksdqorc. Host: ${host}`
-  );
-}
+assertAllowedTestDb();
 
 const args = process.argv.slice(2);
 if (!args.includes('--yes')) {

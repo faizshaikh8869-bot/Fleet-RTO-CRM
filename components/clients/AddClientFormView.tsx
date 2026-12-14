@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/layout/AppShell";
-import { createClient } from "@/lib/services/crm-service";
+import { ApiError, createClient } from "@/lib/services/crm-service";
 
 interface DocUploadSlot {
   id: string;
@@ -25,13 +25,14 @@ const DOC_TYPES = [
 
 export function AddClientFormView() {
   const [savedClientId, setSavedClientId] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [docSlots, setDocSlots] = useState<DocUploadSlot[]>([
     {
       id: "slot-1",
       docType: "Registration Certificate (RC)",
       docNo: "",
       issuedDate: "",
-      attachedFileName: "RC_Scan.pdf",
     },
     {
       id: "slot-2",
@@ -66,24 +67,36 @@ export function AddClientFormView() {
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const res = await createClient({
-      name: formData.get("name"),
-      type: formData.get("type"),
-      phone: formData.get("phone"),
-      email: formData.get("email"),
-      address: formData.get("address"),
-      notes: formData.get("notes"),
-      documents: docSlots,
-    });
-    setSavedClientId(res.id);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setSubmitError(null);
+    setSubmitting(true);
+    try {
+      const res = await createClient({
+        name: formData.get("name"),
+        type: formData.get("type"),
+        phone: formData.get("phone"),
+        email: formData.get("email"),
+        address: formData.get("address"),
+        notes: formData.get("notes"),
+        documents: docSlots,
+      });
+      setSavedClientId(res.id);
+    } catch (err) {
+      setSubmitError(
+        err instanceof ApiError
+          ? err.message
+          : "Could not save the client. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   return (
     <AppShell
       title="Add Client"
       breadcrumbs={[
-        { label: "Shree Ganesh RTO", href: "/dashboard" },
+        { label: "Dashboard", href: "/dashboard" },
         { label: "Clients", href: "/clients" },
         { label: "Add Client" },
       ]}
@@ -126,9 +139,21 @@ export function AddClientFormView() {
               Client profile and uploaded documents saved successfully.
             </p>
           </div>
-          <Link href="/clients/CL-1001" className="font-label text-label-md underline">
+          <Link href={`/clients/${savedClientId}`} className="font-label text-label-md underline">
             Open Client Details
           </Link>
+        </div>
+      )}
+
+      {submitError && (
+        <div
+          className="p-4 rounded-lg bg-light-error-container text-light-on-error-container border border-light-error/30 flex items-center gap-2.5"
+          role="alert"
+        >
+          <span className="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">
+            error
+          </span>
+          <p className="font-label text-label-md">{submitError}</p>
         </div>
       )}
 
@@ -245,9 +270,7 @@ export function AddClientFormView() {
                     onChange={(e) =>
                       updateDocSlot(slot.id, { docNo: e.target.value })
                     }
-                    placeholder={
-                      index === 0 ? "e.g. MH12AB1234-RC" : "Enter document no."
-                    }
+                    placeholder="Document number"
                     required={index === 0}
                     className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
                   />
@@ -346,7 +369,7 @@ export function AddClientFormView() {
                   id="c-name"
                   name="name"
                   type="text"
-                  placeholder="e.g. Amit More"
+                  placeholder="Full name / business name"
                   required
                   className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
                 />
@@ -381,7 +404,7 @@ export function AddClientFormView() {
                   id="c-phone"
                   name="phone"
                   type="tel"
-                  placeholder="+91 98230 11452"
+                  placeholder="Phone number"
                   required
                   className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-light-primary"
                 />
@@ -397,7 +420,7 @@ export function AddClientFormView() {
                   id="c-email"
                   name="email"
                   type="email"
-                  placeholder="amit.more@gmail.com"
+                  placeholder="Email address"
                   className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
                 />
               </div>
@@ -414,7 +437,7 @@ export function AddClientFormView() {
                 id="c-address"
                 name="address"
                 type="text"
-                placeholder="Transport Nagar, Nigdi, Pune 411044"
+                placeholder="Address"
                 className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
               />
             </div>
@@ -469,7 +492,7 @@ export function AddClientFormView() {
                   id="v-reg"
                   name="reg"
                   type="text"
-                  placeholder="MH-12-AB-1234"
+                  placeholder="Registration number"
                   required
                   className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
                 />
@@ -485,7 +508,7 @@ export function AddClientFormView() {
                   id="v-rto"
                   name="rto"
                   type="text"
-                  placeholder="Pune RTO (MH-12)"
+                  placeholder="Registering RTO"
                   className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
                 />
               </div>
@@ -502,7 +525,7 @@ export function AddClientFormView() {
                 id="v-model"
                 name="model"
                 type="text"
-                placeholder="Tata Prima 5530.S"
+                placeholder="Make and model"
                 required
                 className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
               />
@@ -520,7 +543,7 @@ export function AddClientFormView() {
                   id="v-class"
                   name="vehicleClass"
                   type="text"
-                  placeholder="10-Wheeler HGV"
+                  placeholder="Vehicle class"
                   className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
                 />
               </div>
@@ -553,7 +576,7 @@ export function AddClientFormView() {
                   id="v-chassis"
                   name="chassis"
                   type="text"
-                  placeholder="MAT448021M3P10492"
+                  placeholder="Chassis number"
                   className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
                 />
               </div>
@@ -568,7 +591,7 @@ export function AddClientFormView() {
                   id="v-engine"
                   name="engine"
                   type="text"
-                  placeholder="B67250A21104821"
+                  placeholder="Engine number"
                   className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
                 />
               </div>
@@ -586,7 +609,7 @@ export function AddClientFormView() {
                   id="v-gvw"
                   name="gvw"
                   type="text"
-                  placeholder="55,000 kg"
+                  placeholder="GVW / capacity"
                   className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-light-primary"
                 />
               </div>
@@ -626,13 +649,15 @@ export function AddClientFormView() {
             </Link>
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change whitespace-nowrap"
+              disabled={submitting}
+              aria-busy={submitting}
+              className="inline-flex items-center justify-center gap-2 px-5 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change whitespace-nowrap disabled:opacity-60"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 person_add
               </span>
               <span className="font-label text-label-lg whitespace-nowrap">
-                Save Client &amp; Documents
+                {submitting ? "Saving…" : "Save Client & Documents"}
               </span>
             </button>
           </div>

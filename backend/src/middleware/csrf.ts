@@ -8,6 +8,11 @@ export function csrfMiddleware(req: AuthRequest, res: Response, next: NextFuncti
     return next();
   }
   const session = req.session as any;
+  const user = session.user;
+  // Skip CSRF for unauthenticated requests; let authMiddleware return 401
+  if (!user) {
+    return next();
+  }
   const tokenFromHeader = req.headers['x-csrf-token'] as string;
   const tokenFromSession = session.csrfToken;
 

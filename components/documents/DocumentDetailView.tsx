@@ -31,7 +31,7 @@ export function DocumentDetailView({
   const [newIssueDate, setNewIssueDate] = useState("2026-12-08");
   const [newExpiryDate, setNewExpiryDate] = useState("2027-06-07");
   const [newDocNo, setNewDocNo] = useState(`${doc.docNo}-R`);
-  const [fee, setFee] = useState("₹ 450");
+  const [fee, setFee] = useState("");
   const [paymentStatus, setPaymentStatus] = useState("Paid by Client (UPI)");
 
   const [confirmationMsg, setConfirmationMsg] = useState<string | null>(null);
@@ -84,7 +84,7 @@ export function DocumentDetailView({
     <AppShell
       title={doc.type}
       breadcrumbs={[
-        { label: "Shree Ganesh RTO", href: "/dashboard" },
+        { label: "Dashboard", href: "/dashboard" },
         { label: client.name, href: `/clients/${client.id}` },
         { label: doc.type },
       ]}
@@ -181,7 +181,7 @@ export function DocumentDetailView({
                   {vehicle.registrationNo}
                 </Link>
                 <p className="font-body text-body-sm text-light-on-surface-variant">
-                  {vehicle.shortModel} • {vehicle.year}
+                  {vehicle.shortModel}{vehicle.year ? ` • ${vehicle.year}` : ""}
                 </p>
               </div>
             </div>
@@ -288,7 +288,7 @@ export function DocumentDetailView({
                   </p>
                   <p className="font-body text-body-sm text-light-on-surface-variant">
                     PDF Document • {docState.fileSize ?? "428 KB"} • Verified by{" "}
-                    {docState.verifiedBy ?? "Vikram D."}
+                    {docState.verifiedBy ?? "—"}
                   </p>
                 </div>
               </div>
@@ -462,7 +462,7 @@ export function DocumentDetailView({
             <p className="p-3 rounded bg-light-surface-container-low/70 border border-light-outline-variant/60 font-body text-body-sm text-light-on-surface">
               &ldquo;Namaste {client.name} ji, {doc.type} for truck{" "}
               {vehicle.registrationNo} expires on {doc.expiryDate}. Please
-              confirm renewal with Shree Ganesh RTO.&rdquo;
+              confirm renewal with your agency.&rdquo;
             </p>
             <div className="grid grid-cols-2 gap-2.5">
               <button

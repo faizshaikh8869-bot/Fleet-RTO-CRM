@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Modal } from "@/components/ui/Modal";
-import { CURRENT_TENANT } from "@/lib/mock-data";
+import { getSessionContext } from "@/lib/services/crm-service";
 import { Sidebar } from "./Sidebar";
 import { TopBar, type BreadcrumbItem } from "./TopBar";
 
@@ -12,6 +12,20 @@ interface AppShellProps {
   children: ReactNode;
   searchQuery?: string;
   onSearchChange?: (val: string) => void;
+}
+
+function initialsFromEmail(email: string): string {
+  const parts = email
+    .split("@")[0]
+    .replace(/[^a-zA-Z0-9]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "•";
+  return parts
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join("");
 }
 
 export function AppShell({
@@ -25,12 +39,31 @@ export function AppShell({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsSaved, setSettingsSaved] = useState(false);
 
-  const [agencyName, setAgencyName] = useState(CURRENT_TENANT.name);
-  const [rtoCode, setRtoCode] = useState(CURRENT_TENANT.rtoCode);
+  const [agencyName, setAgencyName] = useState("");
+  const [rtoCode, setRtoCode] = useState("");
   const [rule30, setRule30] = useState(true);
   const [rule7, setRule7] = useState(true);
   const [rule1, setRule1] = useState(true);
   const [smsFallback, setSmsFallback] = useState(true);
+
+  const [userEmail, setUserEmail] = useState("");
+  const [userRole, setUserRole] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    getSessionContext().then(({ user }) => {
+      if (cancelled || !user) return;
+      setUserEmail(user.email ?? "");
+      setUserRole(user.role ?? "");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const userInitials = initialsFromEmail(userEmail);
+  const userRoleLabel =
+    userRole === "owner" ? "Agency Owner" : userRole === "staff" ? "Staff" : "";
 
   function handleSaveSettings(e: FormEvent) {
     e.preventDefault();
@@ -47,6 +80,9 @@ export function AppShell({
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         onOpenSettings={() => setSettingsOpen(true)}
+        userEmail={userEmail}
+        userInitials={userInitials}
+        userRoleLabel={userRoleLabel}
       />
       <div className="flex-1 min-w-0 flex flex-col">
         <TopBar
@@ -56,6 +92,9 @@ export function AppShell({
           onOpenSettings={() => setSettingsOpen(true)}
           searchQuery={searchQuery}
           onSearchChange={onSearchChange}
+          userInitials={userInitials}
+          userName={userEmail}
+          userRoleLabel={userRoleLabel}
         />
         <main className="flex-1 min-w-0 p-3.5 sm:p-6 max-w-[1440px] w-full mx-auto flex flex-col gap-5 sm:gap-6">
           {children}
@@ -106,6 +145,7 @@ export function AppShell({
                 id="set-agency-name"
                 type="text"
                 value={agencyName}
+                placeholder="Agency name"
                 onChange={(e) => setAgencyName(e.target.value)}
                 className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface"
               />
@@ -121,6 +161,7 @@ export function AppShell({
                 id="set-rto-code"
                 type="text"
                 value={rtoCode}
+                placeholder="RTO zone"
                 onChange={(e) => setRtoCode(e.target.value)}
                 className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-mono-md text-light-on-surface"
               />

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AppShell } from "@/components/layout/AppShell";
 import { Modal } from "@/components/ui/Modal";
 import type { Client, Vehicle } from "@/lib/types";
+import { ApiError, createVehicle } from "@/lib/services/crm-service";
 import { getDocumentStatusBadge } from "@/lib/utils/status";
 
 interface VehiclesDirectoryViewProps {
@@ -21,6 +22,8 @@ export function VehiclesDirectoryView({
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
   const [addVehicleOpen, setAddVehicleOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const filteredVehicles = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -49,41 +52,59 @@ export function VehiclesDirectoryView({
     });
   }, [vehiclesList, search, statusFilter, typeFilter]);
 
-  function handleSaveVehicle(e: FormEvent<HTMLFormElement>) {
+  async function handleSaveVehicle(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const reg = String(form.get("reg") || "").trim().toUpperCase();
-    const clientId = String(form.get("ownerId") || clients[0]?.id || "CL-1001");
-    const owner = clients.find((c) => c.id === clientId) ?? clients[0];
-    const model = String(form.get("model") || "Tata Prima 5530.S");
-    const vehicleClass = String(form.get("vehicleClass") || "10-Wheeler HGV");
-    const norm = reg.replace(/[^a-zA-Z0-9]/g, "");
+    const owner = clients.find((c) => c.id === String(form.get("ownerId") || ""));
+    const model = String(form.get("model") || "").trim();
+    const vehicleClass = String(form.get("vehicleClass") || "").trim();
 
-    if (reg && owner) {
+    if (!reg || !owner) {
+      setSubmitError("Enter the registration number and select a client owner.");
+      return;
+    }
+    setSubmitError(null);
+    setSubmitting(true);
+    try {
+      const created = await createVehicle({
+        registration_no: reg,
+        model: model || undefined,
+        vehicle_type: vehicleClass || undefined,
+        owners: [{ clientId: owner.id, isPrimary: true }],
+      });
       const newVeh: Vehicle = {
-        id: `veh-${Date.now()}`,
+        id: created.id,
         clientId: owner.id,
         clientName: owner.name,
         clientType: owner.type,
         clientPhone: owner.phone,
         clientAddress: owner.address,
-        registrationNo: reg,
-        registrationNorm: norm,
-        makeModel: `${model} • 2026 • ${vehicleClass}`,
-        shortModel: model,
-        year: 2026,
-        vehicleClass,
-        chassisNo: "MAT-NEW-PENDING",
-        engineNo: "ENG-NEW-PENDING",
-        gvw: "35,000 kg",
-        registeringRto: "Pune RTO (MH-12)",
-        fuelEmission: "Diesel • BS-VI",
-        isActive: true,
+        registrationNo: created.registration_no,
+        registrationNorm: created.registration_norm,
+        makeModel: [created.make, created.model].filter(Boolean).join(" "),
+        shortModel: created.model ?? "",
+        year: 0,
+        vehicleClass: created.vehicle_type ?? "",
+        chassisNo: "",
+        engineNo: "",
+        gvw: "",
+        registeringRto: "",
+        fuelEmission: "",
+        isActive: created.is_active ?? true,
         docs: [],
       };
       setVehiclesList((prev) => [newVeh, ...prev]);
+      setAddVehicleOpen(false);
+    } catch (err) {
+      setSubmitError(
+        err instanceof ApiError
+          ? err.message
+          : "Could not save the vehicle. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
     }
-    setAddVehicleOpen(false);
   }
 
   return (
@@ -335,7 +356,7 @@ export function VehiclesDirectoryView({
                 id="veh-reg"
                 name="reg"
                 type="text"
-                placeholder="MH-12-AB-1234"
+                placeholder="Registration number"
                 required
                 className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
               />
@@ -372,7 +393,7 @@ export function VehiclesDirectoryView({
                 id="veh-model"
                 name="model"
                 type="text"
-                placeholder="Tata Prima 5530.S"
+                placeholder="Make and model"
                 required
                 className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
               />
@@ -388,11 +409,22 @@ export function VehiclesDirectoryView({
                 id="veh-class"
                 name="vehicleClass"
                 type="text"
-                placeholder="10-Wheeler HGV"
+                placeholder="Vehicle class"
                 className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
               />
             </div>
           </div>
+          {submitError && (
+            <div
+              className="p-3 rounded bg-light-error-container text-light-on-error-container border border-light-error/30 flex items-center gap-2.5"
+              role="alert"
+            >
+              <span className="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">
+                error
+              </span>
+              <p className="font-label text-label-md">{submitError}</p>
+            </div>
+          )}
           <div className="pt-3 border-t border-light-outline-variant/60 flex items-center justify-end gap-2.5">
             <button
               type="button"
@@ -403,9 +435,11 @@ export function VehiclesDirectoryView({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg"
+              disabled={submitting}
+              aria-busy={submitting}
+              className="px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg disabled:opacity-60"
             >
-              Save Vehicle
+              {submitting ? "Saving…" : "Save Vehicle"}
             </button>
           </div>
         </form>

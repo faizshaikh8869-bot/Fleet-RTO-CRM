@@ -1,7 +1,6 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
-import fs from 'fs';
 import { vi } from 'vitest';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -39,20 +38,24 @@ export async function queryAsTenant(tenantId: string, text: string, params?: any
   }
 }
 
-// Safety check: refuse to run unless DATABASE_URL points to the test project host.
-let DATABASE_URL = process.env.DATABASE_URL || '';
-if (!DATABASE_URL) {
-  const envPath = path.resolve(__dirname, '../../.env');
-  if (fs.existsSync(envPath)) {
-    const envContent = fs.readFileSync(envPath, 'utf-8');
-    const match = envContent.match(/^DATABASE_URL=(.+)$/m);
-    if (match) DATABASE_URL = match[1].replace(/^"|"$/g, '');
-  }
+// Safety check: refuse to run unless DATABASE_URL points to the allowed test project.
+const ALLOWED_REF = process.env.TEST_DB_PROJECT_REF;
+if (!ALLOWED_REF) {
+  throw new Error('TEST_DB_PROJECT_REF is not set in .env. Refusing to run tests.');
 }
-if (!DATABASE_URL.includes('oawxsrrmredklksdqorc')) {
+let dbUrl: URL;
+try {
+  dbUrl = new URL(process.env.DATABASE_URL || '');
+} catch {
+  throw new Error('DATABASE_URL is not a valid URL. Refusing to run tests.');
+}
+if (!['postgres:', 'postgresql:'].includes(dbUrl.protocol)) {
+  throw new Error(`Refusing to run tests: unexpected DATABASE_URL protocol ${dbUrl.protocol}.`);
+}
+if (!dbUrl.hostname.includes(ALLOWED_REF) && !dbUrl.username.includes(ALLOWED_REF)) {
   throw new Error(
-    `Refusing to run tests: DATABASE_URL does not point to the test project host ` +
-    `oawxsrrmredklksdqorc. Got: ${DATABASE_URL}`
+    `Refusing to run tests: DATABASE_URL does not point to allowed project ${ALLOWED_REF}. ` +
+      `Host: ${dbUrl.hostname}; username: ${dbUrl.username}`
   );
 }
 

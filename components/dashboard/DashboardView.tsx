@@ -5,63 +5,51 @@ import { AppShell } from "@/components/layout/AppShell";
 import { KpiCard } from "@/components/ui/KpiCard";
 import { StatusDot } from "@/components/ui/quiet-ledger";
 import { NumberPlate } from "@/components/alerts/NumberPlate";
-import { MOCK_DOCUMENT_ALERTS, MOCK_VEHICLES } from "@/lib/mock-data";
-import type { RtoWorkingDay } from "@/lib/types";
-import { formatAlertDate, getAlertExpiryStatus } from "@/lib/utils/alert-date";
+import type { DocumentAlert } from "@/lib/types";
+import { formatAlertDate } from "@/lib/utils/alert-date";
+
+export type DashboardSummary = {
+  totalClients: number;
+  totalVehicles: number;
+  totalActiveDocuments: number;
+  failedReminders: number;
+  expiry: Record<string, number>;
+};
 
 interface DashboardViewProps {
-  workingDays: RtoWorkingDay[];
+  summary?: DashboardSummary;
+  alerts: DocumentAlert[];
 }
 
-const DOC_CATEGORIES = [
-  {
-    id: "cat-1",
-    name: "Fitness Certificate & Passing",
-    compliant: 388,
-    total: 412,
-    dueSoon: 6,
-    percent: 94,
-    barClass: "bg-[var(--success)]",
-  },
-  {
-    id: "cat-2",
-    name: "Commercial Vehicle Insurance",
-    compliant: 396,
-    total: 412,
-    dueSoon: 4,
-    percent: 96,
-    barClass: "bg-[var(--accent)]",
-  },
-  {
-    id: "cat-3",
-    name: "Goods & National Permits",
-    compliant: 374,
-    total: 390,
-    dueSoon: 3,
-    percent: 95,
-    barClass: "bg-[var(--sky)]",
-  },
-  {
-    id: "cat-4",
-    name: "Road Tax & RC Records",
-    compliant: 405,
-    total: 412,
-    dueSoon: 2,
-    percent: 98,
-    barClass: "bg-[var(--accent)]",
-  },
-  {
-    id: "cat-5",
-    name: "PUC & Emission Certificates",
-    compliant: 380,
-    total: 412,
-    dueSoon: 3,
-    percent: 92,
-    barClass: "bg-[var(--warning-dot)]",
-  },
-];
+function expiryLabel(daysLeft?: number): string {
+  if (daysLeft == null) return "—";
+  if (daysLeft <= 0) return "Expired";
+  return daysLeft === 1 ? "1 day left" : `${daysLeft} days left`;
+}
 
-export function DashboardView({ workingDays }: DashboardViewProps) {
+function expiryTone(daysLeft?: number): "late" | "pending" | "ok" {
+  if (daysLeft != null && daysLeft <= 0) return "late";
+  if (daysLeft != null && daysLeft <= 7) return "pending";
+  return "ok";
+}
+
+export function DashboardView({ summary, alerts }: DashboardViewProps) {
+
+
+  const expiry = summary?.expiry ?? {};
+  const expiredToday = Number(expiry.expired_and_today ?? 0);
+  const expiring30 =
+    Number(expiry["1_to_7"] ?? 0) +
+    Number(expiry["8_to_15"] ?? 0) +
+    Number(expiry["16_to_30"] ?? 0);
+  const buckets = [
+    { id: "expired", label: "Expired / today", value: expiredToday, barClass: "bg-[var(--danger)]" },
+    { id: "1-7", label: "1 to 7 days", value: Number(expiry["1_to_7"] ?? 0), barClass: "bg-[var(--warning-dot)]" },
+    { id: "8-15", label: "8 to 15 days", value: Number(expiry["8_to_15"] ?? 0), barClass: "bg-[var(--accent)]" },
+    { id: "16-30", label: "16 to 30 days", value: Number(expiry["16_to_30"] ?? 0), barClass: "bg-[var(--success)]" },
+  ];
+  const maxBucket = Math.max(1, ...buckets.map((b) => b.value));
+  const priorityAlerts = alerts.slice(0, 3);
   return (
     <AppShell title="Dashboard">
       {/* Page Intro & Quick Actions */}
@@ -118,7 +106,7 @@ export function DashboardView({ workingDays }: DashboardViewProps) {
           label="Registered Vehicles"
           icon="local_shipping"
           iconBoxClassName="bg-[var(--accent-subtle)] text-[var(--accent)]"
-          value={String(MOCK_VEHICLES.length)}
+          value={String(summary?.totalVehicles ?? 0)}
           badge={
             <span className="px-2 py-0.5 rounded-full bg-[var(--success-subtle)] text-[var(--success)] font-label text-label-sm tabular-nums whitespace-nowrap shrink-0">
               All Active
@@ -131,10 +119,10 @@ export function DashboardView({ workingDays }: DashboardViewProps) {
           label="Expiring Within 30d"
           icon="schedule"
           iconBoxClassName="bg-[var(--warning-subtle)] text-[var(--warning)]"
-          value="18"
+          value={String(expiring30)}
           badge={
             <span className="px-2 py-0.5 rounded-full bg-[var(--warning-subtle)] text-[var(--warning)] font-label text-label-sm tabular-nums whitespace-nowrap shrink-0">
-              4 due today
+              {expiredToday} expired / today
             </span>
           }
           subtitle="Insurance, PUC, Fitness & Permits"
@@ -144,7 +132,7 @@ export function DashboardView({ workingDays }: DashboardViewProps) {
           label="Expired Documents"
           icon="error"
           iconBoxClassName="bg-[var(--danger-subtle)] text-[var(--danger)]"
-          value="3"
+          value={String(expiredToday)}
           valueClassName="text-[var(--danger)]"
           badge={
             <span className="px-2 py-0.5 rounded-full bg-[var(--danger-subtle)] text-[var(--danger)] font-label text-label-sm whitespace-nowrap shrink-0">
@@ -155,33 +143,33 @@ export function DashboardView({ workingDays }: DashboardViewProps) {
         />
 
         <KpiCard
-          label="Alerts Sent Today"
+          label="Failed Reminders"
           icon="mark_chat_read"
           iconBoxClassName="bg-[var(--success-subtle)] text-[var(--success)]"
-          value="14"
+          value={String(summary?.failedReminders ?? 0)}
           badge={
             <span className="px-2 py-0.5 rounded-full bg-[var(--sky-subtle)] text-[var(--sky)] font-label text-label-sm whitespace-nowrap shrink-0">
               SMS · WA · Email
             </span>
           }
-          subtitle="Automated & manual owner alerts"
+          subtitle="Reminders that need a retry"
         />
       </section>
 
       {/* Middle Grid: Document Compliance by Category + RTO Working Days & Vehicle Queue */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Document Compliance by Type */}
+        {/* Left: Expiring Documents by Bucket */}
         <section
-          aria-label="Document Compliance by Type"
+          aria-label="Expiring Documents by Bucket"
           className="lg:col-span-7 bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 flex flex-col gap-5"
         >
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="font-headline text-title-md text-[var(--foreground)]">
-                Vehicle Document Compliance by Type
+                Expiring Documents by Bucket
               </h3>
               <p className="font-body text-body-sm text-[var(--muted-foreground)]">
-                Active vs. expiring certificates across all tracked vehicles
+                Documents by days remaining, from your agency data
               </p>
             </div>
             <Link
@@ -193,23 +181,20 @@ export function DashboardView({ workingDays }: DashboardViewProps) {
           </div>
 
           <div className="flex flex-col gap-4">
-            {DOC_CATEGORIES.map((cat) => (
+            {buckets.map((cat) => (
               <div key={cat.id} className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-label text-label-md text-[var(--foreground)]">
-                    {cat.name}{" "}
+                    {cat.label}{" "}
                     <span className="text-[var(--muted-foreground)] font-normal tabular-nums">
-                      ({cat.compliant}/{cat.total})
+                      ({cat.value})
                     </span>
-                  </span>
-                  <span className="font-label text-label-sm text-[var(--warning)] tabular-nums whitespace-nowrap shrink-0">
-                    {cat.dueSoon} expiring soon
                   </span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-[var(--muted-2)] overflow-hidden">
                   <div
                     className={`h-full rounded-full ${cat.barClass}`}
-                    style={{ width: `${cat.percent}%` }}
+                    style={{ width: `${Math.round((cat.value / maxBucket) * 100)}%` }}
                   />
                 </div>
               </div>
@@ -219,10 +204,10 @@ export function DashboardView({ workingDays }: DashboardViewProps) {
           <div className="pt-3 border-t border-[var(--border-soft)] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="font-body text-body-sm text-[var(--muted-foreground)]">
-                Overall Fleet Compliance:
+                Expiring within 30 days:
               </span>
               <span className="font-headline text-title-md text-[var(--success)] tabular-nums">
-                95.1%
+                {expiring30}
               </span>
             </div>
             <Link
@@ -234,94 +219,29 @@ export function DashboardView({ workingDays }: DashboardViewProps) {
           </div>
         </section>
 
-        {/* Right: RTO Working Days & Upcoming Vehicle Document Deadlines */}
+        {/* Right: Priority Vehicle Documents */}
         <section
-          aria-label="RTO Working Days and Upcoming Vehicle Deadlines"
+          aria-label="Priority Vehicle Documents"
           className="lg:col-span-5 bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 flex flex-col gap-4"
         >
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="font-headline text-title-md text-[var(--foreground)]">
-                RTO Working Days &amp; Queue
+                Priority Vehicle Documents
               </h3>
               <p className="font-body text-body-sm text-[var(--muted-foreground)]">
-                Dec 2026 • Pune RTO (MH-12) &amp; PCMC (MH-14)
+                Soonest expiry first
               </p>
-            </div>
-            <StatusDot tone="ok">Open Today</StatusDot>
-          </div>
-
-          <div className="p-3 rounded-[10px] bg-[var(--muted)] border border-[var(--border)] flex flex-col gap-2.5">
-            <div className="flex items-center justify-between text-[var(--muted-foreground)]">
-              <span className="font-label text-label-sm">
-                This Week (07–13 Dec)
-              </span>
-              <span className="font-label text-label-sm">
-                2nd Sat (12 Dec) Closed
-              </span>
-            </div>
-            <div className="grid grid-cols-7 gap-1.5 text-center">
-              {workingDays.map((d) => {
-                if (d.isToday) {
-                  return (
-                    <div
-                      key={d.date}
-                      className="py-2 px-1 rounded-[8px] bg-[var(--accent)] text-white flex flex-col items-center gap-0.5"
-                    >
-                      <span className="font-label text-label-sm">{d.day}</span>
-                      <span className="font-label text-label-md tabular-nums">
-                        {d.date}
-                      </span>
-                      <span className="font-label text-label-sm tabular-nums">
-                        {d.visitsCount}
-                      </span>
-                    </div>
-                  );
-                }
-                if (d.isClosed) {
-                  return (
-                    <div
-                      key={d.date}
-                      className="py-2 px-1 rounded-[8px] bg-[var(--danger-subtle)] border border-[var(--danger-border)] flex flex-col items-center gap-0.5"
-                    >
-                      <span className="font-label text-label-sm text-[var(--danger)]">
-                        {d.day}
-                      </span>
-                      <span className="font-label text-label-md text-[var(--danger)] tabular-nums">
-                        {d.date}
-                      </span>
-                      <span className="font-label text-label-sm text-[var(--danger)]">
-                        Off
-                      </span>
-                    </div>
-                  );
-                }
-                return (
-                  <div
-                    key={d.date}
-                    className="py-2 px-1 rounded-[8px] bg-[var(--surface)] border border-[var(--border)] flex flex-col items-center gap-0.5"
-                  >
-                    <span className="font-label text-label-sm text-[var(--muted-foreground)]">
-                      {d.day}
-                    </span>
-                    <span className="font-label text-label-md text-[var(--foreground)] tabular-nums">
-                      {d.date}
-                    </span>
-                    <span className="font-label text-label-sm text-[var(--accent)] tabular-nums">
-                      {d.visitsCount}
-                    </span>
-                  </div>
-                );
-              })}
             </div>
           </div>
 
           <div className="flex flex-col gap-2.5">
-            <p className="font-label text-label-md text-[var(--foreground)]">
-              Priority Vehicle Documents
-            </p>
-            {MOCK_DOCUMENT_ALERTS.slice(0, 3).map((item) => {
-              const st = getAlertExpiryStatus(item.expiryDate);
+            {priorityAlerts.length === 0 && (
+              <p className="font-body text-body-sm text-[var(--muted-foreground)]">
+                Nothing expiring in the next 30 days.
+              </p>
+            )}
+            {priorityAlerts.map((item) => {
               return (
                 <Link
                   key={item.id}
@@ -338,19 +258,11 @@ export function DashboardView({ workingDays }: DashboardViewProps) {
                       </span>
                     </div>
                     <p className="font-body text-body-sm text-[var(--muted-foreground)] truncate mt-0.5">
-                      {item.vehicleType} • {item.clientName}
+                      {item.clientName}
                     </p>
                   </div>
-                  <StatusDot
-                    tone={
-                      st.tone === "danger"
-                        ? "late"
-                        : st.tone === "warning"
-                        ? "pending"
-                        : "ok"
-                    }
-                  >
-                    {st.label}
+                  <StatusDot tone={expiryTone(item.daysLeft)}>
+                    {expiryLabel(item.daysLeft)}
                   </StatusDot>
                 </Link>
               );
@@ -410,8 +322,17 @@ export function DashboardView({ workingDays }: DashboardViewProps) {
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-soft)]">
-              {MOCK_DOCUMENT_ALERTS.map((row) => {
-                const st = getAlertExpiryStatus(row.expiryDate);
+              {alerts.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={7}
+                    className="px-4 py-8 text-center font-body text-body-md text-[var(--muted-foreground)]"
+                  >
+                    No documents expiring in the next 30 days.
+                  </td>
+                </tr>
+              )}
+              {alerts.map((row) => {
                 return (
                   <tr
                     key={row.id}
@@ -428,7 +349,7 @@ export function DashboardView({ workingDays }: DashboardViewProps) {
                       </Link>
                     </td>
                     <td className="px-4 py-3.5 font-label text-label-md text-[var(--foreground)] whitespace-nowrap">
-                      {row.vehicleType}
+                      {row.vehicleType || "—"}
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       <div className="font-label text-label-md text-[var(--foreground)]">
@@ -445,16 +366,8 @@ export function DashboardView({ workingDays }: DashboardViewProps) {
                       {formatAlertDate(row.expiryDate)}
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
-                      <StatusDot
-                        tone={
-                          st.tone === "danger"
-                            ? "late"
-                            : st.tone === "warning"
-                            ? "pending"
-                            : "ok"
-                        }
-                      >
-                        {st.label}
+                      <StatusDot tone={expiryTone(row.daysLeft)}>
+                        {expiryLabel(row.daysLeft)}
                       </StatusDot>
                     </td>
                     <td className="px-4 py-3.5 text-right whitespace-nowrap">

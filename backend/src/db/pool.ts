@@ -11,17 +11,28 @@ import pg from 'pg';
 const { Pool } = pg;
 
 function parseDatabaseUrl(url: string): pg.PoolConfig {
-  const match = url.match(/^postgresql:\/\/([^:]+):([^@]+)@([^:]+):(\d+)\/(.+)$/);
-  if (!match) {
-    throw new Error(`Invalid DATABASE_URL format: ${url}`);
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error('Invalid DATABASE_URL format.');
   }
-  const [, user, password, host, port, database] = match;
+  if (!['postgres:', 'postgresql:'].includes(parsed.protocol)) {
+    throw new Error('Invalid DATABASE_URL protocol.');
+  }
+  const decode = (value: string): string => {
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return value;
+    }
+  };
   return {
-    host,
-    port: parseInt(port, 10),
-    database,
-    user,
-    password,
+    host: parsed.hostname,
+    port: parsed.port ? parseInt(parsed.port, 10) : 5432,
+    database: parsed.pathname.replace(/^\//, '') || 'postgres',
+    user: decode(parsed.username),
+    password: decode(parsed.password),
     max: 20,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 10000,

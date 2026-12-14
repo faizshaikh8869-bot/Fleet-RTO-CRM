@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CURRENT_TENANT, CURRENT_USER } from "@/lib/mock-data";
 
 interface SidebarProps {
   open: boolean;
   onClose: () => void;
   onOpenSettings: () => void;
   reminderCount?: number;
+  userEmail?: string;
+  userInitials?: string;
+  userRoleLabel?: string;
 }
 
 const NAV_ITEMS = [
@@ -49,7 +51,10 @@ export function Sidebar({
   open,
   onClose,
   onOpenSettings,
-  reminderCount = 18,
+  reminderCount = 0,
+  userEmail = "",
+  userInitials = "•",
+  userRoleLabel = "",
 }: SidebarProps) {
   const pathname = usePathname();
 
@@ -137,7 +142,7 @@ export function Sidebar({
                     </span>
                   </span>
 
-                  {item.hasBadge && (
+                  {item.hasBadge && reminderCount > 0 && (
                     <span
                       role="status"
                       className="inline-flex items-center justify-center min-w-6 h-5 px-1.5 rounded-full bg-light-error-container text-light-on-error-container tabular-nums"
@@ -155,34 +160,16 @@ export function Sidebar({
 
         {/* Bottom Agency Profile, Logged-in User, Settings & Logout */}
         <div className="p-3 border-t border-light-outline-variant/60 flex flex-col gap-2 bg-light-surface-container-low/50">
-          <div className="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant/60">
-            <div className="flex items-center gap-2.5">
-              <span className="w-7 h-7 rounded-sm bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                  domain
-                </span>
-              </span>
-              <div className="min-w-0">
-                <p className="font-label text-label-md text-light-on-surface truncate">
-                  {CURRENT_TENANT.name}
-                </p>
-                <p className="font-body text-body-sm text-light-on-surface-variant truncate">
-                  {CURRENT_TENANT.zone} • {CURRENT_TENANT.rtoCode}
-                </p>
-              </div>
-            </div>
-          </div>
-
           <div className="px-3 py-1.5 flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0 font-label text-label-md">
-              {CURRENT_USER.initials}
+              {userInitials}
             </span>
             <div className="min-w-0 flex-1">
               <p className="font-label text-label-md text-light-on-surface truncate">
-                {CURRENT_USER.name}
+                {userEmail || "Signed-in user"}
               </p>
               <p className="font-body text-body-sm text-light-on-surface-variant truncate">
-                {CURRENT_USER.title}
+                {userRoleLabel || "Agency account"}
               </p>
             </div>
           </div>

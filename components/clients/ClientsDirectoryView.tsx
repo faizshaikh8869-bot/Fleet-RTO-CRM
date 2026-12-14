@@ -312,7 +312,7 @@ export function ClientsDirectoryView({ clients }: ClientsDirectoryViewProps) {
               <input
                 id="modal-veh-reg"
                 type="text"
-                placeholder="MH-12-AB-1234"
+                placeholder="Registration number"
                 required
                 className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
               />
@@ -347,7 +347,7 @@ export function ClientsDirectoryView({ clients }: ClientsDirectoryViewProps) {
               <input
                 id="modal-veh-model"
                 type="text"
-                placeholder="Tata Prima 5530.S"
+                placeholder="Make and model"
                 required
                 className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
               />
