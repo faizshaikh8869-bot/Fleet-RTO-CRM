@@ -84,7 +84,7 @@
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
 
   /* Indian number plates — physical material colours, not UI status colours */
-  --plate-commercial: #f5c518;
+  --plate-commercial: #ffffff;
   --plate-private: #ffffff;
   --plate-ink: #111111;
   --plate-border: #111111;

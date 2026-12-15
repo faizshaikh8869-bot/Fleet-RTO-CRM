@@ -25,11 +25,6 @@ const NAV_ITEMS = [
     icon: "notifications_active",
   },
   {
-    href: "/alerts",
-    label: "Document Alerts",
-    icon: "campaign",
-  },
-  {
     href: "/clients",
     label: "Clients",
     icon: "groups",
@@ -174,7 +169,17 @@ export function Sidebar({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-1.5 pt-1">
+          <div className="grid grid-cols-3 gap-1.5 pt-1">
+            <Link
+              href="/profile"
+              onClick={onClose}
+              className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-lowest hover:text-light-on-surface border border-transparent hover:border-light-outline-variant/60 transition-colors duration-state-change"
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                person
+              </span>
+              <span className="font-label text-label-md">Profile</span>
+            </Link>
             <button
               type="button"
               onClick={() => {

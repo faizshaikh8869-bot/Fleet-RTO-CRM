@@ -15,6 +15,7 @@ interface TopBarProps {
   title: string;
   breadcrumbs?: BreadcrumbItem[];
   onOpenSidebar: () => void;
+  onCloseSidebar: () => void;
   onOpenSettings: () => void;
   searchQuery?: string;
   onSearchChange?: (val: string) => void;
@@ -27,6 +28,7 @@ export function TopBar({
   title,
   breadcrumbs,
   onOpenSidebar,
+  onCloseSidebar,
   onOpenSettings,
   searchQuery,
   onSearchChange,
@@ -265,7 +267,6 @@ export function TopBar({
           <button
             type="button"
             onClick={() => setProfileMenuOpen((o) => !o)}
-            onBlur={() => setTimeout(() => setProfileMenuOpen(false), 180)}
             aria-expanded={profileMenuOpen}
             className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded border border-light-outline-variant/70 bg-light-surface-container-lowest hover:bg-light-surface-container-low transition-colors duration-state-change"
           >
@@ -293,13 +294,28 @@ export function TopBar({
                   {userRoleLabel || "Agency account"}
                 </p>
               </div>
+              <Link
+                href="/profile"
+                onMouseDown={() => {
+                  setProfileMenuOpen(false);
+                  setMobileSearchOpen(false);
+                  onCloseSidebar();
+                  router.push("/profile");
+                }}
+                className="w-full px-3.5 py-2 text-left flex items-center gap-2 font-body text-body-sm text-[var(--foreground)] hover:bg-[var(--muted)]"
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  person
+                </span>
+                <span>My Profile</span>
+              </Link>
               <button
                 type="button"
                 onMouseDown={() => {
                   setProfileMenuOpen(false);
                   onOpenSettings();
                 }}
-                className="w-full px-3.5 py-2 text-left flex items-center gap-2 font-body text-body-sm text-[var(--foreground)] hover:bg-[var(--muted)]"
+                className="w-full px-3.5 py-2 text-left flex items-center gap-2 font-body text-body-sm text-[var(--foreground)] hover:bg-[var(--muted)] border-t border-[var(--border-soft)]"
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   settings

@@ -89,6 +89,7 @@ export function AppShell({
           title={title}
           breadcrumbs={breadcrumbs}
           onOpenSidebar={() => setSidebarOpen(true)}
+          onCloseSidebar={() => setSidebarOpen(false)}
           onOpenSettings={() => setSettingsOpen(true)}
           searchQuery={searchQuery}
           onSearchChange={onSearchChange}
